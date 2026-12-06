@@ -6,7 +6,7 @@ Start the server first:
 
 Then, from any Python code (scripts, notebooks, AI agents):
 
-    from tefas_cli.http import TefasAPI     # pip install tefas-cli
+    from tefas_cli.http import TefasAPI     # tefas-cli wheel (GitHub Releases)
     # or, without installing: put bindings/python on sys.path and
     # `from tefas_api import TefasAPI` (single stdlib-only file)
 

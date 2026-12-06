@@ -6,7 +6,7 @@ description: Get Turkish investment/pension fund data from tefas.gov.tr with the
 # TEFAS data with tefas-cli
 
 The repo is a Rust workspace. The binary is `tefas` when installed
-(`cargo install tefas-cli`, `pip install tefas-cli`, or `cargo install --path crates/cli`); in a dev checkout run
+(`cargo install tefas-cli`, the Python wheel from GitHub Releases, or `cargo install --path crates/cli`); in a dev checkout run
 `cargo run -q -p tefas-cli -- <args>` or the built `target/debug/tefas(.exe)`.
 Below, `tefas` means whichever of these you use.
 
@@ -15,7 +15,7 @@ Pick the interface that fits:
 | Need | Use |
 |---|---|
 | One-off answer in a shell | CLI (`tefas status TLY`, `tefas query ...`) |
-| Code / notebook / agent loop | Python package `tefas_cli` (`pip install tefas-cli`), or `tefas serve` + HTTP |
+| Code / notebook / agent loop | Python package `tefas_cli` (wheel from GitHub Releases), or `tefas serve` + HTTP |
 | MCP client (Claude Desktop, Claude Code) | `tefas mcp` (stdio, 15 tools) |
 | Rust program | `tefas` lib crate (`crates/lib`: `NetworkClient`, `Operation`, `tefas::status`, `tefas::analysis`, `tefas::archive`, `tefas::portfolio`, `tefas::report`, `tefas::snapshot`) |
 
@@ -190,7 +190,7 @@ Archive tables: `funds`, `fund_names`, `prices(code,date,price,shares,investors,
 
 Claude Code: `claude mcp add tefas -- tefas mcp`.
 
-## 7. Python package (`pip install tefas-cli`)
+## 7. Python package (`tefas_cli`, wheels on GitHub Releases)
 
 ```python
 from tefas_cli import Tefas, to_frame, tools

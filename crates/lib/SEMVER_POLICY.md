@@ -11,7 +11,7 @@ in any of the interfaces below needs a new MAJOR version.
 |---------|------------------|
 | `tefas` (Rust library) | Every public item reachable from the crate root: types, fields, functions, methods, traits, features. |
 | `tefas-cli` (Rust binary) | The `tefas` command: subcommands, flags, exit codes and the shape of its JSON output. The crate's library target exists for the Python bindings only and is **not** covered. |
-| `tefas-cli` (PyPI) | The names in `tefas_cli.__all__`: `Tefas`, `TefasError`, `TefasAPI`, `TefasAPIError`, `to_frame`, `run_cli`, `tools`, `__version__`. The private `tefas_cli._native` module is not covered. |
+| `tefas-cli` (Python) | The names in `tefas_cli.__all__`: `Tefas`, `TefasError`, `TefasAPI`, `TefasAPIError`, `to_frame`, `run_cli`, `tools`, `__version__`. The private `tefas_cli._native` module is not covered. |
 | HTTP API (`tefas serve`) and MCP server (`tefas mcp`) | Route / tool names, parameters and response shapes. |
 
 Not covered: `tefas-ffi`, `tefas-tools`, `xtask`, items marked `#[doc(hidden)]`,

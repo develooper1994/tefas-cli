@@ -37,9 +37,10 @@ cargo install tefas-cli
 # Terminal paneli (TUI) dahil — varsayılan derlemede kapalıdır
 cargo install tefas-cli --features tui
 
-# Python (PyPI): Python API + aynı `tefas` komutu (Linux/macOS/Windows wheel'leri)
-pip install tefas-cli
-pip install "tefas-cli[pandas]"   # DataFrame yardımcısıyla
+# Python: Python API + aynı `tefas` komutu; wheel'ler (Linux/macOS/Windows) GitHub
+# Releases'te, PyPI'da değil
+TAG=v1.0.0-rc.2   # Releases sayfasındaki sürüm
+pip install --no-index --pre --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
 ```
 
 Hazır binary'ler (Linux x86_64/aarch64, macOS arm64/x86_64, Windows x86_64) her `v*`
@@ -297,8 +298,8 @@ from tefas_cli import TefasAPI      # çalışan bir `tefas serve` için yalnız
 TefasAPI("http://127.0.0.1:8787").status("TLY")
 ```
 
-Ayrıntılar: [crates/python/README.md](crates/python/README.md). Paket adı PyPI'da
-`tefas-cli`, içe aktarma adı `tefas_cli`'dir.
+Ayrıntılar: [crates/python/README.md](crates/python/README.md). Paket adı `tefas-cli`,
+içe aktarma adı `tefas_cli`'dir; wheel'ler GitHub Releases'te yayımlanır.
 
 ### Tarayıcı Eklentisi
 
@@ -314,7 +315,8 @@ Veriyi yerel `tefas serve`'den alır.
 | `watch.yml` | hafta içi her gün | `tefas watch` (repo değişkeni `TEFAS_WATCH_ENABLED=true` ise); kayıt dosyası `actions/cache`'te |
 | `bulletin.yml` | pazartesi | `tefas bulletin` → artifact + iş özeti |
 | `dataset.yml` | haftalık | `archive update` + `archive export` → CSV artifact; `HF_TOKEN` secret'ı ve `HF_DATASET_REPO` değişkeni varsa Hugging Face'e yükler |
-| `release.yml` | `v*` etiketi | binary'ler + GitHub release, `cargo publish --workspace` (`CARGO_REGISTRY_TOKEN`), PyPI (trusted publishing) |
+| `release.yml` | `v*` etiketi | binary'ler + GitHub release, Python wheel'leri, `cargo publish --workspace` (`CARGO_REGISTRY_TOKEN`) |
+| `pypi.yml` | elle | bir GitHub release'in wheel'lerini PyPI'a yükler (trusted publisher gerekir; şu an kullanılmıyor) |
 
 ### İlgili Proje: kap-cli
 
@@ -359,7 +361,7 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 |---|---|---|
 | [lib](crates/lib/README.md) | `tefas` | Kütüphane: `api` (operation tanımları), `http` (WAF farkındalıklı istemci), `parser` (fon sayfası), `config`, `media`, executor'lar, durum, analiz, arşiv, portföy, raporlar |
 | [cli](crates/cli/README.md) | `tefas-cli` | `tefas` komutu (clap), HTTP API (`serve`), MCP sunucusu, TUI |
-| [python](crates/python/README.md) | PyPI: `tefas-cli` | PyO3 + maturin Python paketi (ana workspace dışında) |
+| [python](crates/python/README.md) | `tefas-cli` (GitHub Releases wheel'leri) | PyO3 + maturin Python paketi (ana workspace dışında) |
 | [ffi](crates/ffi/README.md) | `tefas-ffi` (yayımlanmaz) | FFI giriş noktası |
 | [tools](crates/tools/README.md) | `tefas-tools` (yayımlanmaz) | `install_with_fallback`: apt/dnf/yum/pacman/apk |
 
@@ -372,7 +374,7 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [docs/README.md](docs/README.md) | Dokümantasyon dizini |
 | [docs/architecture.md](docs/architecture.md) | Crate bağımlılık grafiği, tasarım kararları |
 | [docs/IDEAS.md](docs/IDEAS.md) | Fikirler ve yol haritası (uyarılar, analiz, MCP, arşiv, TUI) |
-| [docs/RELEASING.md](docs/RELEASING.md) | Sürümleme (SemVer, `vX.Y.Z` etiketi) ve crates.io / PyPI yayın süreci |
+| [docs/RELEASING.md](docs/RELEASING.md) | Sürümleme (SemVer, `vX.Y.Z` etiketi) ve crates.io yayın süreci |
 | [CHANGELOG.md](CHANGELOG.md) | Sürüm notları |
 | [docs/operations/quickstart.md](docs/operations/quickstart.md) | Hızlı kullanım örnekleri |
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |
