@@ -125,6 +125,9 @@ jobs:
 
   test:
     name: Test (${{ matrix.os }})
+    env:
+      # Keep backtraces usable without generating full variable debug info.
+      CARGO_PROFILE_TEST_DEBUG: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -154,11 +157,8 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Parser parity gate
-        env:
-          TEFAS_STRICT_DATASET_PARITY: "1"
-        run: cargo test -p tefas --test compare_datasets --locked
-
+      # The workspace test already runs compare_datasets on every OS.
+      # Keep strict parity there to avoid building and testing the parser twice.
       - name: Run tests
         env:
           TEFAS_STRICT_DATASET_PARITY: "1"

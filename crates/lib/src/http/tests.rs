@@ -97,16 +97,27 @@ fn build_hyper_native_tls_errors_without_feature() {
 }
 
 #[test]
-fn build_hyper_insecure_errors() {
-    let cfg = AppConfig {
-        backend: HttpBackend::Hyper,
-        tls: TlsConfig {
-            backend: TlsBackend::Insecure,
-            timeout_ms: None,
-        },
-        ..AppConfig::with_defaults()
-    };
-    assert!(NetworkClient::new(&cfg).is_err());
+fn legacy_tls_value_is_rejected_before_backend_selection() {
+    let backend_from_legacy_config: TlsBackend = serde_json::from_str(r#""insecure""#).unwrap();
+    for backend in [
+        HttpBackend::Reqwest,
+        HttpBackend::Hyper,
+        HttpBackend::Wreq,
+        HttpBackend::Impcurl,
+    ] {
+        let cfg = AppConfig {
+            backend,
+            tls: TlsConfig {
+                backend: backend_from_legacy_config,
+                timeout_ms: None,
+            },
+            ..AppConfig::with_defaults()
+        };
+        assert!(matches!(
+            NetworkClient::new(&cfg),
+            Err(crate::Error::InvalidInput(msg)) if msg == UNSUPPORTED_INSECURE_TLS
+        ));
+    }
 }
 
 #[test]

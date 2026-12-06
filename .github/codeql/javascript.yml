@@ -1,0 +1,4 @@
+# These vendored fund-page captures are parsed as data for tests and offline
+# usage; their embedded third-party scripts are not application code.
+paths-ignore:
+  - 'datasets/fundpage/html/**'

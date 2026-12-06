@@ -32,7 +32,8 @@ pub enum TlsBackend {
     Rustls,
     /// Platform-native TLS library.
     NativeTls,
-    /// Disables certificate verification; unsafe, for debugging only.
+    /// Legacy value retained for source and configuration compatibility.
+    /// Client construction rejects it: certificate verification is required.
     Insecure,
 }
 
