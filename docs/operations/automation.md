@@ -102,6 +102,67 @@ not zero. A missing archive remains an actionable error (HTTP 503); it is
 never created by this read. Without `--local`, `tefas status TLY` still
 fetches live fund status.
 
+## Compare local CLI and HTTP results in Python 3
+
+Start `tefas serve --local --port 8787 --db ./tefas.sqlite` in another
+terminal. Run the example from the same directory, or use the same absolute
+archive path in both commands. Keep the archive unchanged between reads so
+the two calls see the same data.
+
+This standard-library example compares parsed JSON for both prices and
+archive status. It invokes the CLI with an argument list, without a shell,
+and connects directly to loopback without a proxy or redirect handling.
+
+```python
+import http.client
+import json
+import subprocess
+from contextlib import closing
+from urllib.parse import urlencode
+
+db = "./tefas.sqlite"
+port = 8787
+
+
+def cli_json(*args):
+    result = subprocess.run(
+        ["tefas", *args, "--db", db, "--format", "json"],
+        capture_output=True, text=True, encoding="utf-8", timeout=10,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or f"CLI exit {result.returncode}")
+    return json.loads(result.stdout)
+
+
+def http_json(path):
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=5)) as client:
+        client.request("GET", path, headers={"Accept": "application/json"})
+        response = client.getresponse()
+        if response.status != 200:
+            if response.headers.get_content_type() == "application/problem+json":
+                problem = json.load(response)
+                raise RuntimeError(f"HTTP {response.status}: {problem['code']}")
+            raise RuntimeError(f"HTTP {response.status}")
+        return json.load(response)
+
+
+symbol, start, end = "TLY", "2026-07-01", "2026-07-31"
+query = urlencode({"symbol": symbol, "from": start, "to": end})
+via_cli = cli_json(
+    "query", "prices", "--symbol", symbol, "--from", start, "--to", end,
+)
+via_http = http_json(f"/v1/datasets/prices?{query}")
+status = cli_json("status", "--local")
+if via_cli != via_http or status != http_json("/v1/status"):
+    raise RuntimeError("The CLI and server did not return the same archive data")
+print(json.dumps({"query": via_cli, "status": status}, indent=2))
+```
+
+No data or schema is written, and neither read falls back to the live source.
+An empty result only describes the local archive. A missing archive or a
+failed request stops the example; it does not trigger collection. This example
+compares the CLI and HTTP interfaces, not the native Python package bindings.
+
 ## Call the legacy live HTTP API
 
 In a separate terminal, run `tefas serve --addr 127.0.0.1:8787` (the default
