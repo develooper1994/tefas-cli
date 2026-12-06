@@ -1,4 +1,19 @@
-# tefas
+<h1 align="center">
+  <img src="docs/readme-cover.webp" alt="TEFAS CLI" width="1280" height="400">
+</h1>
+
+<p align="center"><b>Türkiye’deki yatırım fonlarının verileri, terminalde ve Python’da.</b></p>
+
+<p align="center">
+  <a href="https://github.com/develooper1994/tefas-cli/actions/workflows/ci.yml"><img src="https://github.com/develooper1994/tefas-cli/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI durumu"></a>
+  <a href="https://github.com/develooper1994/tefas-cli/actions/workflows/security.yml"><img src="https://github.com/develooper1994/tefas-cli/actions/workflows/security.yml/badge.svg?branch=main" alt="Güvenlik denetimi durumu"></a>
+</p>
+
+<p align="center">
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="docs/README.md">Belgeler</a> ·
+  <a href="https://github.com/develooper1994/tefas-cli/releases">Sürümler</a>
+</p>
 
 TEFAS / Takasbank fon veri araçları için Rust workspace'i.
 
