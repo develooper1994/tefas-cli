@@ -26,7 +26,6 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use clap::ValueEnum;
 use serde_json::{Value, json};
 use tefas::snapshot::{classify, find_operation, operation_name};
 use tefas::{AppConfig, FundpageJob, NetworkClient, Operation, run_fundpage_batch};
@@ -157,11 +156,7 @@ async fn health() -> Json<Value> {
 }
 
 async fn list_operations() -> Json<Value> {
-    let ops: Vec<Value> = Operation::value_variants()
-        .iter()
-        .copied()
-        .map(describe)
-        .collect();
+    let ops: Vec<Value> = Operation::ALL.iter().copied().map(describe).collect();
     Json(json!({"operations": ops}))
 }
 
@@ -314,10 +309,10 @@ fn qnum<T: std::str::FromStr>(q: &HashMap<String, String>, k: &str) -> Option<T>
     q.get(k).and_then(|v| v.trim().parse().ok())
 }
 
-fn json_or_502(r: anyhow::Result<Value>) -> Response {
+fn json_or_502<E: Into<anyhow::Error>>(r: Result<Value, E>) -> Response {
     match r {
         Ok(v) => Json(v).into_response(),
-        Err(e) => error(StatusCode::BAD_GATEWAY, format!("{e:#}")),
+        Err(e) => error(StatusCode::BAD_GATEWAY, format!("{:#}", e.into())),
     }
 }
 
@@ -397,7 +392,7 @@ async fn real_return(
             if codes.is_empty() {
                 rows.truncate(qnum(&q, "top").unwrap_or(25));
             }
-            Ok(json!({"period": period.as_str(), "cpi": cpi, "rows": rows}))
+            Ok::<_, tefas::Error>(json!({"period": period.as_str(), "cpi": cpi, "rows": rows}))
         }
         .await,
     )

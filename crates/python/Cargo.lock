@@ -1942,29 +1942,31 @@ checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
 name = "tefas"
 version = "0.2.0"
 dependencies = [
+ "aho-corasick",
  "anyhow",
+ "base64 0.22.1",
+ "bytes",
  "chrono",
  "clap",
+ "dirs",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-rustls",
+ "hyper-util",
+ "image",
+ "once_cell",
+ "regex",
+ "reqwest",
  "rusqlite",
- "serde_json",
- "tefas-api",
- "tefas-config",
- "tefas-domain",
- "tefas-media",
- "tefas-network",
- "tefas-parser",
- "tefas-usecase",
- "tokio",
-]
-
-[[package]]
-name = "tefas-api"
-version = "0.2.0"
-dependencies = [
- "chrono",
- "clap",
+ "rustls",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "wreq",
 ]
 
 [[package]]
@@ -1983,89 +1985,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tefas-config"
-version = "0.2.0"
-dependencies = [
- "serde",
- "tefas-http-config",
-]
-
-[[package]]
-name = "tefas-domain"
-version = "0.2.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "tefas-http-client"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "bytes",
- "dirs",
- "http",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-util",
- "reqwest",
- "rustls",
- "serde_json",
- "tefas-config",
- "tefas-http-config",
- "tokio",
- "tracing",
- "url",
- "wreq",
-]
-
-[[package]]
-name = "tefas-http-config"
-version = "0.2.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "tefas-image-util"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
-]
-
-[[package]]
-name = "tefas-media"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
- "serde_json",
- "tefas-image-util",
-]
-
-[[package]]
-name = "tefas-network"
-version = "0.2.0"
-dependencies = [
- "tefas-http-client",
-]
-
-[[package]]
-name = "tefas-parser"
-version = "0.2.0"
-dependencies = [
- "aho-corasick",
- "once_cell",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "tefas-python"
 version = "0.2.0"
 dependencies = [
@@ -2074,13 +1993,6 @@ dependencies = [
  "serde_json",
  "tefas-cli",
  "tokio",
-]
-
-[[package]]
-name = "tefas-usecase"
-version = "0.2.0"
-dependencies = [
- "tefas-domain",
 ]
 
 [[package]]

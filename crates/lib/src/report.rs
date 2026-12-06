@@ -270,7 +270,7 @@ pub async fn bulletin(
     update_registry: bool,
     kap: &[KapEvent],
     top: usize,
-) -> anyhow::Result<(Value, String)> {
+) -> crate::Result<(Value, String)> {
     let f = Fetcher::new(client, base_url);
     let today = Local::now().date_naive();
     let to = today - Duration::days(1);

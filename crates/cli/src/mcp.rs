@@ -8,7 +8,6 @@
 
 use std::path::PathBuf;
 
-use clap::ValueEnum;
 use serde_json::{Value, json};
 use tefas::analysis::{self, Fetcher, Period, Platform, ScreenQuery};
 use tefas::snapshot::{classify, find_operation};
@@ -247,7 +246,7 @@ impl Server {
         let need = |k: &str| arg_str(a, k).ok_or_else(|| anyhow::anyhow!("missing argument `{k}`"));
         Ok(match name {
             "list_operations" => json!({
-                "operations": Operation::value_variants()
+                "operations": Operation::ALL
                     .iter()
                     .copied()
                     .map(crate::serve::describe)
@@ -284,7 +283,7 @@ impl Server {
                     tefas::run_fundpage_batch(&self.client, &self.base_url, jobs, 1, 1, true).await;
                 match r.pop() {
                     Some((_, Ok(v))) => v,
-                    Some((_, Err(e))) => return Err(e),
+                    Some((_, Err(e))) => return Err(e.into()),
                     None => anyhow::bail!("no result"),
                 }
             }

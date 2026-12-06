@@ -262,7 +262,7 @@ pub async fn fetch_platform_list(
     client: &NetworkClient,
     base_url: &str,
     status: PlatformStatus,
-) -> anyhow::Result<Vec<PlatformListing>> {
+) -> crate::Result<Vec<PlatformListing>> {
     let payload = json!({"durum": status.request_code(), "dil": "TR"});
     let res = client
         .post_json_with_referer(&api_url(base_url, FPL_FON_LIST), REFERER, &payload)
@@ -296,7 +296,7 @@ pub async fn fetch_platform_list(
 pub async fn fetch_all_platform_lists(
     client: &NetworkClient,
     base_url: &str,
-) -> anyhow::Result<Vec<PlatformListing>> {
+) -> crate::Result<Vec<PlatformListing>> {
     let mut all = Vec::new();
     for status in PlatformStatus::all() {
         all.extend(fetch_platform_list(client, base_url, status).await?);
@@ -344,7 +344,7 @@ impl FundRegistry {
         json!({"format": "tefas-fund-registry/1", "captured_at": self.captured_at, "count": self.funds.len(), "funds": funds})
     }
 
-    pub fn from_json(v: &Value) -> anyhow::Result<Self> {
+    pub fn from_json(v: &Value) -> crate::Result<Self> {
         let funds = v
             .get("funds")
             .and_then(Value::as_object)
@@ -377,20 +377,21 @@ impl FundRegistry {
         })
     }
 
-    pub fn load(path: &Path) -> anyhow::Result<Self> {
+    pub fn load(path: &Path) -> crate::Result<Self> {
         let text = fs::read_to_string(path)
             .with_context(|| format!("failed to read {}", path.display()))?;
         Self::from_json(&serde_json::from_str(&text)?)
     }
 
-    pub fn save(&self, path: &Path) -> anyhow::Result<()> {
+    pub fn save(&self, path: &Path) -> crate::Result<()> {
         if let Some(parent) = path.parent()
             && !parent.as_os_str().is_empty()
         {
             fs::create_dir_all(parent)?;
         }
         fs::write(path, serde_json::to_string_pretty(&self.to_json())?)
-            .with_context(|| format!("failed to write {}", path.display()))
+            .with_context(|| format!("failed to write {}", path.display()))?;
+        Ok(())
     }
 }
 
@@ -402,10 +403,7 @@ fn fund_returns_payload(fund_type: &str) -> Value {
 ///
 /// Six requests: the fund-returns list for `YAT`, `EMK` and `BYF` (titles and
 /// `tefasDurum`) plus the three platform lists (status and date).
-pub async fn fetch_registry(
-    client: &NetworkClient,
-    base_url: &str,
-) -> anyhow::Result<FundRegistry> {
+pub async fn fetch_registry(client: &NetworkClient, base_url: &str) -> crate::Result<FundRegistry> {
     let mut funds: BTreeMap<String, FundEntry> = BTreeMap::new();
     for fund_type in ["YAT", "EMK", "BYF"] {
         let res = client

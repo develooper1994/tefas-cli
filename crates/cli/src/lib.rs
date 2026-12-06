@@ -823,7 +823,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
 
             if list {
                 if format == OutputFormat::Json {
-                    let ops: Vec<Value> = Operation::value_variants()
+                    let ops: Vec<Value> = Operation::ALL
                         .iter()
                         .map(|op| {
                             let spec = op.spec();
@@ -834,7 +834,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 vec![]
                             };
                             json!({
-                                "name": op.to_possible_value().unwrap().get_name(),
+                                "name": op.name(),
                                 "endpoint": spec.endpoint,
                                 "referer": spec.referer,
                                 "description": op.description(),
@@ -842,7 +842,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                             })
                         })
                         .collect();
-                    let legacy: Vec<Value> = OperationOld::value_variants()
+                    let legacy: Vec<Value> = OperationOld::ALL
                         .iter()
                         .map(|op| {
                             let spec = op.spec();
@@ -853,7 +853,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 vec![]
                             };
                             json!({
-                                "name": op.to_possible_value().unwrap().get_name(),
+                                "name": op.name(),
                                 "endpoint": spec.endpoint,
                                 "referer": spec.referer,
                                 "description": op.description(),
@@ -867,20 +867,12 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     );
                 } else {
                     println!("Operations (new API):");
-                    for op in Operation::value_variants() {
-                        println!(
-                            "  {:<35}  {}",
-                            op.to_possible_value().unwrap().get_name(),
-                            op.description()
-                        );
+                    for op in Operation::ALL {
+                        println!("  {:<35}  {}", op.name(), op.description());
                     }
                     println!("\nLegacy (ASMX):");
-                    for op in OperationOld::value_variants() {
-                        println!(
-                            "  {:<35}  {}",
-                            op.to_possible_value().unwrap().get_name(),
-                            op.description()
-                        );
+                    for op in OperationOld::ALL {
+                        println!("  {:<35}  {}", op.name(), op.description());
                     }
                 }
                 return Ok(());
@@ -905,7 +897,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 json_to_text(
                                     cfg.pretty,
                                     &json!({
-                                        "name": op.to_possible_value().unwrap().get_name(),
+                                        "name": op.name(),
                                         "api": "new",
                                         "endpoint": spec.endpoint,
                                         "referer": spec.referer,
@@ -915,10 +907,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 )?
                             );
                         } else {
-                            println!(
-                                "Name:         {}",
-                                op.to_possible_value().unwrap().get_name()
-                            );
+                            println!("Name:         {}", op.name());
                             println!("API:          new");
                             println!("Endpoint:     {}", spec.endpoint);
                             println!("Referer:      {}", spec.referer);
@@ -940,7 +929,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 json_to_text(
                                     cfg.pretty,
                                     &json!({
-                                        "name": op.to_possible_value().unwrap().get_name(),
+                                        "name": op.name(),
                                         "api": "legacy",
                                         "endpoint": spec.endpoint,
                                         "referer": spec.referer,
@@ -950,10 +939,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 )?
                             );
                         } else {
-                            println!(
-                                "Name:         {}",
-                                op.to_possible_value().unwrap().get_name()
-                            );
+                            println!("Name:         {}", op.name());
                             println!("API:          legacy");
                             println!("Endpoint:     {}", spec.endpoint);
                             println!("Referer:      {}", spec.referer);
@@ -968,12 +954,9 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let client = get_client(&cfg).await?;
             let mut operation_names: Vec<QueryOperationName> = operation
                 .iter()
-                .map(|op| QueryOperationName::new(op.to_possible_value().unwrap().get_name()))
+                .map(|op| QueryOperationName::new(op.name()))
                 .collect();
-            operation_names.extend(
-                old.iter()
-                    .map(|op| QueryOperationName::new(op.to_possible_value().unwrap().get_name())),
-            );
+            operation_names.extend(old.iter().map(|op| QueryOperationName::new(op.name())));
             let query_plan = build_query_batch_plan(QueryBatchRequest::new(
                 operation_names,
                 Some(network_concurrency),
@@ -995,7 +978,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let mut job_idx = 0;
 
             for op in operation.into_iter() {
-                let name = op.to_possible_value().unwrap().get_name().to_string();
+                let name = op.name().to_string();
                 if !seen_names.insert(name.clone()) {
                     continue; // Skip duplicate operation
                 }
@@ -1017,7 +1000,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                 job_idx += 1;
             }
             for op in old.into_iter() {
-                let name = op.to_possible_value().unwrap().get_name().to_string();
+                let name = op.name().to_string();
                 if !seen_names.insert(name.clone()) {
                     continue; // Skip duplicate operation
                 }
@@ -1101,7 +1084,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     let (url, body) = fetch_results.into_iter().next().unwrap_or_else(|| {
                         (
                             "(none)".to_string(),
-                            Err(anyhow::anyhow!("no URLs provided")),
+                            Err(tefas::Error::InvalidInput("no URLs provided".into())),
                         )
                     });
                     match body {

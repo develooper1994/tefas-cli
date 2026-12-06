@@ -1,4 +1,3 @@
-use clap::ValueEnum;
 use std::path::{Path, PathBuf};
 use tefas::{Operation, OperationOld};
 
@@ -266,19 +265,7 @@ pub(crate) enum AnyOperation {
 }
 
 pub(crate) fn find_operation(name: &str) -> Option<AnyOperation> {
-    for &op in Operation::value_variants() {
-        if let Some(pv) = op.to_possible_value()
-            && pv.matches(name, true)
-        {
-            return Some(AnyOperation::New(op));
-        }
-    }
-    for &op in OperationOld::value_variants() {
-        if let Some(pv) = op.to_possible_value()
-            && pv.matches(name, true)
-        {
-            return Some(AnyOperation::Old(op));
-        }
-    }
-    None
+    Operation::from_name(name)
+        .map(AnyOperation::New)
+        .or_else(|| OperationOld::from_name(name).map(AnyOperation::Old))
 }

@@ -6,7 +6,7 @@ publish = false
 
 [features]
 default = []
-fuzzing = ["dep:libfuzzer-sys", "dep:tefas-parser", "dep:tefas-network"]
+fuzzing = ["dep:libfuzzer-sys", "dep:tefas"]
 
 [dependencies]
 anyhow = { workspace = true }
@@ -15,8 +15,7 @@ serde_json = { workspace = true }
 flate2 = { workspace = true }
 tefas-tools = { workspace = true }
 libfuzzer-sys = { workspace = true, optional = true }
-tefas-parser = { workspace = true, optional = true }
-tefas-network = { workspace = true, optional = true }
+tefas = { workspace = true, optional = true }
 
 [[bin]]
 name = "fuzz_parse_document"

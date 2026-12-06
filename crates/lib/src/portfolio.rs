@@ -19,7 +19,7 @@ pub struct Holding {
 /// "cost":2.5}]`) or one holding per line: `CODE QUANTITY [COST]`
 /// (separators: space, tab, `,`, `;`, `:` or `=`; `#` starts a comment;
 /// Turkish decimals such as `1.250,5` are accepted).
-pub fn parse_portfolio(text: &str) -> anyhow::Result<Vec<Holding>> {
+pub fn parse_portfolio(text: &str) -> crate::Result<Vec<Holding>> {
     let trimmed = text.trim_start();
     if trimmed.starts_with('[') || trimmed.starts_with('{') {
         let v: Value = serde_json::from_str(trimmed)?;
@@ -149,7 +149,7 @@ pub async fn evaluate(
     holdings: &[Holding],
     drop_pct: f64,
     with_page: bool,
-) -> anyhow::Result<Value> {
+) -> crate::Result<Value> {
     let f = Fetcher::new(client, base_url);
     let codes: Vec<String> = holdings.iter().map(|h| h.code.clone()).collect();
     let statuses = fund_status(client, base_url, &codes, with_page, 4).await?;

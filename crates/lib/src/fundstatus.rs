@@ -19,7 +19,7 @@ pub async fn fund_status(
     codes: &[String],
     with_page: bool,
     network_concurrency: usize,
-) -> anyhow::Result<Vec<Value>> {
+) -> crate::Result<Vec<Value>> {
     let lists: HashMap<String, PlatformListing> = fetch_all_platform_lists(client, base_url)
         .await?
         .into_iter()
@@ -84,7 +84,7 @@ pub async fn fund_list(
     client: &NetworkClient,
     base_url: &str,
     status: Option<PlatformStatus>,
-) -> anyhow::Result<Vec<Value>> {
+) -> crate::Result<Vec<Value>> {
     let rows = match status {
         Some(s) => fetch_platform_list(client, base_url, s).await?,
         None => fetch_all_platform_lists(client, base_url).await?,
@@ -120,7 +120,7 @@ pub async fn fund_changes(
     base_url: &str,
     state: &Path,
     update: bool,
-) -> anyhow::Result<ChangeReport> {
+) -> crate::Result<ChangeReport> {
     let current = fetch_registry(client, base_url).await?;
     let existed = state.exists();
     let previous = if existed {

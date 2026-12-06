@@ -18,5 +18,4 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 anyhow = { workspace = true }
 serde_json = { workspace = true }
-clap = { workspace = true }
-tefas = { workspace = true, features = ["tefas-compat", "hyper-backend", "wreq-backend"] }
+tefas = { workspace = true }

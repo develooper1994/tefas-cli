@@ -53,151 +53,169 @@ pub struct Archive {
 
 impl Archive {
     /// Open (or create) the archive at `path`.
-    pub fn open(path: &Path) -> anyhow::Result<Self> {
-        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
-            fs::create_dir_all(dir)?;
-        }
-        let conn = Connection::open(path)?;
-        conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
-        conn.execute_batch(SCHEMA)?;
-        Ok(Self { conn })
+    pub fn open(path: &Path) -> crate::Result<Self> {
+        (|| -> anyhow::Result<Self> {
+            if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+                fs::create_dir_all(dir)?;
+            }
+            let conn = Connection::open(path)?;
+            conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")?;
+            conn.execute_batch(SCHEMA)?;
+            Ok(Self { conn })
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Open an existing archive read-only (for queries from untrusted input).
-    pub fn open_read_only(path: &Path) -> anyhow::Result<Self> {
-        let conn = Connection::open_with_flags(
-            path,
-            OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-        )?;
-        Ok(Self { conn })
+    pub fn open_read_only(path: &Path) -> crate::Result<Self> {
+        (|| -> anyhow::Result<Self> {
+            let conn = Connection::open_with_flags(
+                path,
+                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+            )?;
+            Ok(Self { conn })
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// In-memory archive (tests).
-    pub fn in_memory() -> anyhow::Result<Self> {
-        let conn = Connection::open_in_memory()?;
-        conn.execute_batch(SCHEMA)?;
-        Ok(Self { conn })
+    pub fn in_memory() -> crate::Result<Self> {
+        (|| -> anyhow::Result<Self> {
+            let conn = Connection::open_in_memory()?;
+            conn.execute_batch(SCHEMA)?;
+            Ok(Self { conn })
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Store `fonGnlBlgSiraliGetirDosya` rows (one or many days).
-    pub fn record_daily(&mut self, rows: &[Value], fund_type: &str) -> anyhow::Result<usize> {
-        let tx = self.conn.transaction()?;
-        let mut n = 0;
-        {
-            let mut price = tx.prepare(
-                "INSERT INTO prices(code,date,price,shares,investors,aum) VALUES(?1,?2,?3,?4,?5,?6)
-                 ON CONFLICT(code,date) DO UPDATE SET price=excluded.price, shares=excluded.shares,
-                 investors=excluded.investors, aum=excluded.aum",
-            )?;
-            let mut fund = tx.prepare(
-                "INSERT INTO funds(code,name,fund_type,first_seen,last_seen) VALUES(?1,?2,?3,?4,?4)
-                 ON CONFLICT(code) DO UPDATE SET
-                   name = CASE WHEN excluded.last_seen >= funds.last_seen THEN excluded.name ELSE funds.name END,
-                   fund_type = excluded.fund_type,
-                   first_seen = MIN(funds.first_seen, excluded.first_seen),
-                   last_seen = MAX(funds.last_seen, excluded.last_seen)",
-            )?;
-            let mut name = tx.prepare(
-                "INSERT INTO fund_names(code,name,first_seen,last_seen) VALUES(?1,?2,?3,?3)
-                 ON CONFLICT(code,name) DO UPDATE SET
-                   first_seen = MIN(fund_names.first_seen, excluded.first_seen),
-                   last_seen = MAX(fund_names.last_seen, excluded.last_seen)",
-            )?;
-            for r in rows {
-                let (Some(code), Some(date)) = (
-                    r.get("fonKodu").and_then(Value::as_str),
-                    r.get("tarih").and_then(Value::as_str),
-                ) else {
-                    continue;
-                };
-                let date: String = date.chars().take(10).collect();
-                let title = r
-                    .get("fonUnvan")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .trim();
-                price.execute(params![
-                    code,
-                    date,
-                    r.get("fiyat").and_then(num).filter(|p| *p > 0.0),
-                    r.get("tedPaySayisi").and_then(num),
-                    r.get("kisiSayisi").and_then(num).map(|x| x as i64),
-                    r.get("portfoyBuyukluk").and_then(num),
-                ])?;
-                fund.execute(params![code, title, fund_type, date])?;
-                if !title.is_empty() {
-                    name.execute(params![code, title, date])?;
-                }
-                n += 1;
-            }
-        }
-        tx.commit()?;
-        Ok(n)
-    }
-
-    /// Store `dagilimSiraliGetirDosya` rows.
-    pub fn record_allocations(&mut self, rows: &[Value]) -> anyhow::Result<usize> {
-        let tx = self.conn.transaction()?;
-        let mut n = 0;
-        {
-            let mut st = tx.prepare(
-                "INSERT OR REPLACE INTO allocations(code,date,asset,pct) VALUES(?1,?2,?3,?4)",
-            )?;
-            for r in rows {
-                let (Some(code), Some(date)) = (
-                    r.get("fonKodu").and_then(Value::as_str),
-                    r.get("tarih").and_then(Value::as_str),
-                ) else {
-                    continue;
-                };
-                let date: String = date.chars().take(10).collect();
-                for (asset, pct) in allocation_of(r) {
-                    st.execute(params![code, date, asset, pct])?;
+    pub fn record_daily(&mut self, rows: &[Value], fund_type: &str) -> crate::Result<usize> {
+        (|| -> anyhow::Result<usize> {
+            let tx = self.conn.transaction()?;
+            let mut n = 0;
+            {
+                let mut price = tx.prepare(
+                    "INSERT INTO prices(code,date,price,shares,investors,aum) VALUES(?1,?2,?3,?4,?5,?6)
+                     ON CONFLICT(code,date) DO UPDATE SET price=excluded.price, shares=excluded.shares,
+                     investors=excluded.investors, aum=excluded.aum",
+                )?;
+                let mut fund = tx.prepare(
+                    "INSERT INTO funds(code,name,fund_type,first_seen,last_seen) VALUES(?1,?2,?3,?4,?4)
+                     ON CONFLICT(code) DO UPDATE SET
+                       name = CASE WHEN excluded.last_seen >= funds.last_seen THEN excluded.name ELSE funds.name END,
+                       fund_type = excluded.fund_type,
+                       first_seen = MIN(funds.first_seen, excluded.first_seen),
+                       last_seen = MAX(funds.last_seen, excluded.last_seen)",
+                )?;
+                let mut name = tx.prepare(
+                    "INSERT INTO fund_names(code,name,first_seen,last_seen) VALUES(?1,?2,?3,?3)
+                     ON CONFLICT(code,name) DO UPDATE SET
+                       first_seen = MIN(fund_names.first_seen, excluded.first_seen),
+                       last_seen = MAX(fund_names.last_seen, excluded.last_seen)",
+                )?;
+                for r in rows {
+                    let (Some(code), Some(date)) = (
+                        r.get("fonKodu").and_then(Value::as_str),
+                        r.get("tarih").and_then(Value::as_str),
+                    ) else {
+                        continue;
+                    };
+                    let date: String = date.chars().take(10).collect();
+                    let title = r
+                        .get("fonUnvan")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .trim();
+                    price.execute(params![
+                        code,
+                        date,
+                        r.get("fiyat").and_then(num).filter(|p| *p > 0.0),
+                        r.get("tedPaySayisi").and_then(num),
+                        r.get("kisiSayisi").and_then(num).map(|x| x as i64),
+                        r.get("portfoyBuyukluk").and_then(num),
+                    ])?;
+                    fund.execute(params![code, title, fund_type, date])?;
+                    if !title.is_empty() {
+                        name.execute(params![code, title, date])?;
+                    }
                     n += 1;
                 }
             }
-        }
-        tx.commit()?;
-        Ok(n)
+            tx.commit()?;
+            Ok(n)
+            })()
+        .map_err(crate::Error::from)
+    }
+
+    /// Store `dagilimSiraliGetirDosya` rows.
+    pub fn record_allocations(&mut self, rows: &[Value]) -> crate::Result<usize> {
+        (|| -> anyhow::Result<usize> {
+            let tx = self.conn.transaction()?;
+            let mut n = 0;
+            {
+                let mut st = tx.prepare(
+                    "INSERT OR REPLACE INTO allocations(code,date,asset,pct) VALUES(?1,?2,?3,?4)",
+                )?;
+                for r in rows {
+                    let (Some(code), Some(date)) = (
+                        r.get("fonKodu").and_then(Value::as_str),
+                        r.get("tarih").and_then(Value::as_str),
+                    ) else {
+                        continue;
+                    };
+                    let date: String = date.chars().take(10).collect();
+                    for (asset, pct) in allocation_of(r) {
+                        st.execute(params![code, date, asset, pct])?;
+                        n += 1;
+                    }
+                }
+            }
+            tx.commit()?;
+            Ok(n)
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Store category/founder and a status row for funds whose platform
     /// status or TEFAS flag changed since the last recorded one.
-    pub fn record_registry(&mut self, reg: &FundRegistry, date: &str) -> anyhow::Result<usize> {
-        let tx = self.conn.transaction()?;
-        let mut changed = 0;
-        {
-            let mut meta = tx.prepare(
-                "INSERT INTO funds(code,name,fund_type,category,founder,first_seen,last_seen)
-                 VALUES(?1,?2,NULL,?3,?4,?5,?5)
-                 ON CONFLICT(code) DO UPDATE SET
-                   category = COALESCE(excluded.category, funds.category),
-                   founder = COALESCE(excluded.founder, funds.founder),
-                   last_seen = MAX(funds.last_seen, excluded.last_seen)",
-            )?;
-            let mut last = tx.prepare(
-                "SELECT platform_status, on_tefas FROM status_history WHERE code=?1
-                 ORDER BY date DESC LIMIT 1",
-            )?;
-            let mut ins = tx.prepare(
-                "INSERT OR REPLACE INTO status_history(code,date,platform_status,on_tefas)
-                 VALUES(?1,?2,?3,?4)",
-            )?;
-            for (code, f) in &reg.funds {
-                meta.execute(params![code, f.name, f.fund_type, f.founder, date])?;
-                let status = f.platform_status.map(|s| s.as_str().to_string());
-                let tefas = f.on_tefas.map(i64::from);
-                let prev: Option<(Option<String>, Option<i64>)> = last
-                    .query_row(params![code], |r| Ok((r.get(0)?, r.get(1)?)))
-                    .ok();
-                if prev.as_ref() != Some(&(status.clone(), tefas)) {
-                    ins.execute(params![code, date, status, tefas])?;
-                    changed += 1;
+    pub fn record_registry(&mut self, reg: &FundRegistry, date: &str) -> crate::Result<usize> {
+        (|| -> anyhow::Result<usize> {
+            let tx = self.conn.transaction()?;
+            let mut changed = 0;
+            {
+                let mut meta = tx.prepare(
+                    "INSERT INTO funds(code,name,fund_type,category,founder,first_seen,last_seen)
+                     VALUES(?1,?2,NULL,?3,?4,?5,?5)
+                     ON CONFLICT(code) DO UPDATE SET
+                       category = COALESCE(excluded.category, funds.category),
+                       founder = COALESCE(excluded.founder, funds.founder),
+                       last_seen = MAX(funds.last_seen, excluded.last_seen)",
+                )?;
+                let mut last = tx.prepare(
+                    "SELECT platform_status, on_tefas FROM status_history WHERE code=?1
+                     ORDER BY date DESC LIMIT 1",
+                )?;
+                let mut ins = tx.prepare(
+                    "INSERT OR REPLACE INTO status_history(code,date,platform_status,on_tefas)
+                     VALUES(?1,?2,?3,?4)",
+                )?;
+                for (code, f) in &reg.funds {
+                    meta.execute(params![code, f.name, f.fund_type, f.founder, date])?;
+                    let status = f.platform_status.map(|s| s.as_str().to_string());
+                    let tefas = f.on_tefas.map(i64::from);
+                    let prev: Option<(Option<String>, Option<i64>)> = last
+                        .query_row(params![code], |r| Ok((r.get(0)?, r.get(1)?)))
+                        .ok();
+                    if prev.as_ref() != Some(&(status.clone(), tefas)) {
+                        ins.execute(params![code, date, status, tefas])?;
+                        changed += 1;
+                    }
                 }
             }
-        }
-        tx.commit()?;
-        Ok(changed)
+            tx.commit()?;
+            Ok(changed)
+        })()
+        .map_err(crate::Error::from)
     }
 
     fn log_run(&self, kind: &str, detail: &Value) -> anyhow::Result<()> {
@@ -209,162 +227,180 @@ impl Archive {
     }
 
     /// Run a read-only SQL statement and return the rows as JSON objects.
-    pub fn query_json(&self, sql: &str, max_rows: usize) -> anyhow::Result<Vec<Value>> {
-        let mut st = self.conn.prepare(sql)?;
-        if !st.readonly() {
-            anyhow::bail!("only read-only statements (SELECT/WITH) are allowed");
-        }
-        let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
-        let mut rows = st.query([])?;
-        let mut out = Vec::new();
-        while let Some(r) = rows.next()? {
-            let mut obj = Map::new();
-            for (i, c) in cols.iter().enumerate() {
-                let v = match r.get_ref(i)? {
-                    ValueRef::Null => Value::Null,
-                    ValueRef::Integer(x) => json!(x),
-                    ValueRef::Real(x) => json!(x),
-                    ValueRef::Text(t) => json!(String::from_utf8_lossy(t)),
-                    ValueRef::Blob(b) => json!(format!("<{} bytes>", b.len())),
-                };
-                obj.insert(c.clone(), v);
+    pub fn query_json(&self, sql: &str, max_rows: usize) -> crate::Result<Vec<Value>> {
+        (|| -> anyhow::Result<Vec<Value>> {
+            let mut st = self.conn.prepare(sql)?;
+            if !st.readonly() {
+                anyhow::bail!("only read-only statements (SELECT/WITH) are allowed");
             }
-            out.push(Value::Object(obj));
-            if out.len() >= max_rows {
-                break;
+            let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
+            let mut rows = st.query([])?;
+            let mut out = Vec::new();
+            while let Some(r) = rows.next()? {
+                let mut obj = Map::new();
+                for (i, c) in cols.iter().enumerate() {
+                    let v = match r.get_ref(i)? {
+                        ValueRef::Null => Value::Null,
+                        ValueRef::Integer(x) => json!(x),
+                        ValueRef::Real(x) => json!(x),
+                        ValueRef::Text(t) => json!(String::from_utf8_lossy(t)),
+                        ValueRef::Blob(b) => json!(format!("<{} bytes>", b.len())),
+                    };
+                    obj.insert(c.clone(), v);
+                }
+                out.push(Value::Object(obj));
+                if out.len() >= max_rows {
+                    break;
+                }
             }
-        }
-        Ok(out)
+            Ok(out)
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Price series of `code` from the archive (dates `YYYY-MM-DD`).
-    pub fn price_series(&self, code: &str, from: Option<&str>) -> anyhow::Result<Vec<PricePoint>> {
-        let mut st = self.conn.prepare(
-            "SELECT date, price FROM prices WHERE code=?1 AND date>=?2 AND price IS NOT NULL ORDER BY date",
-        )?;
-        let it = st.query_map(params![code.to_uppercase(), from.unwrap_or("0000")], |r| {
-            Ok(PricePoint {
-                date: r.get(0)?,
-                price: r.get(1)?,
-            })
-        })?;
-        Ok(it.collect::<Result<_, _>>()?)
+    pub fn price_series(&self, code: &str, from: Option<&str>) -> crate::Result<Vec<PricePoint>> {
+        (|| -> anyhow::Result<Vec<PricePoint>> {
+            let mut st = self.conn.prepare(
+                "SELECT date, price FROM prices WHERE code=?1 AND date>=?2 AND price IS NOT NULL ORDER BY date",
+            )?;
+            let it = st.query_map(params![code.to_uppercase(), from.unwrap_or("0000")], |r| {
+                Ok(PricePoint {
+                    date: r.get(0)?,
+                    price: r.get(1)?,
+                })
+            })?;
+            Ok(it.collect::<Result<_, _>>()?)
+            })()
+        .map_err(crate::Error::from)
     }
 
     /// Row counts and covered date range.
-    pub fn stats(&self) -> anyhow::Result<Value> {
-        let count = |t: &str| -> anyhow::Result<i64> {
-            Ok(self
+    pub fn stats(&self) -> crate::Result<Value> {
+        (|| -> anyhow::Result<Value> {
+            let count = |t: &str| -> anyhow::Result<i64> {
+                Ok(self
+                    .conn
+                    .query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0))?)
+            };
+            let (first, last, days): (Option<String>, Option<String>, i64) = self.conn.query_row(
+                "SELECT MIN(date), MAX(date), COUNT(DISTINCT date) FROM prices",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )?;
+            let last_run: Option<String> = self
                 .conn
-                .query_row(&format!("SELECT COUNT(*) FROM {t}"), [], |r| r.get(0))?)
-        };
-        let (first, last, days): (Option<String>, Option<String>, i64) = self.conn.query_row(
-            "SELECT MIN(date), MAX(date), COUNT(DISTINCT date) FROM prices",
-            [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )?;
-        let last_run: Option<String> = self
-            .conn
-            .query_row("SELECT MAX(started) FROM runs", [], |r| r.get(0))
-            .ok()
-            .flatten();
-        Ok(json!({
-            "funds": count("funds")?,
-            "prices": count("prices")?,
-            "allocations": count("allocations")?,
-            "status_rows": count("status_history")?,
-            "name_rows": count("fund_names")?,
-            "first_date": first,
-            "last_date": last,
-            "days": days,
-            "last_run": last_run,
-        }))
+                .query_row("SELECT MAX(started) FROM runs", [], |r| r.get(0))
+                .ok()
+                .flatten();
+            Ok(json!({
+                "funds": count("funds")?,
+                "prices": count("prices")?,
+                "allocations": count("allocations")?,
+                "status_rows": count("status_history")?,
+                "name_rows": count("fund_names")?,
+                "first_date": first,
+                "last_date": last,
+                "days": days,
+                "last_run": last_run,
+            }))
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Funds with more than one recorded name (renames).
-    pub fn renames(&self) -> anyhow::Result<Vec<Value>> {
-        self.query_json(
-            "SELECT code, name, first_seen, last_seen FROM fund_names
-             WHERE code IN (SELECT code FROM fund_names GROUP BY code HAVING COUNT(*) > 1)
-             ORDER BY code, first_seen",
-            100_000,
-        )
+    pub fn renames(&self) -> crate::Result<Vec<Value>> {
+        (|| -> anyhow::Result<Vec<Value>> {
+            Ok(self.query_json(
+                "SELECT code, name, first_seen, last_seen FROM fund_names
+                 WHERE code IN (SELECT code FROM fund_names GROUP BY code HAVING COUNT(*) > 1)
+                 ORDER BY code, first_seen",
+                100_000,
+            )?)
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Closure-risk score per active fund over the last `days` days.
-    pub fn closure_risks(&self, days: i64, top: usize) -> anyhow::Result<Vec<Value>> {
-        let since = (Local::now().date_naive() - Duration::days(days))
-            .format("%Y-%m-%d")
-            .to_string();
-        let mut st = self.conn.prepare(
-            "WITH w AS (SELECT * FROM prices WHERE date >= ?1 AND aum IS NOT NULL),
-                  f AS (SELECT code, MIN(date) d0, MAX(date) d1 FROM w GROUP BY code)
-             SELECT f.code, fu.name, a.aum, a.investors, b.aum, b.investors, f.d0, f.d1
-             FROM f JOIN w a ON a.code=f.code AND a.date=f.d0
-                    JOIN w b ON b.code=f.code AND b.date=f.d1
-                    LEFT JOIN funds fu ON fu.code=f.code
-                    LEFT JOIN v_latest_status s ON s.code=f.code
-             WHERE f.d0 < f.d1 AND COALESCE(s.platform_status,'aktif')='aktif'",
-        )?;
-        let mut out: Vec<Value> = st
-            .query_map(params![since], |r| {
-                let a: (f64, f64) = (
-                    r.get::<_, Option<f64>>(2)?.unwrap_or(0.0),
-                    r.get::<_, Option<f64>>(3)?.unwrap_or(0.0),
-                );
-                let b: (f64, f64) = (
-                    r.get::<_, Option<f64>>(4)?.unwrap_or(0.0),
-                    r.get::<_, Option<f64>>(5)?.unwrap_or(0.0),
-                );
-                Ok(json!({
-                    "code": r.get::<_, String>(0)?,
-                    "name": r.get::<_, Option<String>>(1)?,
-                    "risk": closure_risk(a, b),
-                    "aum_from": a.0, "aum_to": b.0,
-                    "investors_from": a.1, "investors_to": b.1,
-                    "from": r.get::<_, String>(6)?, "to": r.get::<_, String>(7)?,
-                }))
-            })?
-            .collect::<Result<_, _>>()?;
-        out.sort_by(|a, b| {
-            b["risk"]
-                .as_f64()
-                .unwrap_or(0.0)
-                .total_cmp(&a["risk"].as_f64().unwrap_or(0.0))
-        });
-        out.truncate(top);
-        Ok(out)
+    pub fn closure_risks(&self, days: i64, top: usize) -> crate::Result<Vec<Value>> {
+        (|| -> anyhow::Result<Vec<Value>> {
+            let since = (Local::now().date_naive() - Duration::days(days))
+                .format("%Y-%m-%d")
+                .to_string();
+            let mut st = self.conn.prepare(
+                "WITH w AS (SELECT * FROM prices WHERE date >= ?1 AND aum IS NOT NULL),
+                      f AS (SELECT code, MIN(date) d0, MAX(date) d1 FROM w GROUP BY code)
+                 SELECT f.code, fu.name, a.aum, a.investors, b.aum, b.investors, f.d0, f.d1
+                 FROM f JOIN w a ON a.code=f.code AND a.date=f.d0
+                        JOIN w b ON b.code=f.code AND b.date=f.d1
+                        LEFT JOIN funds fu ON fu.code=f.code
+                        LEFT JOIN v_latest_status s ON s.code=f.code
+                 WHERE f.d0 < f.d1 AND COALESCE(s.platform_status,'aktif')='aktif'",
+            )?;
+            let mut out: Vec<Value> = st
+                .query_map(params![since], |r| {
+                    let a: (f64, f64) = (
+                        r.get::<_, Option<f64>>(2)?.unwrap_or(0.0),
+                        r.get::<_, Option<f64>>(3)?.unwrap_or(0.0),
+                    );
+                    let b: (f64, f64) = (
+                        r.get::<_, Option<f64>>(4)?.unwrap_or(0.0),
+                        r.get::<_, Option<f64>>(5)?.unwrap_or(0.0),
+                    );
+                    Ok(json!({
+                        "code": r.get::<_, String>(0)?,
+                        "name": r.get::<_, Option<String>>(1)?,
+                        "risk": closure_risk(a, b),
+                        "aum_from": a.0, "aum_to": b.0,
+                        "investors_from": a.1, "investors_to": b.1,
+                        "from": r.get::<_, String>(6)?, "to": r.get::<_, String>(7)?,
+                    }))
+                })?
+                .collect::<Result<_, _>>()?;
+            out.sort_by(|a, b| {
+                b["risk"]
+                    .as_f64()
+                    .unwrap_or(0.0)
+                    .total_cmp(&a["risk"].as_f64().unwrap_or(0.0))
+            });
+            out.truncate(top);
+            Ok(out)
+        })()
+        .map_err(crate::Error::from)
     }
 
     /// Write each table as `<dir>/<table>.csv` (UTF-8, header row).
-    pub fn export_csv(&self, dir: &Path) -> anyhow::Result<Vec<(String, usize)>> {
-        fs::create_dir_all(dir)?;
-        let mut written = Vec::new();
-        for t in TABLES {
-            let mut st = self.conn.prepare(&format!("SELECT * FROM {t}"))?;
-            let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
-            let mut out = String::new();
-            out.push_str(&cols.join(","));
-            out.push('\n');
-            let mut rows = st.query([])?;
-            let mut n = 0;
-            while let Some(r) = rows.next()? {
-                let cells: Vec<String> = (0..cols.len())
-                    .map(|i| match r.get_ref(i) {
-                        Ok(ValueRef::Integer(x)) => x.to_string(),
-                        Ok(ValueRef::Real(x)) => x.to_string(),
-                        Ok(ValueRef::Text(t)) => csv_cell(&String::from_utf8_lossy(t)),
-                        _ => String::new(),
-                    })
-                    .collect();
-                out.push_str(&cells.join(","));
+    pub fn export_csv(&self, dir: &Path) -> crate::Result<Vec<(String, usize)>> {
+        (|| -> anyhow::Result<Vec<(String, usize)>> {
+            fs::create_dir_all(dir)?;
+            let mut written = Vec::new();
+            for t in TABLES {
+                let mut st = self.conn.prepare(&format!("SELECT * FROM {t}"))?;
+                let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
+                let mut out = String::new();
+                out.push_str(&cols.join(","));
                 out.push('\n');
-                n += 1;
+                let mut rows = st.query([])?;
+                let mut n = 0;
+                while let Some(r) = rows.next()? {
+                    let cells: Vec<String> = (0..cols.len())
+                        .map(|i| match r.get_ref(i) {
+                            Ok(ValueRef::Integer(x)) => x.to_string(),
+                            Ok(ValueRef::Real(x)) => x.to_string(),
+                            Ok(ValueRef::Text(t)) => csv_cell(&String::from_utf8_lossy(t)),
+                            _ => String::new(),
+                        })
+                        .collect();
+                    out.push_str(&cells.join(","));
+                    out.push('\n');
+                    n += 1;
+                }
+                fs::write(dir.join(format!("{t}.csv")), out)?;
+                written.push((t.to_string(), n));
             }
-            fs::write(dir.join(format!("{t}.csv")), out)?;
-            written.push((t.to_string(), n));
-        }
-        Ok(written)
+            Ok(written)
+        })()
+        .map_err(crate::Error::from)
     }
 }
 
@@ -395,42 +431,46 @@ pub async fn update(
     f: &Fetcher<'_>,
     archive: &mut Archive,
     date: Option<&str>,
-) -> anyhow::Result<Value> {
-    let day = date
-        .map(str::to_string)
-        .unwrap_or_else(|| yyyymmdd(last_business_day(Local::now().date_naive())));
-    let mut prices = 0;
-    let mut allocs = 0;
-    let mut errors = Vec::new();
-    for ty in FUND_TYPES {
-        match f.daily(ty, Some(&day), None).await {
-            Ok(rows) => prices += archive.record_daily(&rows, ty)?,
-            Err(e) => errors.push(format!("daily {ty}: {e:#}")),
+) -> crate::Result<Value> {
+    let result: anyhow::Result<Value> = async {
+        let day = date
+            .map(str::to_string)
+            .unwrap_or_else(|| yyyymmdd(last_business_day(Local::now().date_naive())));
+        let mut prices = 0;
+        let mut allocs = 0;
+        let mut errors = Vec::new();
+        for ty in FUND_TYPES {
+            match f.daily(ty, Some(&day), None).await {
+                Ok(rows) => prices += archive.record_daily(&rows, ty)?,
+                Err(e) => errors.push(format!("daily {ty}: {e:#}")),
+            }
+            match f.allocations(ty, Some(&day)).await {
+                Ok(rows) => allocs += archive.record_allocations(&rows)?,
+                Err(e) => errors.push(format!("allocations {ty}: {e:#}")),
+            }
         }
-        match f.allocations(ty, Some(&day)).await {
-            Ok(rows) => allocs += archive.record_allocations(&rows)?,
-            Err(e) => errors.push(format!("allocations {ty}: {e:#}")),
-        }
+        let status_changes = match fetch_registry(f.client(), f.base_url()).await {
+            Ok(reg) => {
+                let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
+                archive.record_registry(&reg, &iso)?
+            }
+            Err(e) => {
+                errors.push(format!("registry: {e:#}"));
+                0
+            }
+        };
+        let report = json!({
+            "date": day,
+            "price_rows": prices,
+            "allocation_rows": allocs,
+            "status_changes": status_changes,
+            "errors": errors,
+        });
+        archive.log_run("update", &report)?;
+        Ok(report)
     }
-    let status_changes = match fetch_registry(f.client(), f.base_url()).await {
-        Ok(reg) => {
-            let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
-            archive.record_registry(&reg, &iso)?
-        }
-        Err(e) => {
-            errors.push(format!("registry: {e:#}"));
-            0
-        }
-    };
-    let report = json!({
-        "date": day,
-        "price_rows": prices,
-        "allocation_rows": allocs,
-        "status_changes": status_changes,
-        "errors": errors,
-    });
-    archive.log_run("update", &report)?;
-    Ok(report)
+    .await;
+    result.map_err(crate::Error::from)
 }
 
 /// Load daily prices for `from..=to` (`YYYYMMDD`) in two-week requests.
@@ -440,26 +480,30 @@ pub async fn backfill(
     from: &str,
     to: &str,
     mut progress: impl FnMut(&str),
-) -> anyhow::Result<Value> {
-    let parse = |s: &str| NaiveDate::parse_from_str(s, "%Y%m%d");
-    let (mut start, end) = (parse(from)?, parse(to)?);
-    let mut total = 0;
-    let mut errors = Vec::new();
-    while start <= end {
-        let stop = (start + Duration::days(13)).min(end);
-        let (a, b) = (yyyymmdd(start), yyyymmdd(stop));
-        progress(&format!("{a}..{b}"));
-        for ty in FUND_TYPES {
-            match f.daily(ty, Some(&a), Some(&b)).await {
-                Ok(rows) => total += archive.record_daily(&rows, ty)?,
-                Err(e) => errors.push(format!("{ty} {a}..{b}: {e:#}")),
+) -> crate::Result<Value> {
+    let result: anyhow::Result<Value> = async {
+        let parse = |s: &str| NaiveDate::parse_from_str(s, "%Y%m%d");
+        let (mut start, end) = (parse(from)?, parse(to)?);
+        let mut total = 0;
+        let mut errors = Vec::new();
+        while start <= end {
+            let stop = (start + Duration::days(13)).min(end);
+            let (a, b) = (yyyymmdd(start), yyyymmdd(stop));
+            progress(&format!("{a}..{b}"));
+            for ty in FUND_TYPES {
+                match f.daily(ty, Some(&a), Some(&b)).await {
+                    Ok(rows) => total += archive.record_daily(&rows, ty)?,
+                    Err(e) => errors.push(format!("{ty} {a}..{b}: {e:#}")),
+                }
             }
+            start = stop + Duration::days(1);
         }
-        start = stop + Duration::days(1);
+        let report = json!({"from": from, "to": to, "price_rows": total, "errors": errors});
+        archive.log_run("backfill", &report)?;
+        Ok(report)
     }
-    let report = json!({"from": from, "to": to, "price_rows": total, "errors": errors});
-    archive.log_run("backfill", &report)?;
-    Ok(report)
+    .await;
+    result.map_err(crate::Error::from)
 }
 
 #[cfg(test)]

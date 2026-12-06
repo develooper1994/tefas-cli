@@ -1,6 +1,5 @@
 use super::*;
 use crate::routing::url_to_filename;
-use clap::ValueEnum;
 use std::path::PathBuf;
 
 // ── parse_set_pair ──────────────────────────────────────────────────────
@@ -686,12 +685,8 @@ fn test_find_operation_unknown() {
 
 #[test]
 fn test_find_operation_resolves_all_new_operation_variants() {
-    for &op in Operation::value_variants() {
-        let name = op
-            .to_possible_value()
-            .expect("operation should have possible value")
-            .get_name()
-            .to_string();
+    for &op in Operation::ALL {
+        let name = op.name().to_string();
         assert!(
             matches!(find_operation(&name), Some(AnyOperation::New(found)) if found == op),
             "expected new operation to resolve: {}",
@@ -702,12 +697,8 @@ fn test_find_operation_resolves_all_new_operation_variants() {
 
 #[test]
 fn test_find_operation_resolves_all_legacy_operation_variants() {
-    for &op in OperationOld::value_variants() {
-        let name = op
-            .to_possible_value()
-            .expect("legacy operation should have possible value")
-            .get_name()
-            .to_string();
+    for &op in OperationOld::ALL {
+        let name = op.name().to_string();
         assert!(
             matches!(find_operation(&name), Some(AnyOperation::Old(found)) if found == op),
             "expected legacy operation to resolve: {}",
@@ -719,12 +710,8 @@ fn test_find_operation_resolves_all_legacy_operation_variants() {
 #[test]
 fn test_cli_query_parses_many_operations() {
     let mut args = vec!["tefas".to_string(), "query".to_string()];
-    for &op in Operation::value_variants().iter().take(10) {
-        let name = op
-            .to_possible_value()
-            .expect("operation should have possible value")
-            .get_name()
-            .to_string();
+    for &op in Operation::ALL.iter().take(10) {
+        let name = op.name().to_string();
         args.push(name);
     }
 

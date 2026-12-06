@@ -28,7 +28,7 @@ pub async fn run_fundpage_batch(
     fetch_concurrency: usize,
     parse_concurrency: usize,
     quiet: bool,
-) -> Vec<(String, anyhow::Result<Value>)> {
+) -> Vec<(String, crate::Result<Value>)> {
     let fetch_window = fetch_concurrency.max(1);
     let fetch_permits = Arc::new(Semaphore::new(fetch_window));
     let parse_workers = parse_concurrency.max(1);
@@ -158,6 +158,7 @@ pub async fn run_fundpage_batch(
                 )
             })
         })
+        .map(|(name, res)| (name, res.map_err(crate::Error::from)))
         .collect()
 }
 
@@ -187,7 +188,7 @@ pub async fn run_query_batch(
     concurrency: usize,
     set_overrides: Vec<(String, Value)>,
     custom_payload: Option<Value>,
-) -> anyhow::Result<Vec<(usize, String, Value)>> {
+) -> crate::Result<Vec<(usize, String, Value)>> {
     let submit_window = concurrency.max(1);
     let overrides = Arc::new(set_overrides);
     let custom = custom_payload.map(Arc::new);
@@ -237,7 +238,7 @@ pub async fn run_fetch_batch(
     urls: Vec<String>,
     concurrency: usize,
     quiet: bool,
-) -> Vec<(String, anyhow::Result<String>)> {
+) -> Vec<(String, crate::Result<String>)> {
     let submit_window = concurrency.max(1);
     let len = urls.len();
     let mut ordered_results: Vec<Option<(String, anyhow::Result<String>)>> =
@@ -281,6 +282,7 @@ pub async fn run_fetch_batch(
                 )
             })
         })
+        .map(|(name, res)| (name, res.map_err(crate::Error::from)))
         .collect()
 }
 
@@ -364,12 +366,10 @@ fn spawn_fetch_task(
 ) {
     let client = client.clone();
     set.spawn(async move {
-        let result = if !quiet {
+        if !quiet {
             eprintln!("Fetching {}...", url);
-            client.fetch_text(&url).await
-        } else {
-            client.fetch_text(&url).await
-        };
+        }
+        let result = client.fetch_text(&url).await.map_err(anyhow::Error::from);
         (idx, url, result)
     });
 }
