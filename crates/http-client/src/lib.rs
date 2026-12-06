@@ -3,7 +3,7 @@
 //! Provides [`NetworkClient`], a unified async HTTP client that delegates to one of three
 //! network backends ([`HttpBackend::Reqwest`], [`HttpBackend::Hyper`],
 //! [`HttpBackend::Impcurl`]) combined with a configurable TLS implementation
-//! ([`TlsBackend`][http_config::TlsBackend]).
+//! ([`TlsBackend`]).
 //!
 //! # Backend × TLS compatibility
 //!
