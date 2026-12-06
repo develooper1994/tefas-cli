@@ -19,6 +19,7 @@ Tüm teknik belgeler bu dizin altındadır.
 
 | Belge | İçerik |
 |-------|--------|
+| [operations/automation.md](operations/automation.md) | English CLI, HTTP and MCP examples for automation |
 | [operations/quickstart.md](operations/quickstart.md) | Hızlı başlangıç örnekleri |
 | [operations/reference.md](operations/reference.md) | Tüm flag ve davranış referansı |
 | [operations/README.md](operations/README.md) | Operations bölümü giriş noktası |
