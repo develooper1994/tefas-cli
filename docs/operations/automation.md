@@ -14,8 +14,8 @@ tefas parse datasets/fundpage/html/TLY.html |
 tefas query --list | jq -e '.operations | length > 0'
 ```
 
-The `--format json` flag is optional. The catalog describes the v1 automation surface, not the unversioned HTTP API
-or the contents of your SQLite archive. An empty `datasets` list means this
+The `--format json` flag is optional. The catalog describes the v1 automation
+surface, not the unversioned HTTP API or the contents of your SQLite archive. An empty `datasets` list means this
 surface currently offers discovery only. The parser reads a captured
 example, not current market data.
 
@@ -46,18 +46,68 @@ curl -fsS http://127.0.0.1:8787/ | jq '.routes'
 curl -fsS http://127.0.0.1:8787/operations/fonFiyatBilgiGetir
 ```
 
-The next example is **live**. It returns an object with `code` and a `prices`
-array of `{date, price}` rows. It does not read from your local archive.
+### Read normalized daily prices
+
+The examples below fetch live TEFAS data through the local server. They do
+not read your SQLite archive. A history response contains a fund `code` and
+a `prices` array of `{date, price}` rows. Dates are `YYYY-MM-DD`.
 
 ```sh
 curl -fsS 'http://127.0.0.1:8787/history/TLY?months=12' |
   jq -e '.code == "TLY" and (.prices | type == "array")'
 ```
 
-For raw operations, `GET /query/{name}` applies query-string overrides to the
-operation's default request. `POST /query/{name}` accepts a JSON object of
-overrides. Inspect the returned `status` and `message` before using `data`:
-an HTTP 200 alone does not guarantee a successful application result.
+To use the prices in Python without installing an HTTP package:
+
+```python
+import json
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import urlopen
+
+code = "TLY"
+query = urlencode({"months": 3})
+url = f"http://127.0.0.1:8787/history/{quote(code, safe='')}?{query}"
+
+try:
+    with urlopen(url, timeout=30) as response:
+        result = json.load(response)
+except HTTPError as exc:  # HTTPError is a subclass of URLError.
+    detail = exc.read().decode("utf-8", errors="replace")
+    raise SystemExit(f"HTTP {exc.code}: {detail}") from None
+except URLError as exc:
+    raise SystemExit(f"Could not connect to the local API: {exc.reason}") from None
+
+if not result["prices"]:
+    print(f"No prices returned for {result['code']}")
+else:
+    latest = max(result["prices"], key=lambda row: row["date"])
+    print(result["code"], latest["date"], latest["price"])
+```
+
+### Call a raw operation
+
+First inspect `default_payload` via `GET /operations/{name}`. A GET call
+uses query-string overrides; a POST call merges a JSON object into those
+defaults. The two requests below use the same overrides.
+
+```sh
+curl --fail-with-body -sS -G 'http://127.0.0.1:8787/query/fonFiyatBilgiGetir' \
+  --data-urlencode 'fonKodu=TLY' --data-urlencode 'periyod=12'
+
+curl --fail-with-body -sS 'http://127.0.0.1:8787/query/fonFiyatBilgiGetir' \
+  -H 'Content-Type: application/json' \
+  --data '{"fonKodu":"TLY","periyod":12}'
+```
+
+The response contains `operation`, the sent `payload`, `status`,
+`message`, and the raw upstream body in `data`. An HTTP 200 may contain
+`status: "ok"`, `"empty"`, or `"error"`. Treat `"empty"` as no
+data, and check `message` for an application error before using `data`.
+Non-2xx responses from these handlers use `{"error":"..."}`: for example,
+an unknown operation returns 404, a non-object POST body returns 400, and
+an upstream request failure returns 502.
+
 The route catalog is JSON discovery, not an OpenAPI document.
 
 ## MCP
