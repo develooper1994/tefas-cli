@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/develooper1994/tefas-cli/releases"><img alt="GitHub sürümü" src="https://img.shields.io/github/v/release/develooper1994/tefas-cli?include_prereleases&amp;sort=semver&amp;label=s%C3%BCr%C3%BCm"></a>
+  <a href="LICENSE-MIT"><img alt="Lisans: MIT veya Apache-2.0" src="https://img.shields.io/badge/lisans-MIT%20veya%20Apache--2.0-blue"></a>
+  <a href="#kurulum"><img alt="Paketler: Linux, Windows ve macOS" src="https://img.shields.io/badge/platformlar-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey"></a>
+</p>
+
+<p align="center">
   <a href="#kurulum">Kurulum</a> ·
   <a href="docs/README.md">Belgeler</a> ·
   <a href="https://github.com/develooper1994/tefas-cli/releases">Sürümler</a>
