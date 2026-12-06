@@ -91,7 +91,7 @@ TEFAS verisi once veri urunleri halinde normalize edilmelidir:
 - `cost_and_management`
 - `breadth_and_flow`
 
-Bu veri urunleri daha sonra backtest, risk tarama, turetilmis metrik ve trend tespiti gibi analitiklerin girdisi olur. Uygulama fazlari icin [../../../docs/data_collection_plan.md](../../../docs/data_collection_plan.md) dosyasina bak.
+Bu veri urunleri daha sonra backtest, risk tarama, turetilmis metrik ve trend tespiti gibi analitiklerin girdisi olur.
 
 ---
 
@@ -135,7 +135,7 @@ cargo xtask tefas fuzz --dry-run
 
 ## Açık Kalan İşler
 
-Detaylar için: [../TODO.md](../TODO.md)
+Fikir listesi ve durumları için: [IDEAS.md](IDEAS.md)
 
 - **WAF bypass** — kaynak edinme bekliyor (#1, #15–#20)
 - **Parser fixture parity** — gerçek fon-analiz HTML fixture'ı bekliyor (#3, #6)

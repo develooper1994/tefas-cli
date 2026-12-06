@@ -358,19 +358,6 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [ffi](crates/ffi/README.md) | `tefas-ffi` (yayımlanmaz) | FFI giriş noktası |
 | [tools](crates/tools/README.md) | `tefas-tools` (yayımlanmaz) | `install_with_fallback`: apt/dnf/yum/pacman/apk |
 
----|---|---|
-| [tefas-lib](crates/lib/README.md) | `tefas-lib` (`lib name: tefas`) | CLI facade + executor katmanı (`run_fundpage_batch`, `run_query_batch`, `run_fetch_batch`) |
-| [tefas-domain](crates/domain/README.md) | `tefas-domain` | IO bağımsız domain modelleri ve hata sınıfları |
-| [tefas-usecase](crates/usecase/README.md) | `tefas-usecase` | Batch planlama/policy katmanı (query/fundpage/fetch concurrency) |
-| [tefas-core](crates/core/README.md) | `tefas-config` | `AppConfig`, `AuthConfig` ve TEFAS default URL/UA/referer |
-| [tefas-funds](crates/api/README.md) | `tefas-api` | `Operation` enum (32 varyant), `OperationSpec` (endpoint + referer) |
-| [tefas-network](crates/network/README.md) | `tefas-network` | Geriye dönük uyumluluk adaptörü (`pub use http_client::*`) |
-| [tefas-page](crates/parser/README.md) | `tefas-parser` | HTML parser: lol→html5ever→tl→regex fallback zinciri |
-| [tefas-cli](crates/cli/README.md) | `tefas-cli` | CLI binary (clap), tüm crate'leri koordine eder |
-| [tefas-ffi](crates/ffi/README.md) | `tefas-ffi` | FFI giriş noktası (CLI default build zincirinde zorunlu değil) |
-| [tefas-media](crates/media/README.md) | `tefas-media` | TEFAS `getLogo` alan eşleme (dönüşüm shared `image-util` ile) |
-| [tefas-tools](crates/tools/README.md) | `tefas-tools` | `install_with_fallback`: apt/dnf/yum/pacman/apk |
-
 ---
 
 ## Dokümantasyon

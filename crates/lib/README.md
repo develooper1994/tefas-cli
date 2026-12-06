@@ -6,18 +6,25 @@ External projects can consume it with crate name `tefas`.
 
 ## Add dependency from another Rust project
 
+From crates.io:
+
+```toml
+[dependencies]
+tefas = "0.2"
+```
+
 If you use git dependency:
 
 ```toml
 [dependencies]
-tefas = { git = "https://github.com/<org>/<repo>.git", package = "lib" }
+tefas = { git = "https://github.com/develooper1994/tefas-cli.git" }
 ```
 
 If you use path dependency:
 
 ```toml
 [dependencies]
-tefas = { path = "../tefas-cli/crates/lib", package = "lib" }
+tefas = { path = "../tefas-cli/crates/lib" }
 ```
 
 ## Quick start

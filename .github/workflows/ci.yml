@@ -32,8 +32,10 @@ jobs:
 
       - name: Fail on stale CLI package commands in docs
         run: |
-          if rg -n "cargo run -q -p tefas-cli --" README.md docs; then
-            echo "Found stale docs commands. Use '-p tefas-cli' for normal CLI usage."
+          # Old package names from before the rename (`cli`, `lib`).
+          if grep -rnE 'cargo run (-q )?-p cli( |$)|target/release/cli\b|package = "lib"' \
+              README.md docs crates/*/README.md; then
+            echo "Found stale docs commands. Use '-p tefas-cli' and package 'tefas'."
             exit 1
           fi
 
