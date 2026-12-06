@@ -46,7 +46,7 @@ jobs:
         env:
           # Tests read fixture files from disk.
           MIRIFLAGS: -Zmiri-disable-isolation
-        run: cargo miri test --locked -p tefas --no-default-features --lib -- parser:: api::
+        run: "cargo miri test --locked -p tefas --no-default-features --lib -- parser:: api::"
 
   asan:
     name: AddressSanitizer + LeakSanitizer
