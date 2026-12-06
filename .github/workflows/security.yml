@@ -47,7 +47,6 @@ jobs:
         with:
           manifest-path: crates/python/Cargo.toml
           command: check ${{ matrix.checks }}
-          command-arguments: --config deny.toml
 
   cargo-audit:
     name: cargo-audit
