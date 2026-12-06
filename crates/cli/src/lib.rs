@@ -58,7 +58,6 @@ enum BackendTls {
     Rustls,
     #[value(name = "nativetls")]
     NativeTls,
-    Insecure,
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq, ValueEnum)]
@@ -416,7 +415,7 @@ struct GlobalArgs {
     #[arg(long, value_enum, default_value_t = BackendChoice::Wreq, env = "TEFAS_BACKEND_NETWORK", global = true)]
     backend: BackendChoice,
 
-    /// TLS backend: rustls, nativetls, insecure
+    /// TLS backend: rustls or nativetls
     #[arg(long, value_enum, default_value_t = BackendTls::Rustls, env = "TEFAS_BACKEND_TLS", global = true)]
     tls: BackendTls,
 
@@ -521,7 +520,6 @@ fn build_app_config(global: &GlobalArgs, auto_waf: bool) -> AppConfig {
     cfg.tls.backend = match global.tls {
         BackendTls::Rustls => TlsBackend::Rustls,
         BackendTls::NativeTls => TlsBackend::NativeTls,
-        BackendTls::Insecure => TlsBackend::Insecure,
     };
     cfg.tls.timeout_ms = None;
     cfg.auth = AuthConfig::default();

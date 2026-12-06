@@ -2,6 +2,15 @@ use super::*;
 use crate::routing::url_to_filename;
 use std::path::PathBuf;
 
+#[test]
+fn tls_values_only_allow_verified_backends() {
+    let values: Vec<_> = BackendTls::value_variants()
+        .iter()
+        .map(|value| value.to_possible_value().unwrap().get_name().to_owned())
+        .collect();
+    assert_eq!(values, ["rustls", "nativetls"]);
+}
+
 // ── parse_set_pair ──────────────────────────────────────────────────────
 
 #[test]

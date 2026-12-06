@@ -395,7 +395,7 @@ cargo run -q -p tefas-cli --features native-tls -- \
 ```
 
 > `wreq` backend kendi BoringSSL parmak izini kullanır; `--tls` seçimi bu backend için etkisizdir.
-> `hyper` backend `--tls insecure` seçeneğini desteklemez; bunun için `--backend reqwest --tls insecure` kullanın.
+> Sertifika doğrulaması kapatılamaz. TLS hatası alırsanız sunucunun sertifika zincirini veya güvenilen kök sertifikaları kontrol edin.
 
 ### İmpersonation (curl-impersonate)
 

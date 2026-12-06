@@ -119,6 +119,9 @@ jobs:
           - python
           - javascript-typescript
           - actions
+        include:
+          - language: javascript-typescript
+            config_file: ./.github/codeql/javascript.yml
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -129,6 +132,7 @@ jobs:
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
+          config-file: ${{ matrix.config_file }}
           build-mode: none
           queries: security-and-quality
 

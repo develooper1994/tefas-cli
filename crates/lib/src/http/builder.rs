@@ -75,7 +75,7 @@ pub(super) fn build_reqwest(
                 ));
             }
         }
-        TlsBackend::Insecure => builder.use_rustls_tls().danger_accept_invalid_certs(true),
+        TlsBackend::Insecure => anyhow::bail!(super::UNSUPPORTED_INSECURE_TLS),
     };
 
     if let Some(timeout_ms) = cfg.tls.timeout_ms {

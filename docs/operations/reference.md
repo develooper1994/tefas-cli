@@ -68,7 +68,7 @@ Tüm subcommandlar bu flagleri destekler (subcommand'dan **önce** yazılır):
 |---|---|---|---|
 | `--timeout <N>` | `TEFAS_TIMEOUT` | 25 | İstek timeout'u (saniye) |
 | `--backend wreq\|reqwest\|hyper\|impcurl` | `TEFAS_BACKEND_NETWORK` | `wreq` | HTTP client backend |
-| `--tls rustls\|nativetls\|insecure` | `TEFAS_BACKEND_TLS` | `rustls` | TLS backend |
+| `--tls rustls\|nativetls` | `TEFAS_BACKEND_TLS` | `rustls` | TLS backend |
 | `--persona desktop-windows\|desktop-macos\|android\|ios` | `TEFAS_PERSONA` | — | Tarayıcı/cihaz persona preset'i |
 | `--impersonate <PROFILE>` | `TEFAS_IMPCURL_IMPERSONATE` | — | curl-impersonate profili (ör. `chrome136`) |
 | `--proxy <URL>` | `TEFAS_PROXY` | — | HTTP/HTTPS/SOCKS5 proxy URL |
@@ -79,8 +79,7 @@ Tüm subcommandlar bu flagleri destekler (subcommand'dan **önce** yazılır):
 ### Backend/TLS Uyum Notlari
 
 - `--backend wreq` secildiginde `--tls` degeri etkisizdir (`wreq` kendi BoringSSL yiginini kullanir).
-- `--backend hyper` + `--tls insecure` desteklenmez.
-- `--tls insecure` yalnizca `--backend reqwest` ile gecerlidir.
+- Sertifika doğrulaması kapatılamaz; önceki `--tls insecure` değeri artık kabul edilmez.
 - `--backend impcurl` secildiginde TLS davranisi `curl-impersonate` tarafinda yonetilir.
 - Otomatik WAF fallback acikken (`TEFAS_AUTO_WAF=1`) ve `impcurl` kuruluysa, `wreq` secimi runtime'da `impcurl`'e gecirilebilir.
 
