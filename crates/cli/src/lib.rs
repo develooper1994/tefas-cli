@@ -91,6 +91,13 @@ struct Cli {
 
 #[derive(Subcommand, Debug, Clone)]
 enum Commands {
+    /// List automation capabilities as JSON without accessing the network
+    Capabilities {
+        /// Output format (only JSON is supported)
+        #[arg(long, value_parser = ["json"], default_value = "json")]
+        format: String,
+    },
+
     /// Shortcut to fetch and parse fund pages by their codes (e.g. tefas fundpage AC5 TLY)
     #[command(alias = "fp")]
     Fundpage {
@@ -1410,6 +1417,12 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             serve::run(client, cfg, &addr, cli.global.quiet).await?;
         }
 
+        Commands::Capabilities { .. } => {
+            println!(
+                "{}",
+                json_to_text(cli.global.pretty, &serve::capabilities())?
+            );
+        }
         Commands::Completion { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "tefas", &mut io::stdout());
         }

@@ -6,6 +6,7 @@
 //! ```text
 //! GET  /                      route list + usage (machine readable)
 //! GET  /health                liveness probe
+//! GET  /v1/capabilities       static versioned automation discovery
 //! GET  /operations            every operation with endpoint, description, default payload
 //! GET  /operations/{name}     one operation
 //! GET  /query/{name}?k=v      run an operation; query params override payload fields
@@ -123,6 +124,7 @@ async fn index() -> Json<Value> {
         "description": "Local JSON API over tefas.gov.tr data (funds, prices, returns, TEFAS/BEFAS statistics).",
         "routes": [
             {"method": "GET", "path": "/health"},
+            {"method": "GET", "path": "/v1/capabilities", "doc": "versioned automation capabilities"},
             {"method": "GET", "path": "/operations", "doc": "list operations with default payloads"},
             {"method": "GET", "path": "/operations/{name}"},
             {"method": "GET", "path": "/query/{name}", "doc": "query params override payload fields, e.g. /query/fonFiyatBilgiGetir?fonKodu=TLY&periyod=12"},
@@ -149,6 +151,20 @@ async fn index() -> Json<Value> {
             "GET /funds?status=kapali"
         ]
     }))
+}
+
+pub(crate) fn capabilities() -> Value {
+    json!({
+        "product": "tefas",
+        "api_version": "v1",
+        "read_source": "local",
+        "datasets": [],
+        "operations": ["getCapabilities"],
+    })
+}
+
+async fn get_capabilities() -> Json<Value> {
+    Json(capabilities())
 }
 
 async fn health() -> Json<Value> {
@@ -442,6 +458,7 @@ pub fn router(client: NetworkClient, cfg: &AppConfig) -> Router {
     Router::new()
         .route("/", get(index))
         .route("/health", get(health))
+        .route("/v1/capabilities", get(get_capabilities))
         .route("/operations", get(list_operations))
         .route("/operations/{name}", get(get_operation))
         .route("/query/{name}", get(query_get).post(query_post))
@@ -481,6 +498,46 @@ pub async fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn capability_route_matches_the_cli_contract() -> anyhow::Result<()> {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let addr = listener.local_addr()?;
+        let mut cfg = AppConfig::with_defaults();
+        cfg.backend = tefas::HttpBackend::Reqwest;
+        cfg.base_url = format!("http://{addr}");
+        let app = router(NetworkClient::new(&cfg)?, &cfg);
+        let task = tokio::spawn(async move { axum::serve(listener, app).await });
+        let result = async {
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .timeout(std::time::Duration::from_secs(5))
+                .build()?;
+            let body = client
+                .get(format!("http://{addr}/v1/capabilities"))
+                .send()
+                .await?
+                .error_for_status()?
+                .text()
+                .await?;
+            Ok::<Value, anyhow::Error>(serde_json::from_str(&body)?)
+        }
+        .await;
+        task.abort();
+        let actual = result?;
+        assert_eq!(actual, capabilities());
+        assert_eq!(
+            actual,
+            json!({
+                "product": "tefas",
+                "api_version": "v1",
+                "read_source": "local",
+                "datasets": [],
+                "operations": ["getCapabilities"],
+            })
+        );
+        Ok(())
+    }
 
     #[test]
     fn query_values_keep_types() {
