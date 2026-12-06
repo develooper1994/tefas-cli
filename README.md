@@ -218,6 +218,7 @@ shared workspace:
 |-------|--------|
 | [docs/README.md](docs/README.md) | Dokümantasyon dizini |
 | [docs/architecture.md](docs/architecture.md) | Crate bağımlılık grafiği, tasarım kararları |
+| [docs/IDEAS.md](docs/IDEAS.md) | Fikirler ve yol haritası (uyarılar, analiz, MCP, arşiv, TUI) |
 | [docs/operations/quickstart.md](docs/operations/quickstart.md) | Hızlı kullanım örnekleri |
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |
 | [docs/operations/low_level_http.md](docs/operations/low_level_http.md) | Low-level HTTP araştırması |
