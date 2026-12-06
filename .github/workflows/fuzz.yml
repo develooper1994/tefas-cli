@@ -84,14 +84,14 @@ jobs:
           # 60 s on pull requests, 10 min (or the dispatch input) otherwise.
           SECONDS_PER_TARGET: ${{ github.event_name == 'pull_request' && '60' || inputs.seconds || '600' }}
         run: >
-          cargo fuzz run "$TARGET" "fuzz/corpus/$TARGET" --
+          cargo fuzz run --target x86_64-unknown-linux-gnu "$TARGET" "fuzz/corpus/$TARGET" --
           -max_total_time="$SECONDS_PER_TARGET" -max_len=65536 -timeout=10 -rss_limit_mb=2048
 
       - name: Minimize corpus
         if: github.event_name != 'pull_request'
         env:
           TARGET: ${{ matrix.target }}
-        run: cargo fuzz cmin "$TARGET" "fuzz/corpus/$TARGET"
+        run: cargo fuzz cmin --target x86_64-unknown-linux-gnu "$TARGET" "fuzz/corpus/$TARGET"
 
       - name: Save corpus
         if: always() && github.event_name != 'pull_request'
