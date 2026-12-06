@@ -1767,7 +1767,9 @@ impl<'a> FundDocument<'a> {
     fn classify(text: &'a str) -> Self {
         let info_scope = if let Some(m) = INFO_SCOPE_RE.find(text) {
             let start = m.start();
-            let end = std::cmp::min(text.len(), start + 8000);
+            // Clamp to a char boundary: the window may end inside a multi-byte
+            // character (found by the parse_document fuzz target).
+            let end = text.floor_char_boundary(std::cmp::min(text.len(), start + 8000));
             Some(&text[start..end])
         } else {
             None
