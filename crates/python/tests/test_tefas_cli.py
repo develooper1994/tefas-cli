@@ -6,14 +6,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-import tefas_cli
-from tefas_cli import TefasAPI, tools
+from tefas_cli import Tefas, TefasAPI, TefasError, __version__, to_frame, tools
 
 LIVE = os.environ.get("TEFAS_LIVE") == "1"
 
 
 def test_version_and_tools():
-    assert tefas_cli.__version__.count(".") == 2
+    assert __version__.count(".") == 2
     names = {t["name"] for t in tools()}
     for expected in ("fund_status", "screen_funds", "similar_funds", "archive_query"):
         assert expected in names
@@ -52,16 +51,16 @@ def test_http_client_against_fake_server():
 
 def test_to_frame():
     pd = pytest.importorskip("pandas")
-    df = tefas_cli.to_frame({"prices": [{"date": "2026-12-01", "price": 1.0}]})
+    df = to_frame({"prices": [{"date": "2026-12-01", "price": 1.0}]})
     assert isinstance(df, pd.DataFrame) and list(df.columns) == ["date", "price"]
 
 
 @pytest.mark.skipif(not LIVE, reason="set TEFAS_LIVE=1")
 def test_live_status_and_screen():
-    t = tefas_cli.Tefas(timeout=40)
+    t = Tefas(timeout=40)
     st = t.status("AAL", page=False)[0]
     assert st["code"] == "AAL" and st["platform_status"] in ("aktif", "isleme_kapali", "pasif")
     rows = t.screen("para piyasası fonları", limit=3)
     assert 0 < len(rows) <= 3
-    with pytest.raises(tefas_cli.TefasError):
+    with pytest.raises(TefasError):
         t.call("no_such_tool")
