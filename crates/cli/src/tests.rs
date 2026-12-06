@@ -883,3 +883,39 @@ fn test_write_or_stdout_writes_to_file() {
     assert_eq!(content, "hello test");
     let _ = fs::remove_file(path_str);
 }
+
+#[cfg(feature = "archive")]
+#[test]
+fn local_prices_cli_does_not_change_legacy_parsing() {
+    let common = [
+        "tefas",
+        "query",
+        "prices",
+        "--symbol",
+        "tly",
+        "--from",
+        "2026-01-02",
+        "--to",
+        "2026-01-03",
+    ];
+    let args = common.into_iter().chain(["--format", "json"]);
+    let cli = Cli::try_parse_from(args).unwrap();
+    assert!(matches!(
+        cli.command,
+        Commands::Query {
+            local: Some(commands::LocalQuery::Prices { .. }),
+            ..
+        }
+    ));
+    assert!(Cli::try_parse_from(common.into_iter().chain(["--format", "humanize"])).is_err());
+    assert!(Cli::try_parse_from(common.into_iter().chain(["--set", "fonKodu=AAA"])).is_err());
+    let cli = Cli::try_parse_from(["tefas", "query", "--list"]).unwrap();
+    assert!(matches!(
+        cli.command,
+        Commands::Query {
+            local: None,
+            list: true,
+            ..
+        }
+    ));
+}

@@ -125,8 +125,12 @@ enum Commands {
     },
 
     /// Run Takasbank/TEFAS JSON API operations
-    #[command(alias = "q")]
+    #[command(alias = "q", args_conflicts_with_subcommands = true)]
     Query {
+        #[cfg(feature = "archive")]
+        #[command(subcommand)]
+        local: Option<commands::LocalQuery>,
+
         /// Operation name (e.g. fonBilgiGetir).
         #[arg(value_enum)]
         operation: Vec<Operation>,
@@ -299,6 +303,18 @@ enum Commands {
         /// Address to listen on
         #[arg(long, default_value = "127.0.0.1:8787", env = "TEFAS_SERVE_ADDR")]
         addr: String,
+        /// Serve only the network-free local v1 archive API
+        #[cfg(feature = "archive")]
+        #[arg(long)]
+        local: bool,
+        /// Existing SQLite archive for --local (default: TEFAS_DB or tefas.sqlite)
+        #[cfg(feature = "archive")]
+        #[arg(long, requires = "local")]
+        db: Option<std::path::PathBuf>,
+        /// Local loopback port (alternative to --addr; 0 selects a free port)
+        #[cfg(feature = "archive")]
+        #[arg(long, requires = "local", conflicts_with = "addr")]
+        port: Option<u16>,
     },
 
     /// Generate shell completion scripts
@@ -803,6 +819,8 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
         }
 
         Commands::Query {
+            #[cfg(feature = "archive")]
+            local,
             operation,
             old,
             list,
@@ -811,6 +829,10 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             payload,
             format,
         } => {
+            #[cfg(feature = "archive")]
+            if let Some(local) = local {
+                return local::query_cli(&cli.global, local);
+            }
             let cfg = build_app_config(&cli.global, false);
             let network_concurrency = effective_network_concurrency(
                 &cli.global,
@@ -1411,17 +1433,31 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             tui::run(client, cfg.normalized_base_url(), a).await?;
         }
 
-        Commands::Serve { addr } => {
+        Commands::Serve {
+            addr,
+            #[cfg(feature = "archive")]
+            local,
+            #[cfg(feature = "archive")]
+            db,
+            #[cfg(feature = "archive")]
+            port,
+        } => {
+            #[cfg(feature = "archive")]
+            if local {
+                let addr = port.map_or(addr, |port| format!("127.0.0.1:{port}"));
+                return local::serve(db, &addr, cli.global.quiet).await;
+            }
             let cfg = build_app_config(&cli.global, false);
             let client = get_client(&cfg).await?;
             serve::run(client, cfg, &addr, cli.global.quiet).await?;
         }
 
         Commands::Capabilities { .. } => {
-            println!(
-                "{}",
-                json_to_text(cli.global.pretty, &serve::capabilities())?
-            );
+            #[cfg(feature = "archive")]
+            let catalog = local::capabilities();
+            #[cfg(not(feature = "archive"))]
+            let catalog = serve::capabilities();
+            println!("{}", json_to_text(cli.global.pretty, &catalog)?);
         }
         Commands::Completion { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "tefas", &mut io::stdout());
@@ -1433,6 +1469,8 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
 
 use tefas::fundstatus;
 mod commands;
+#[cfg(feature = "archive")]
+mod local;
 pub mod mcp;
 mod notify;
 mod serve;

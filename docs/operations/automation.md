@@ -14,10 +14,9 @@ tefas parse datasets/fundpage/html/TLY.html |
 tefas query --list | jq -e '.operations | length > 0'
 ```
 
-The `--format json` flag is optional. The catalog describes the v1 automation
-surface, not the unversioned HTTP API or the contents of your SQLite archive. An empty `datasets` list means this
-surface currently offers discovery only. The parser reads a captured
-example, not current market data.
+The `--format json` flag is optional. With the default archive feature,
+the catalog advertises prices for `tefas serve --local`, not the legacy
+live server. The parser reads a captured example, not current market data.
 
 ## Query an existing SQLite archive offline
 
@@ -33,7 +32,43 @@ already exist. The default path is `tefas.sqlite` in the working directory
 (or `TEFAS_DB` when set). Archive commands require the default `archive`
 build feature.
 
-## Discover and call the local HTTP API
+### Read prices without writing SQL
+
+```sh
+tefas query prices --symbol TLY --from 2026-07-01 --to 2026-07-31 --format json --db ./tefas.sqlite
+```
+
+This read-only command does not contact TEFAS or initialize a missing archive.
+Dates are inclusive (at most 3,660 days), and the result contains a
+`query`, `source: "local"`, and ascending `rows` of `{date, price}`.
+Symbols contain 1–16 ASCII letters, digits, hyphens or underscores and are
+normalized to uppercase.
+`coverage.state: "unknown"` means the archive cannot certify the requested
+range, even when rows exist. An empty `rows` array only means the local
+archive has no matching prices. For more than 1,000 rows, shorten the date
+range and rerun rather than relying on truncation. See the
+[common data and version contract](https://github.com/develooper1994/tefas-cli/issues/22).
+
+## Serve the local archive API without upstream access
+
+In a separate terminal, start the explicit local mode on loopback:
+
+```sh
+tefas serve --local --port 8787 --db ./tefas.sqlite
+```
+
+```sh
+curl -fsS http://127.0.0.1:8787/v1/capabilities
+curl --fail-with-body -sS 'http://127.0.0.1:8787/v1/datasets/prices?symbol=TLY&from=2026-07-01&to=2026-07-31'
+```
+
+The prices response is the same JSON as the CLI query. Invalid queries return
+HTTP 400; an absent archive returns 503; a result exceeding 1,000 rows returns
+422. Errors use `application/problem+json`. No data or schema is written and
+no upstream client is initialized. SQLite may create or use WAL coordination
+files alongside an existing archive. This mode does not expose the live routes.
+
+## Call the legacy live HTTP API
 
 In a separate terminal, run `tefas serve --addr 127.0.0.1:8787` (the default
 address). Keep it on loopback. Startup may contact TEFAS. Once running, the
