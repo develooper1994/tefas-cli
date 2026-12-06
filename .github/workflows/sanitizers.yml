@@ -1,0 +1,82 @@
+name: Sanitizers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sanitizers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  miri:
+    name: Miri (tefas-parser, tefas-api)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust (nightly + miri)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: nightly
+          components: miri, rust-src
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Miri setup
+        run: cargo miri setup
+
+      - name: Miri tests (pure crates)
+        env:
+          # Tests read fixture files from disk.
+          MIRIFLAGS: -Zmiri-disable-isolation
+        run: cargo miri test --locked -p tefas-parser -p tefas-api --lib
+
+  asan:
+    name: AddressSanitizer + LeakSanitizer
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RUSTFLAGS: -Zsanitizer=address
+      RUSTDOCFLAGS: -Zsanitizer=address
+      # LeakSanitizer is part of ASan on Linux; make it explicit.
+      ASAN_OPTIONS: detect_leaks=1:detect_stack_use_after_return=1:strict_string_checks=1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust (nightly)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: nightly
+          components: rust-src
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: asan
+
+      # --target keeps build scripts and proc-macros uninstrumented. The lib is
+      # built without network backends (no BoringSSL C code to instrument).
+      - name: Unit tests under ASan
+        run: >
+          cargo test --locked --target x86_64-unknown-linux-gnu
+          -p tefas-parser -p tefas-api -p tefas --no-default-features --lib

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>tefas-cli ayarları</title>
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; min-width: 360px; }
+      input { width: 100%; padding: 4px 6px; box-sizing: border-box; }
+      .row { margin: 8px 0; }
+      #msg { min-height: 1.5em; }
+      .err { color: #cf222e; }
+      .ok { color: #1a7f37; }
+    </style>
+  </head>
+  <body>
+    <h2>tefas-cli</h2>
+    <p>Panel verileri yerel <code>tefas serve</code> HTTP API'sinden gelir.</p>
+    <div class="row">
+      <label for="api">API adresi</label>
+      <input id="api" type="url" placeholder="http://127.0.0.1:8787" />
+    </div>
+    <div class="row">
+      <button id="save" type="button">Kaydet</button>
+      <button id="test" type="button">Bağlantıyı dene</button>
+      <button id="reset" type="button">Varsayılan</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

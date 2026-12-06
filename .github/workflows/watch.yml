@@ -1,0 +1,67 @@
+name: Fund watch
+
+# Daily fund watchdog (`tefas watch`). Disabled unless the repository variable
+# TEFAS_WATCH_ENABLED is "true". Channels: Telegram (secrets
+# TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), webhook (secret TEFAS_WEBHOOK_URL)
+# and a GitHub issue (always on). Optional: variable TEFAS_WATCH_CODES
+# (comma separated), file .github/watch-portfolio.txt for portfolio alerts.
+
+on:
+  schedule:
+    - cron: "40 16 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fund-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: tefas watch
+    if: vars.TEFAS_WATCH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build tefas
+        uses: ./.github/actions/build-tefas
+
+      - name: Restore registry
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: watch-state
+          key: fund-watch-${{ github.run_id }}
+          restore-keys: fund-watch-
+
+      - name: Run watch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEFAS_WEBHOOK_URL: ${{ secrets.TEFAS_WEBHOOK_URL }}
+          CODES: ${{ vars.TEFAS_WATCH_CODES }}
+        run: |
+          mkdir -p watch-state
+          args=(--state watch-state/fund-registry.json --github-issue)
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] && args+=(--telegram)
+          [ -n "$TEFAS_WEBHOOK_URL" ] && args+=(--webhook "$TEFAS_WEBHOOK_URL")
+          [ -n "$CODES" ] && args+=(--codes "$CODES")
+          [ -f .github/watch-portfolio.txt ] && args+=(--portfolio .github/watch-portfolio.txt)
+          tefas watch "${args[@]}"
+
+      - name: Save registry
+        if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: watch-state
+          key: fund-watch-${{ github.run_id }}
