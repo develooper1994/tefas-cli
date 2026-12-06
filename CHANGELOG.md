@@ -1,13 +1,24 @@
 # Changelog
 
-All notable changes to the `tefas` library crate are documented in this file.
+Bu projedeki tüm önemli değişiklikler bu dosyada tutulur. Biçim
+[Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/), sürümleme
+[Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
+
+Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
+`tefas-cli`) ve tarayıcı eklentisini kapsar. Sürüm süreci:
+[docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
-## [0.2.0]
+## [0.2.0] - 2026-12-06
 
 ### Added
 
+- Single-source versioning: `cargo xtask version check|set|notes|show`; CI
+  fails when a version mirror (Python crate, browser manifest, internal
+  dependency pins, lock files) drifts from the workspace version.
+- Project-wide `CHANGELOG.md` (replaces `crates/lib/CHANGELOG.md`) and
+  `docs/RELEASING.md`. GitHub release notes come from this file.
 - Crates renamed to `tefas-*` for crates.io: the library is published as `tefas`,
   the CLI as `tefas-cli` (binary `tefas`); dual licensed MIT OR Apache-2.0.
 - `analysis` module: `Fetcher`, fund screening (`ScreenQuery`) with a Turkish
@@ -30,16 +41,6 @@ All notable changes to the `tefas` library crate are documented in this file.
 - Python package `tefas-cli` (PyO3 + maturin, abi3 wheels): `tefas_cli.Tefas`
   and the `tefas` command.
 - `tefas_http_client::looks_like_waf_challenge` is public.
-
-### Changed
-
-- HTTP client: wreq 0.16 (5.3.0 was yanked); MSRV is now Rust 1.98.
-- rusqlite 0.43 (bundled SQLite with the RUSTSEC-2026-0459 fix).
-- `tefas` always enables `tefas-network/tefas-compat`; building any crate with
-  `--no-default-features` works again.
-
-### Added
-
 - Seven operations the tefas.gov.tr frontend now calls: `fonTurGetir`,
   `fonGrupGetir`, `fonAlSatEkranValorHesapla`, `fonGnlBlgSiraliGetirDosya`,
   `dagilimSiraliGetirDosya`, `getFplFonTurBazliIslemHacmi`,
@@ -59,6 +60,10 @@ All notable changes to the `tefas` library crate are documented in this file.
 
 ### Changed
 
+- HTTP client: wreq 0.16 (5.3.0 was yanked); MSRV is now Rust 1.98.
+- rusqlite 0.43 (bundled SQLite with the RUSTSEC-2026-0459 fix).
+- `tefas` always enables `tefas-network/tefas-compat`; building any crate with
+  `--no-default-features` works again.
 - `fonGetiriBazliBilgiGetir` uses the site's current field names
   (`donemGetiri1a`... , `islem: 1`, `calismaTipi: 2`); the old `donem1a`...
   keys made the server return `resultList: null`.
@@ -72,7 +77,14 @@ All notable changes to the `tefas` library crate are documented in this file.
 - HTTP `204 No Content` responses (e.g. `getBanners` with no banners) are
   returned as JSON `null` instead of failing with "invalid JSON".
 
-### Earlier
+### Fixed
+
+- `tefas-parser`: the 8000-byte "Fon Bilgisi" window could end inside a
+  multi-byte character and panic (found by the new fuzzer).
+
+## [0.1.0] - 2026-05-09
+
+### Added
 
 - Endpoint parallel usage examples for query and fetch workflows.
 - Offline fixture-based fundpage parsing example and validation test.
@@ -81,3 +93,6 @@ All notable changes to the `tefas` library crate are documented in this file.
 ### Changed
 
 - Library docs expanded with endpoint workflow guidance and smoke-friendly usage notes.
+
+[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/develooper1994/tefas-cli/releases/tag/v0.2.0

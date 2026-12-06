@@ -367,6 +367,8 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [docs/README.md](docs/README.md) | Dokümantasyon dizini |
 | [docs/architecture.md](docs/architecture.md) | Crate bağımlılık grafiği, tasarım kararları |
 | [docs/IDEAS.md](docs/IDEAS.md) | Fikirler ve yol haritası (uyarılar, analiz, MCP, arşiv, TUI) |
+| [docs/RELEASING.md](docs/RELEASING.md) | Sürümleme (SemVer, `vX.Y.Z` etiketi) ve crates.io / PyPI yayın süreci |
+| [CHANGELOG.md](CHANGELOG.md) | Sürüm notları |
 | [docs/operations/quickstart.md](docs/operations/quickstart.md) | Hızlı kullanım örnekleri |
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |
 | [docs/operations/low_level_http.md](docs/operations/low_level_http.md) | Low-level HTTP araştırması |
@@ -470,6 +472,13 @@ cargo test --workspace
 cargo deny check
 MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly miri test -p tefas-parser -p tefas-api --lib
 ```
+
+## Sürümleme
+
+Tüm Rust crate'leri, Python paketi ve tarayıcı eklentisi tek bir SemVer
+sürümü taşır; her sürüm `main` üzerinde `vX.Y.Z` etiketiyle yayımlanır.
+Sürümü artırmak için `cargo xtask version set X.Y.Z`, ayrıntılar için
+[docs/RELEASING.md](docs/RELEASING.md).
 
 ## Lisans
 

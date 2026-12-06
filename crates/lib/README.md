@@ -74,7 +74,7 @@ async fn main() -> anyhow::Result<()> {
 ## Versioning and releases
 
 - SemVer policy: [SEMVER_POLICY.md](SEMVER_POLICY.md)
-- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Changelog: [CHANGELOG.md](https://github.com/develooper1994/tefas-cli/blob/main/CHANGELOG.md)
 
 ## Endpoint workflows (bounded async parallel)
 
