@@ -66,7 +66,8 @@ The prices response is the same JSON as the CLI query. Invalid queries return
 HTTP 400; an absent archive returns 503; a result exceeding 1,000 rows returns
 422. Errors use `application/problem+json`. No data or schema is written and
 no upstream client is initialized. SQLite may create or use WAL coordination
-files alongside an existing archive. This mode does not expose the live routes.
+files alongside an existing archive. This mode does not expose the live routes. See the [local v1 OpenAPI
+document](../openapi.yml) for the request and response schemas.
 
 ## Explicitly collect prices into the archive
 
