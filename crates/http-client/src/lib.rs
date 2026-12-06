@@ -55,6 +55,7 @@ mod request_utils;
 mod retry;
 
 pub use postback::{extract_hidden_fields, form_urlencode};
+pub use request_utils::looks_like_waf_challenge;
 
 use anyhow::Context;
 use http::Method;
@@ -63,7 +64,9 @@ use http::header::{
     USER_AGENT,
 };
 use http::header::{HeaderMap, HeaderName, HeaderValue};
-use http_config::{HttpBackend, RetryConfig, TlsBackend, TlsConfig};
+#[cfg(feature = "hyper-backend")]
+use http_config::TlsBackend;
+use http_config::{HttpBackend, RetryConfig, TlsConfig};
 use serde_json::Value;
 use std::fmt;
 use std::fs;
@@ -1056,6 +1059,7 @@ impl NetworkClient {
         }
 
         // Step 4: POST the form.
+        #[cfg_attr(not(feature = "hyper-backend"), allow(unused_variables))]
         let referer = Some(url);
         let form_body = form_urlencode(&fields);
         let headers = self.headers()?;
@@ -1070,6 +1074,7 @@ impl NetworkClient {
                 self.postback_via_reqwest_client(client, url, &headers, &fields)
                     .await
             }
+            #[cfg(feature = "hyper-backend")]
             BackendClient::HyperRustls(client) => {
                 hyper_exec::execute_hyper_request(
                     client,
@@ -1083,7 +1088,7 @@ impl NetworkClient {
                 )
                 .await
             }
-            #[cfg(feature = "native-tls")]
+            #[cfg(all(feature = "hyper-backend", feature = "native-tls"))]
             BackendClient::HyperNativeTls(client) => {
                 hyper_exec::execute_hyper_request(
                     client,
@@ -1133,5 +1138,5 @@ impl NetworkClient {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "tefas-compat"))]
 mod tests;

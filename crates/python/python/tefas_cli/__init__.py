@@ -17,7 +17,8 @@ For KAP disclosures of a fund see kap-cli.
 from __future__ import annotations
 
 import json
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 from ._native import Client as _Client
 from ._native import run_cli, tool_definitions, version
@@ -138,7 +139,9 @@ class Tefas:
             "real_returns", cpi=cpi, period=period, fund_type=fund_type, codes=codes, top=top
         )["rows"]
 
-    def flows(self, platform: str = "tefas", year: int | None = None, week: int | None = None) -> dict:
+    def flows(
+        self, platform: str = "tefas", year: int | None = None, week: int | None = None
+    ) -> dict:
         return self.call("money_flows", platform=platform, year=year, week=week)
 
     def graveyard(self) -> dict:

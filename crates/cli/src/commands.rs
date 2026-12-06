@@ -393,6 +393,7 @@ pub struct GraveyardArgs {
 
 pub async fn graveyard(global: &GlobalArgs, a: GraveyardArgs) -> anyhow::Result<()> {
     let (client, base) = client_for(global).await?;
+    #[cfg_attr(not(feature = "archive"), allow(unused_mut))]
     let mut v = analysis::graveyard(&client, &base).await?;
     #[cfg(feature = "archive")]
     if let Some(db) = &a.db {

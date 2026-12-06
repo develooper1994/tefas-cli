@@ -70,8 +70,15 @@ class TefasAPI:
     def operation(self, name: str) -> dict:
         return self._request("GET", f"/operations/{urllib.parse.quote(name)}")
 
-    def query(self, name: str, payload: dict | None = None, *, replace: bool = False,
-              raw: bool = False, **fields: Any) -> Any:
+    def query(
+        self,
+        name: str,
+        payload: dict | None = None,
+        *,
+        replace: bool = False,
+        raw: bool = False,
+        **fields: Any,
+    ) -> Any:
         """Run an operation. `fields` / `payload` override default payload keys;
         `replace=True` sends `payload` as the whole request body."""
         body = dict(payload or {})
@@ -99,7 +106,11 @@ class TefasAPI:
         return self._request("GET", "/changes" + ("" if update else "?update=false"))
 
     def _get(self, path: str, **params: Any) -> Any:
-        q = {k: str(v).lower() if isinstance(v, bool) else v for k, v in params.items() if v is not None}
+        q = {
+            k: str(v).lower() if isinstance(v, bool) else v
+            for k, v in params.items()
+            if v is not None
+        }
         return self._request("GET", path + ("?" + urllib.parse.urlencode(q) if q else ""))
 
     def screen(self, q: str | None = None, **filters: Any) -> dict:
@@ -112,7 +123,9 @@ class TefasAPI:
     def real_return(self, cpi: float, period: str = "1y", type: str = "YAT", top: int = 25) -> dict:
         return self._get("/real-return", cpi=cpi, period=period, type=type, top=top)
 
-    def flows(self, platform: str = "tefas", year: int | None = None, week: int | None = None) -> dict:
+    def flows(
+        self, platform: str = "tefas", year: int | None = None, week: int | None = None
+    ) -> dict:
         return self._get("/flows", platform=platform, year=year, week=week)
 
     def graveyard(self) -> dict:

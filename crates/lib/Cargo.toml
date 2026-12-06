@@ -33,7 +33,8 @@ tefas-config = { workspace = true }
 tefas-domain = { workspace = true }
 tefas-usecase = { workspace = true }
 tefas-api = { workspace = true }
-tefas-network = { workspace = true }
+# `tefas-compat` is required: the lib builds clients from `AppConfig`.
+tefas-network = { workspace = true, features = ["tefas-compat"] }
 tefas-parser = { workspace = true }
 tefas-media = { workspace = true }
 rusqlite = { workspace = true, optional = true }

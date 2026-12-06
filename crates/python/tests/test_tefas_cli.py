@@ -6,7 +6,6 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-
 import tefas_cli
 from tefas_cli import TefasAPI, tools
 
