@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::Path;
 
-use chrono::{Datelike, Duration, Local, NaiveDate, Weekday};
+use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Weekday};
 use rusqlite::{Connection, OpenFlags, params, types::ValueRef};
 use serde_json::{Map, Value, json};
 
@@ -179,6 +179,7 @@ impl Archive {
 
     /// Store category/founder and a status row for funds whose platform
     /// status or TEFAS flag changed since the last recorded one.
+    /// `date` is the observation day, not the effective date of any status.
     pub fn record_registry(&mut self, reg: &FundRegistry, date: &str) -> crate::Result<usize> {
         (|| -> anyhow::Result<usize> {
             let tx = self.conn.transaction()?;
@@ -217,6 +218,17 @@ impl Archive {
             Ok(changed)
         })()
         .map_err(crate::Error::from)
+    }
+
+    fn record_observed_registry(
+        &mut self,
+        reg: &FundRegistry,
+    ) -> anyhow::Result<(NaiveDate, usize)> {
+        let date = DateTime::parse_from_rfc3339(&reg.captured_at)?
+            .naive_utc()
+            .date();
+        let changes = self.record_registry(reg, &date.to_string())?;
+        Ok((date, changes))
     }
 
     fn log_run(&self, kind: &str, detail: &Value) -> anyhow::Result<()> {
@@ -427,7 +439,8 @@ pub fn last_business_day(today: NaiveDate) -> NaiveDate {
 }
 
 /// Daily capture: prices/sizes for every fund family, allocations and the
-/// fund registry (status, category, founder). `date` is `YYYYMMDD`.
+/// fund registry (status, category, founder). `date` is `YYYYMMDD` and
+/// applies only to market data. The registry is recorded on its UTC capture day.
 pub async fn update(
     f: &Fetcher<'_>,
     archive: &mut Archive,
@@ -450,21 +463,23 @@ pub async fn update(
                 Err(e) => errors.push(format!("allocations {ty}: {e:#}")),
             }
         }
-        let status_changes = match fetch_registry(f.client(), f.base_url()).await {
-            Ok(reg) => {
-                let iso = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..8]);
-                archive.record_registry(&reg, &iso)?
-            }
-            Err(e) => {
-                errors.push(format!("registry: {e:#}"));
-                0
-            }
-        };
+        let (registry_observed_date, status_changes) =
+            match fetch_registry(f.client(), f.base_url()).await {
+                Ok(reg) => {
+                    let (observed_date, changes) = archive.record_observed_registry(&reg)?;
+                    (Some(observed_date.to_string()), changes)
+                }
+                Err(e) => {
+                    errors.push(format!("registry: {e:#}"));
+                    (None, 0)
+                }
+            };
         let report = json!({
             "date": day,
             "price_rows": prices,
             "allocation_rows": allocs,
             "status_changes": status_changes,
+            "registry_observed_date": registry_observed_date,
             "errors": errors,
         });
         archive.log_run("update", &report)?;
@@ -568,6 +583,52 @@ mod tests {
         let csv = fs::read_to_string(dir.join("funds.csv")).unwrap();
         assert!(csv.starts_with("code,name,"));
         let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn registry_day_is_observed_separately_from_market_and_effective_dates() {
+        let mut a = Archive::in_memory().unwrap();
+        a.record_daily(
+            &[json!({"fonKodu":"AAA","fonUnvan":"FUND","tarih":"2026-11-02","fiyat":1.25})],
+            "YAT",
+        )
+        .unwrap();
+        let mut reg = FundRegistry {
+            captured_at: "2026-12-07T00:30:00+03:00".into(),
+            funds: BTreeMap::from([(
+                "AAA".into(),
+                FundEntry {
+                    name: "FUND".into(),
+                    fund_type: Some("YAT".into()),
+                    founder: Some("FOUNDER".into()),
+                    on_tefas: Some(true),
+                    platform_status: Some(PlatformStatus::Closed),
+                    since: Some("2026-11-13".into()),
+                },
+            )]),
+        };
+        let (date, count) = a.record_observed_registry(&reg).unwrap();
+        assert_eq!(date.to_string(), "2026-12-06");
+        assert_eq!(count, 1);
+        assert_eq!(a.record_observed_registry(&reg).unwrap().1, 0);
+        assert_eq!(
+            a.query_json("SELECT code, date FROM status_history", 10)
+                .unwrap(),
+            [json!({"code":"AAA","date":"2026-12-06"})]
+        );
+        assert_eq!(
+            a.query_json("SELECT date, price FROM prices", 10).unwrap(),
+            [json!({"date":"2026-11-02","price":1.25})]
+        );
+
+        reg.captured_at = "invalid".into();
+        reg.funds.get_mut("AAA").unwrap().platform_status = Some(PlatformStatus::Active);
+        assert!(a.record_observed_registry(&reg).is_err());
+        assert_eq!(
+            a.query_json("SELECT platform_status FROM v_latest_status", 10)
+                .unwrap(),
+            [json!({"platform_status":PlatformStatus::Closed.as_str()})]
+        );
     }
 
     #[test]
