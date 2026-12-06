@@ -178,7 +178,7 @@ async fn collect(
             .checked_add_signed(Duration::days(13))
             .unwrap_or(to)
             .min(to);
-        for family in FUND_TYPES {
+        for (index, family) in FUND_TYPES.into_iter().enumerate() {
             let payload = json!({
                 "fonTipi": family, "basTarih": start.format("%Y%m%d").to_string(),
                 "bitTarih": stop.format("%Y%m%d").to_string(),
@@ -200,17 +200,26 @@ async fn collect(
                 continue;
             }
             rows.retain(|(code, date, _)| !seen.contains_key(&(code.clone(), *date)));
-            if rows.is_empty() {
+            let complete = stop == to && index + 1 == FUND_TYPES.len() && failed == 0;
+            if rows.is_empty() && (!complete || (archive.is_none() && !db.exists())) {
                 good += 1;
                 continue;
             }
-            if archive.is_none() {
-                archive = Archive::open(db).ok();
-            }
-            match archive
-                .as_mut()
-                .and_then(|a| a.commit_price_cells(&rows).ok())
-            {
+            let committed = if rows.is_empty() && archive.is_none() {
+                Archive::complete_existing_price_ingest(db).ok()
+            } else {
+                if archive.is_none() {
+                    archive = Archive::open(db).ok();
+                }
+                archive.as_mut().and_then(|a| {
+                    if complete {
+                        a.complete_price_ingest(&rows).ok()
+                    } else {
+                        a.commit_price_cells(&rows).ok()
+                    }
+                })
+            };
+            match committed {
                 Some(count) => {
                     good += 1;
                     changed += count;

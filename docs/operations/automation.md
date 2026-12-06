@@ -96,12 +96,14 @@ tefas status --local --format json --db ./tefas.sqlite
 curl --fail-with-body -sS http://127.0.0.1:8787/v1/status
 ```
 
-Both commands report the same status for the `prices` archive. Currently,
-`coverage_days` and `last_run` are JSON `null`: legacy archive data does not
-establish complete collection coverage or a verified successful run. Null is
-not zero. A missing archive remains an actionable error (HTTP 503); it is
-never created by this read. Without `--local`, `tefas status TLY` still
-fetches live fund status.
+Both commands report the same status for the `prices` archive.
+`last_run` is the last completed canonical scoped price ingestion, with
+`outcome` and an `at_utc` UTC timestamp. It remains null until completion
+is recorded in the archive. Legacy, failed, partial, and interrupted runs
+do not replace it. This is not evidence of dataset freshness or calendar
+coverage; `coverage_days` stays null, not zero. A missing archive remains
+an actionable error (HTTP 503); it is never created by this read. Without
+`--local`, `tefas status TLY` still fetches live fund status.
 
 ## Compare local CLI and HTTP results in Python 3
 

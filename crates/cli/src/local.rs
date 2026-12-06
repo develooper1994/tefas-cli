@@ -199,21 +199,15 @@ pub fn query_cli(global: &GlobalArgs, action: LocalQuery) -> anyhow::Result<()> 
 }
 
 fn status(db: &Path) -> Result<Value, LocalError> {
-    // Check the archive shape without scanning rows. Neither price snapshots nor the
-    // legacy runs table prove collection coverage or successful completion.
-    reader(db)?
-        .query_json(
-            "SELECT p.code, p.date, p.price, f.name, r.started, r.kind, r.detail
-             FROM prices p, funds f, runs r LIMIT 0",
-            1,
-        )
+    let last_run = reader(db)?
+        .price_ingest_last_run()
         .map_err(|_| LocalError::Archive)?;
     Ok(json!({
         "api_version": "v1",
         "dataset": DATASET,
         "source": "local",
         "coverage_days": null,
-        "last_run": null,
+        "last_run": last_run,
     }))
 }
 

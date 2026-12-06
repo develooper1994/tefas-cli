@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use chrono::{DateTime, Datelike, Duration, Local, NaiveDate, Weekday};
-use rusqlite::{Connection, OpenFlags, params, types::ValueRef};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params, types::ValueRef};
 use serde_json::{Map, Value, json};
 
 use crate::analysis::{FUND_TYPES, Fetcher, PricePoint, allocation_of, closure_risk, num};
@@ -37,6 +37,11 @@ CREATE VIEW IF NOT EXISTS v_latest_status AS
   JOIN (SELECT code, MAX(date) AS d FROM status_history GROUP BY code) m
     ON s.code = m.code AND s.date = m.d;
 "#;
+
+// Validate archive shape without scanning prices or treating legacy run data as proof.
+const PRICE_ARCHIVE_PROBE: &str =
+    "SELECT p.code, p.date, p.price, f.name, r.started, r.kind, r.detail
+     FROM prices p, funds f, runs r LIMIT 0";
 
 /// Tables written by [`Archive::export_csv`].
 pub const TABLES: [&str; 5] = [
@@ -154,6 +159,34 @@ impl Archive {
         &mut self,
         rows: &[(String, NaiveDate, f64)],
     ) -> crate::Result<usize> {
+        self.commit_price_batch(rows, false)
+    }
+
+    /// Commit the final price batch and mark the canonical scoped run complete.
+    /// The price update and completion marker succeed or roll back together.
+    pub fn complete_price_ingest(
+        &mut self,
+        rows: &[(String, NaiveDate, f64)],
+    ) -> crate::Result<usize> {
+        self.commit_price_batch(rows, true)
+    }
+
+    /// Mark an empty completed run on an existing archive without creating or
+    /// initializing a newly appearing file.
+    pub fn complete_existing_price_ingest(path: &Path) -> crate::Result<usize> {
+        (|| -> anyhow::Result<usize> {
+            let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+            let mut archive = Self { conn };
+            Ok(archive.complete_price_ingest(&[])?)
+        })()
+        .map_err(crate::Error::from)
+    }
+
+    fn commit_price_batch(
+        &mut self,
+        rows: &[(String, NaiveDate, f64)],
+        completed: bool,
+    ) -> crate::Result<usize> {
         (|| -> anyhow::Result<usize> {
             let tx = self.conn.transaction()?;
             let mut changed = 0;
@@ -168,8 +201,61 @@ impl Archive {
                     changed += st.execute(params![code, date.to_string(), price])?;
                 }
             }
+            if completed {
+                // Probe shape in the very same transaction before writing evidence.
+                // The zero-row projection reads no observations or legacy metadata.
+                tx.prepare(PRICE_ARCHIVE_PROBE)?;
+                tx.execute_batch(
+                    "CREATE TABLE IF NOT EXISTS local_ingestion_last_run (
+                       dataset TEXT PRIMARY KEY NOT NULL,
+                       outcome TEXT NOT NULL CHECK (outcome IN ('current', 'updated')),
+                       at_utc TEXT NOT NULL
+                     );",
+                )?;
+                tx.execute(
+                    "INSERT INTO local_ingestion_last_run(dataset,outcome,at_utc)
+                     VALUES('prices','updated',strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+                     ON CONFLICT(dataset) DO UPDATE SET
+                       outcome=excluded.outcome, at_utc=excluded.at_utc",
+                    [],
+                )?;
+            }
             tx.commit()?;
             Ok(changed)
+        })()
+        .map_err(crate::Error::from)
+    }
+
+    /// Return only the latest committed canonical price completion, never legacy runs.
+    /// An absent metadata table or price row is not an archive error.
+    pub fn price_ingest_last_run(&self) -> crate::Result<Option<Value>> {
+        (|| -> anyhow::Result<Option<Value>> {
+            let tx = self.conn.unchecked_transaction()?;
+            // Execute the zero-row projection to start the read snapshot before
+            // checking for the optional proof table.
+            tx.query_row(PRICE_ARCHIVE_PROBE, [], |_| Ok(())).optional()?;
+            let kind = tx.query_row(
+                    "SELECT type FROM sqlite_schema WHERE name='local_ingestion_last_run'",
+                    [],
+                    |row| row.get::<_, String>(0),
+                )
+                .optional()?;
+            let Some(kind) = kind else { return Ok(None) };
+            anyhow::ensure!(kind == "table", "invalid ingestion metadata");
+            let mut statement = tx.prepare(
+                "SELECT outcome,at_utc FROM local_ingestion_last_run WHERE dataset='prices' LIMIT 2",
+            )?;
+            let mut rows = statement.query([])?;
+            let Some(row) = rows.next()? else { return Ok(None) };
+            let (outcome, at_utc): (String, String) = (row.get(0)?, row.get(1)?);
+            anyhow::ensure!(rows.next()?.is_none(), "duplicate ingestion metadata");
+            let instant = DateTime::parse_from_rfc3339(&at_utc)?;
+            anyhow::ensure!(
+                matches!(outcome.as_str(), "current" | "updated")
+                    && instant.to_utc().format("%Y-%m-%dT%H:%M:%SZ").to_string() == at_utc,
+                "invalid ingestion metadata"
+            );
+            Ok(Some(json!({"outcome":outcome,"at_utc":at_utc})))
         })()
         .map_err(crate::Error::from)
     }
@@ -762,6 +848,53 @@ mod tests {
                 json!({"price":1.0,"shares":null})
             ]
         );
+    }
+
+    #[test]
+    fn canonical_price_completion_is_atomic_and_does_not_use_legacy_runs() {
+        let mut a = Archive::in_memory().unwrap();
+        let day = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap();
+        a.log_run("update", &json!({"errors":[]})).unwrap();
+        assert!(a.price_ingest_last_run().unwrap().is_none());
+
+        assert_eq!(a.complete_price_ingest(&[]).unwrap(), 0);
+        a.conn.execute(
+            "UPDATE local_ingestion_last_run SET outcome='current', at_utc='2026-01-01T00:00:00Z'",
+            [],
+        ).unwrap();
+        let previous = json!({"outcome":"current","at_utc":"2026-01-01T00:00:00Z"});
+        a.commit_price_cells(&[("PRIOR".into(), day, 1.0)]).unwrap();
+        a.conn
+            .execute_batch(
+                "CREATE TRIGGER injected_failure BEFORE UPDATE ON local_ingestion_last_run
+             BEGIN SELECT RAISE(ABORT,'synthetic metadata failure'); END;",
+            )
+            .unwrap();
+        assert!(
+            a.complete_price_ingest(&[("FINAL".into(), day, 2.0)])
+                .is_err()
+        );
+        assert_eq!(
+            a.query_json("SELECT code FROM prices", 10).unwrap(),
+            [json!({"code":"PRIOR"})]
+        );
+        assert_eq!(a.price_ingest_last_run().unwrap(), Some(previous));
+
+        a.conn
+            .execute_batch("DROP TRIGGER injected_failure;")
+            .unwrap();
+        assert_eq!(a.complete_price_ingest(&[]).unwrap(), 0);
+        assert_eq!(
+            a.price_ingest_last_run().unwrap().unwrap()["outcome"],
+            "updated"
+        );
+        a.conn
+            .execute(
+                "UPDATE local_ingestion_last_run SET at_utc='2026-01-01T03:00:00+03:00'",
+                [],
+            )
+            .unwrap();
+        assert!(a.price_ingest_last_run().is_err());
     }
 
     #[test]

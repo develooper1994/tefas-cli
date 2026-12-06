@@ -218,6 +218,36 @@ async fn cli_and_offline_http_share_the_price_contract() -> anyhow::Result<()> {
         serde_json::from_slice::<Value>(&cli_status.stdout)?,
         expected_status
     );
+    let mut archive = Archive::open(&db)?;
+    assert_eq!(archive.complete_price_ingest(&[])?, 0);
+    let proof = archive.price_ingest_last_run()?.unwrap();
+    drop(archive);
+    assert_eq!(proof["outcome"], "updated");
+    let at_utc = proof["at_utc"].as_str().unwrap();
+    assert!(at_utc.ends_with('Z') && chrono::DateTime::parse_from_rfc3339(at_utc).is_ok());
+    let mut completed_status = expected_status;
+    completed_status["last_run"] = proof;
+    let before = std::fs::read(&db)?;
+    let http_status = http
+        .get(&status_endpoint)
+        .send()
+        .await?
+        .error_for_status()?;
+    assert_eq!(
+        serde_json::from_str::<Value>(&http_status.text().await?)?,
+        completed_status
+    );
+    let cli_status = start()
+        .args(["status", "--local", "--format", "json", "--db"])
+        .arg(&db)
+        .output()?;
+    assert!(cli_status.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&cli_status.stdout)?,
+        completed_status
+    );
+    assert_eq!(std::fs::read(&db)?, before);
+
     let corrupt = scratch.0.join("bad.sqlite");
     std::fs::write(&corrupt, b"not sqlite data")?;
     let corrupt_status = start()
