@@ -7,14 +7,15 @@
 //!
 //! # Backend × TLS compatibility
 //!
-//! | Backend | Rustls | NativeTls | Insecure |
-//! |---------|--------|-----------|----------|
-//! | wreq    | N/A¹   | N/A¹      | N/A¹     |
-//! | reqwest | ✅ | ✅ | ✅ |
-//! | hyper   | ✅ | ✅ | ❌ |
-//! | impcurl | — | — | — |
+//! | Backend | Rustls | NativeTls |
+//! |---------|--------|-----------|
+//! | wreq    | N/A¹   | N/A¹      |
+//! | reqwest | ✅ | ✅ |
+//! | hyper   | ✅ | ✅ |
+//! | impcurl | — | — |
 //!
-//! ¹ wreq has built-in BoringSSL; the `--tls` flag is ignored.
+//! ¹ wreq has built-in BoringSSL; the TLS implementation flag is ignored.
+//! Certificate verification cannot be disabled on any backend.
 //!
 //! # Usage
 //!
@@ -53,9 +54,7 @@ pub use postback::{extract_hidden_fields, form_urlencode};
 pub use request_utils::looks_like_waf_challenge;
 
 use crate::config::AppConfig;
-#[cfg(feature = "hyper-backend")]
-use crate::http::config::TlsBackend;
-use crate::http::config::{HttpBackend, RetryConfig, TlsConfig};
+use crate::http::config::{HttpBackend, RetryConfig, TlsBackend, TlsConfig};
 use anyhow::Context;
 use http::Method;
 use http::header::{
@@ -193,6 +192,9 @@ impl Default for NetworkAuthConfig {
     }
 }
 
+const UNSUPPORTED_INSECURE_TLS: &str =
+    "insecure TLS is no longer supported; use Rustls or NativeTls with a trusted certificate";
+
 impl NetworkClient {
     const NAVIGATION_ACCEPT: &'static str = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7";
     const API_ACCEPT: &'static str = "*/*";
@@ -220,6 +222,9 @@ impl NetworkClient {
 
     /// Builds a client from an explicit network configuration.
     pub fn from_config(cfg: NetworkClientConfig) -> crate::Result<Self> {
+        if cfg.tls.backend == TlsBackend::Insecure {
+            return Err(crate::Error::InvalidInput(UNSUPPORTED_INSECURE_TLS.into()));
+        }
         (|| -> anyhow::Result<Self> {
             let backend = match cfg.backend {
                 HttpBackend::Wreq => {
@@ -260,12 +265,7 @@ impl NetworkClient {
                                 ));
                             }
                         }
-                        TlsBackend::Insecure => {
-                            return Err(anyhow::anyhow!(
-                                "TlsBackend::Insecure is not supported with the hyper backend; \
-                                 use --backend reqwest --tls insecure"
-                            ));
-                        }
+                        TlsBackend::Insecure => anyhow::bail!(UNSUPPORTED_INSECURE_TLS),
                     }
                     #[cfg(not(feature = "hyper-backend"))]
                     {
