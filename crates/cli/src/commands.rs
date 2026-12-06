@@ -456,6 +456,24 @@ pub async fn graveyard(global: &GlobalArgs, a: GraveyardArgs) -> anyhow::Result<
 
 // ── archive ─────────────────────────────────────────────────────────────────
 
+#[cfg(feature = "archive")]
+#[derive(Subcommand, Debug, Clone)]
+pub enum LocalQuery {
+    /// Read archived daily fund prices from local SQLite (no network)
+    Prices {
+        #[arg(long)]
+        symbol: String,
+        #[arg(long)]
+        from: String,
+        #[arg(long)]
+        to: String,
+        #[arg(long, default_value = "tefas.sqlite", env = "TEFAS_DB")]
+        db: PathBuf,
+        #[arg(long, default_value = "json", value_parser = ["json"])]
+        format: String,
+    },
+}
+
 #[derive(Subcommand, Debug, Clone)]
 pub enum ArchiveAction {
     /// Capture today's prices, sizes, investors, allocations and statuses

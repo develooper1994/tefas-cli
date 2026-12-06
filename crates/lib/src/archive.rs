@@ -271,6 +271,33 @@ impl Archive {
         .map_err(crate::Error::from)
     }
 
+    /// Read at most 1,000 daily prices between two inclusive archive dates.
+    /// Returns `None` when the result exceeds the limit; no rows are silently dropped.
+    pub fn bounded_price_series(
+        &self,
+        code: &str,
+        from: NaiveDate,
+        to: NaiveDate,
+    ) -> crate::Result<Option<Vec<PricePoint>>> {
+        (|| -> anyhow::Result<Option<Vec<PricePoint>>> {
+            let mut stmt = self.conn.prepare(
+                "SELECT date, price FROM prices
+                 WHERE code = ?1 AND date BETWEEN ?2 AND ?3 AND price IS NOT NULL
+                 ORDER BY date LIMIT 1001",
+            )?;
+            let rows = stmt
+                .query_map(params![code, from.to_string(), to.to_string()], |row| {
+                    Ok(PricePoint {
+                        date: row.get(0)?,
+                        price: row.get(1)?,
+                    })
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok((rows.len() <= 1000).then_some(rows))
+        })()
+        .map_err(crate::Error::from)
+    }
+
     /// Price series of `code` from the archive (dates `YYYY-MM-DD`).
     pub fn price_series(&self, code: &str, from: Option<&str>) -> crate::Result<Vec<PricePoint>> {
         (|| -> anyhow::Result<Vec<PricePoint>> {
@@ -628,6 +655,42 @@ mod tests {
             a.query_json("SELECT platform_status FROM v_latest_status", 10)
                 .unwrap(),
             [json!({"platform_status":PlatformStatus::Closed.as_str()})]
+        );
+    }
+
+    #[test]
+    fn bounded_prices_are_inclusive_ordered_and_never_truncated() {
+        let mut archive = Archive::in_memory().unwrap();
+        let first = NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
+        archive
+            .record_daily(
+                &(0..1001)
+                    .rev()
+                    .map(|i| json!({"fonKodu":"AAA","tarih":(first + Duration::days(i)).to_string(),"fiyat":i + 1}))
+                    .collect::<Vec<_>>(),
+                "YAT",
+            )
+            .unwrap();
+        let last = first + Duration::days(999);
+        let rows = archive
+            .bounded_price_series("AAA", first, last)
+            .unwrap()
+            .unwrap();
+        assert_eq!(rows.len(), 1000);
+        assert_eq!(rows[0].date, first.to_string());
+        assert_eq!(rows[999].date, last.to_string());
+        assert!(
+            archive
+                .bounded_price_series("INVALID", first, last)
+                .unwrap()
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            archive
+                .bounded_price_series("AAA", first, last + Duration::days(1))
+                .unwrap()
+                .is_none()
         );
     }
 
