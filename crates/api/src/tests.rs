@@ -106,6 +106,8 @@ fn fund_summary_human_line_missing_fields() {
 }
 
 #[test]
+// Dataset/file-I/O contract test: no unsafe code involved and very slow under Miri.
+#[cfg_attr(miri, ignore)]
 fn operation_payload_contract_matches_captured_input_keys() {
     for op in Operation::value_variants() {
         let payload = op.default_payload();
@@ -147,6 +149,8 @@ fn operation_payload_contract_matches_captured_input_keys() {
 }
 
 #[test]
+// Dataset/file-I/O contract test: no unsafe code involved and very slow under Miri.
+#[cfg_attr(miri, ignore)]
 fn endpoint_response_contract_has_expected_shape_and_keys() {
     let dataset_root = resolve_api_dataset_root();
     let metadata_path = dataset_root.join("metadata.json");

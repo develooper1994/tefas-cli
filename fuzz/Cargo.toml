@@ -1,0 +1,57 @@
+[package]
+name = "tefas-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Kept out of the root workspace (see `exclude` there); run with
+# `cargo +nightly fuzz run <target>` from the repository root.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+serde_json = { version = "1", features = ["preserve_order"] }
+tefas-parser = { path = "../crates/parser" }
+tefas-http-client = { path = "../crates/http-client", default-features = false }
+tefas = { path = "../crates/lib", default-features = false }
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "parse_document"
+path = "fuzz_targets/parse_document.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "looks_like_waf_challenge"
+path = "fuzz_targets/looks_like_waf_challenge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_trading_text"
+path = "fuzz_targets/parse_trading_text.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_natural"
+path = "fuzz_targets/parse_natural.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_kap_events"
+path = "fuzz_targets/parse_kap_events.rs"
+test = false
+doc = false
+bench = false

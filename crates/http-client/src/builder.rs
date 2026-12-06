@@ -113,6 +113,9 @@ pub(super) fn build_wreq(cfg: &NetworkClientConfig) -> anyhow::Result<wreq::Clie
 pub(super) fn build_hyper_rustls(
     _cfg: &NetworkClientConfig,
 ) -> anyhow::Result<HyperClient<HyperRustlsConnector, HyperBody>> {
+    // ring keeps the build free of a C toolchain requirement (aws-lc-rs needs
+    // cmake/nasm); post-quantum key exchange is not needed for tefas.gov.tr.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     // Prefer HTTP/1.1 (some WAFs react poorly to HTTP/2 ALPN fingerprints)

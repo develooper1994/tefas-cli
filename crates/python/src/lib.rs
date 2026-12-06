@@ -28,10 +28,11 @@ impl Client {
     #[new]
     #[pyo3(signature = (flags = Vec::new()))]
     fn new(py: Python<'_>, flags: Vec<String>) -> PyResult<Self> {
-        let cfg = tefas_cli::config_from_flags(&flags).map_err(|e| PyValueError::new_err(format!("{e:#}")))?;
+        let cfg = tefas_cli::config_from_flags(&flags)
+            .map_err(|e| PyValueError::new_err(format!("{e:#}")))?;
         let runtime = Runtime::new().map_err(|e| err(e.into()))?;
         let client = py
-            .allow_threads(|| runtime.block_on(tefas_cli::connect(&cfg)))
+            .detach(|| runtime.block_on(tefas_cli::connect(&cfg)))
             .map_err(err)?;
         let server = Server::new(client, cfg.normalized_base_url());
         Ok(Self { runtime, server })
@@ -43,7 +44,7 @@ impl Client {
         let args: Value = serde_json::from_str(args_json)
             .map_err(|e| PyValueError::new_err(format!("arguments are not JSON: {e}")))?;
         let v = py
-            .allow_threads(|| self.runtime.block_on(self.server.call_tool(name, &args)))
+            .detach(|| self.runtime.block_on(self.server.call_tool(name, &args)))
             .map_err(err)?;
         serde_json::to_string(&v).map_err(|e| err(e.into()))
     }
@@ -58,7 +59,7 @@ fn tool_definitions() -> String {
 /// Run the `tefas` command line tool with `argv` (argv[0] is the program).
 #[pyfunction]
 fn run_cli(py: Python<'_>, argv: Vec<String>) -> PyResult<()> {
-    py.allow_threads(|| tefas_cli::run_from_args(argv)).map_err(err)
+    py.detach(|| tefas_cli::run_from_args(argv)).map_err(err)
 }
 
 #[pyfunction]

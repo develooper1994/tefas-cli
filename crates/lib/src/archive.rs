@@ -214,7 +214,7 @@ impl Archive {
         if !st.readonly() {
             anyhow::bail!("only read-only statements (SELECT/WITH) are allowed");
         }
-        let cols: Vec<String> = st.column_names().iter().map(|c| c.to_string()).collect();
+        let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
         let mut rows = st.query([])?;
         let mut out = Vec::new();
         while let Some(r) = rows.next()? {
@@ -342,7 +342,7 @@ impl Archive {
         let mut written = Vec::new();
         for t in TABLES {
             let mut st = self.conn.prepare(&format!("SELECT * FROM {t}"))?;
-            let cols: Vec<String> = st.column_names().iter().map(|c| c.to_string()).collect();
+            let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
             let mut out = String::new();
             out.push_str(&cols.join(","));
             out.push('\n');

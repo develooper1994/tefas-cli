@@ -90,7 +90,7 @@ criterion = { version = "0.5", features = ["html_reports"] }
 flate2 = "1"
 libfuzzer-sys = "0.4"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 http-config = { package = "tefas-http-config", version = "0.2.0", path = "crates/http-config" }
 http-client = { package = "tefas-http-client", version = "0.2.0", path = "crates/http-client", default-features = false }
