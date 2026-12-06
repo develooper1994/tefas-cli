@@ -6,8 +6,10 @@ kapalı, pasif, adı değişti), screening from a Turkish sentence, look-alike f
 real returns, money flows, a local archive and an MCP server.
 
 ```bash
-pip install tefas-cli            # Python API + the `tefas` command
-pip install "tefas-cli[pandas]"  # with DataFrame helper
+# Wheels are attached to each GitHub release (not on PyPI).
+TAG=v1.0.0-rc.2                  # a tag from the Releases page
+pip install --no-index --pre --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
+pip install pandas               # optional, for to_frame()
 ```
 
 ```python

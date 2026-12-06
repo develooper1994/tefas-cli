@@ -168,7 +168,7 @@ def to_frame(rows: Any):
     try:
         import pandas as pd
     except ImportError as e:  # pragma: no cover
-        raise ImportError("to_frame needs pandas: pip install 'tefas-cli[pandas]'") from e
+        raise ImportError("to_frame needs pandas: pip install pandas") from e
     if isinstance(rows, dict):
         lists = [v for v in rows.values() if isinstance(v, list)]
         rows = lists[0] if lists else [rows]
