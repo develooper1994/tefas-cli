@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = "MIT OR Apache-2.0"
 keywords = ["tefas", "takasbank", "fund", "finance", "turkey", "mcp"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Financial and Insurance Industry",
     "Natural Language :: Turkish",

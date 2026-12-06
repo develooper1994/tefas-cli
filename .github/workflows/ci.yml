@@ -249,6 +249,42 @@ jobs:
           cargo publish --workspace --dry-run --locked
           --exclude tefas-ffi --exclude tefas-tools --exclude xtask
 
+  semver:
+    name: SemVer check (cargo-semver-checks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+
+      - name: Install cargo-semver-checks
+        uses: taiki-e/install-action@b4a0145386adfac90a0e85917a881f5755a52721 # v2.90.15
+        with:
+          tool: cargo-semver-checks
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Compares the public API of `tefas` with the last release tag and fails
+      # when a change needs a bigger version bump than the one in Cargo.toml
+      # (e.g. a breaking change without a new MAJOR after 1.0).
+      - name: Check against the last release
+        run: |
+          baseline=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)
+          if [ -z "$baseline" ]; then
+            echo "::notice::No release tag yet; nothing to compare against."
+            exit 0
+          fi
+          echo "baseline: $baseline"
+          cargo semver-checks check-release -p tefas --baseline-rev "$baseline"
+
   python:
     name: Python (ruff, maturin, pytest)
     runs-on: ubuntu-latest

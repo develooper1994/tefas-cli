@@ -1,4 +1,8 @@
 //! The `tefas` command line tool as a library: [`run_from_args`] runs it.
+//!
+//! This library target exists for the Python bindings. Only the `tefas`
+//! command (flags, exit codes, JSON output) is covered by SemVer; use the
+//! [`tefas`] crate for a stable Rust API.
 
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
