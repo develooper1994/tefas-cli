@@ -10,7 +10,7 @@ From crates.io:
 
 ```toml
 [dependencies]
-tefas = "0.2"
+tefas = "1"
 ```
 
 If you use git dependency:
@@ -29,22 +29,21 @@ tefas = { path = "../tefas-cli/crates/lib" }
 
 ## Quick start
 
-```rust
+```rust,no_run
 use tefas::{FundpageRunOptions, TefasClient};
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> tefas::Result<()> {
     let client = TefasClient::from_defaults()?;
 
+    // Option structs are `#[non_exhaustive]`: start from `Default`.
+    let mut options = FundpageRunOptions::default();
+    options.network_concurrency = Some(8);
+    options.parse_concurrency = Some(8);
+    options.quiet = true;
+
     let results = client
-        .collect_fundpages(
-            vec!["AC5".to_string(), "TLY".to_string()],
-            FundpageRunOptions {
-                network_concurrency: Some(8),
-                parse_concurrency: Some(8),
-                quiet: true,
-            },
-        )
+        .collect_fundpages(vec!["AC5".to_string(), "TLY".to_string()], options)
         .await;
 
     for (code, parsed) in results {
@@ -54,6 +53,23 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 ```
+
+## Errors
+
+Every fallible function returns `tefas::Result<T>`, whose error type is
+`tefas::Error`. It is `#[non_exhaustive]`: match the variants you care about
+and keep a wildcard arm. `Error::status()` gives the HTTP status when there is
+one, and `Error::is_transient()` says whether a retry may help.
+
+## Cargo features
+
+| Feature | Default | What it enables |
+|---------|---------|-----------------|
+| `hyper-backend` | yes | hyper + rustls HTTP backend |
+| `wreq-backend` | yes | wreq HTTP backend (BoringSSL) |
+| `archive` | yes | local SQLite archive (`tefas::archive`) |
+| `clap` | no | `clap::ValueEnum` on public enums |
+| `native-tls` | no | OpenSSL (vendored) for reqwest/hyper; cannot be combined with `wreq-backend` |
 
 ## Useful high-level methods
 
@@ -80,11 +96,11 @@ async fn main() -> anyhow::Result<()> {
 
 `query` and `fetch` workflows run with bounded async concurrency.
 
-```rust
+```rust,no_run
 use tefas::TefasClient;
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> tefas::Result<()> {
     let client = TefasClient::from_defaults()?;
 
     // Multiple endpoints in one batch (bounded async parallel)

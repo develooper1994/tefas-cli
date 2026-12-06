@@ -10,6 +10,48 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-06
+
+First release candidate of the 1.0 API. From 1.0.0 on, breaking changes need
+a new major version: [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md).
+
+### Changed (breaking)
+
+- The library crates `tefas-api`, `tefas-config`, `tefas-domain`,
+  `tefas-usecase`, `tefas-network`, `tefas-http-client`, `tefas-http-config`,
+  `tefas-parser`, `tefas-media` and `tefas-image-util` are now modules of
+  `tefas`: `tefas::api`, `tefas::config`, `tefas::domain`, `tefas::usecase`,
+  `tefas::http`, `tefas::parser`, `tefas::media` (`tefas::media::image`).
+  Replace `tefas_parser::` with `tefas::parser::` and so on.
+- Every fallible public function returns `tefas::Result<T>` with the new
+  `tefas::Error` enum (`Http`, `Blocked`, `Network`, `Parse`, `InvalidInput`,
+  `NotFound`, `Io`, `Json`, `Archive`, `Other`) instead of `anyhow::Error`.
+  `Error::status()` and `Error::is_transient()` replace downcasting to the
+  removed `StatusError`.
+- Public enums and structs with public fields are `#[non_exhaustive]`. Build
+  them with `Default` plus field assignment or with their constructors
+  (`FundpageJob::new`, `QueryJob::new`, `Holding::new`, ...).
+- `clap::ValueEnum` derives moved behind the optional `clap` feature; the
+  library no longer depends on clap by default.
+- Removed features: `tefas-compat` (the compatibility layer is gone) and the
+  parser's `return_single_pass` (the single-pass parser is the only path).
+- Removed the unused placeholder types `FundIdentity`, `FundProfile`,
+  `FundReturns` and `DomainError`.
+- `Operation::from_name` / `OperationOld::from_name` look up an operation by
+  endpoint name or alias.
+
+### Added
+
+- Every public item is documented (`#![warn(missing_docs)]`); library code
+  has no `unwrap`, `panic!` or `todo!` outside tests (enforced by clippy).
+- README examples are compiled as doctests.
+- CI: `cargo semver-checks` against the latest release tag; docs check fails on
+  references to the removed crates.
+- SemVer policy covering the Rust library, the `tefas` command, the Python
+  package (`tefas_cli.__all__`) and the HTTP / MCP APIs.
+- Python: type stubs for `tefas_cli._native`; classifier
+  `Development Status :: 5 - Production/Stable`.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
@@ -94,5 +136,6 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 - Library docs expanded with endpoint workflow guidance and smoke-friendly usage notes.
 
-[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.1...HEAD
+[1.0.0-rc.1]: https://github.com/develooper1994/tefas-cli/compare/v0.2.0...v1.0.0-rc.1
 [0.2.0]: https://github.com/develooper1994/tefas-cli/releases/tag/v0.2.0

@@ -38,6 +38,12 @@ jobs:
             echo "Found stale docs commands. Use '-p tefas-cli' and package 'tefas'."
             exit 1
           fi
+          # Library crates merged into `tefas` before 1.0.
+          if grep -rnE -- '-p tefas-(parser|api|config|domain|usecase|network|http-client|http-config|media|image-util)\b|crates/(parser|api|core|domain|usecase|network|http-client|http-config|media|image-util)/' \
+              README.md docs crates/*/README.md; then
+            echo "Found references to removed crates. They are modules of 'tefas' now."
+            exit 1
+          fi
 
   version:
     name: Version consistency

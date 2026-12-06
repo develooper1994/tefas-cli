@@ -1,10 +1,10 @@
 # Parser Hotspot Plan
 
-Bu belge, `tefas-parser` içinde kalan regex/string tarama hotspot'larini daha yapisal bir yaklasimla ele almak icin uygulama planidir.
+Bu belge, `tefas::parser` içinde kalan regex/string tarama hotspot'larini daha yapisal bir yaklasimla ele almak icin uygulama planidir.
 
 ## Kapsam
 
-Hedef kod yolu agirlikli olarak [../crates/parser/src/fund_page/mod.rs](../crates/parser/src/fund_page/mod.rs) icindeki su fonksiyonlarda toplanir:
+Hedef kod yolu agirlikli olarak [../crates/lib/src/parser/fund_page/mod.rs](../crates/lib/src/parser/fund_page/mod.rs) icindeki su fonksiyonlarda toplanir:
 
 - `parse_html_text`
 - `extract_p_pairs`

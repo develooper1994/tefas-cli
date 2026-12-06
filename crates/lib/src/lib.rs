@@ -15,6 +15,11 @@
 )]
 #![warn(missing_docs)]
 
+// Compile the README examples as doctests so they stay correct.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+
 pub mod analysis;
 pub mod api;
 #[cfg(feature = "archive")]

@@ -317,7 +317,7 @@ Kütüphane crate'i crates.io'da `tefas` adıyla yayımlanır:
 
 ```toml
 [dependencies]
-tefas = "0.2"
+tefas = "1"
 # veya git / path
 # tefas = { git = "https://github.com/develooper1994/tefas-cli" }
 # tefas = { path = "../tefas-cli/crates/lib" }
@@ -331,29 +331,13 @@ Kütüphane kullanım örnekleri: [crates/lib/README.md](crates/lib/README.md)
 ...
 ```
 tefas-cli  ──►  tefas (crates/lib)
-       ├── tefas-usecase ──► tefas-domain
-       ├── tefas-config
-       ├── tefas-api
-       ├── tefas-network (compat adapter) ──► tefas-http-client ──► tefas-http-config
-       ├── tefas-parser
-       └── tefas-media (TEFAS adapter) ──► tefas-image-util
 tefas-cli (python, PyO3)  ──►  tefas-cli
 ```
 
 | Dizin (`crates/`) | Paket (crates.io) | Sorumluluk |
 |---|---|---|
-| [lib](crates/lib/README.md) | `tefas` | Kütüphane: executor'lar, durum, analiz, arşiv, portföy, raporlar |
+| [lib](crates/lib/README.md) | `tefas` | Kütüphane: `api` (operation tanımları), `http` (WAF farkındalıklı istemci), `parser` (fon sayfası), `config`, `media`, executor'lar, durum, analiz, arşiv, portföy, raporlar |
 | [cli](crates/cli/README.md) | `tefas-cli` | `tefas` komutu (clap), HTTP API (`serve`), MCP sunucusu, TUI |
-| [domain](crates/domain/README.md) | `tefas-domain` | IO bağımsız domain modelleri ve hata sınıfları |
-| [usecase](crates/usecase/README.md) | `tefas-usecase` | Batch planlama/policy katmanı (query/fundpage/fetch concurrency) |
-| [core](crates/core/README.md) | `tefas-config` | `AppConfig`, `AuthConfig` ve TEFAS default URL/UA/referer |
-| [api](crates/api/README.md) | `tefas-api` | `Operation` enum, `OperationSpec` (endpoint + referer), varsayılan payload'lar |
-| [network](crates/network/README.md) | `tefas-network` | Geriye dönük uyumluluk adaptörü (`pub use http_client::*`) |
-| [http-client](crates/http-client/README.md) | `tefas-http-client` | WAF farkındalıklı HTTP istemcisi (wreq / reqwest / hyper / impcurl) |
-| [http-config](crates/http-config/README.md) | `tefas-http-config` | HTTP backend / TLS / retry yapılandırma tipleri |
-| [parser](crates/parser/README.md) | `tefas-parser` | Fon sayfası parser'ı (HTML + Next.js RSC) |
-| [media](crates/media/README.md) | `tefas-media` | TEFAS `getLogo` alan eşleme |
-| [image-util](crates/image-util/README.md) | `tefas-image-util` | Görsel dönüştürme |
 | [python](crates/python/README.md) | PyPI: `tefas-cli` | PyO3 + maturin Python paketi (ana workspace dışında) |
 | [ffi](crates/ffi/README.md) | `tefas-ffi` (yayımlanmaz) | FFI giriş noktası |
 | [tools](crates/tools/README.md) | `tefas-tools` (yayımlanmaz) | `install_with_fallback`: apt/dnf/yum/pacman/apk |
@@ -373,9 +357,8 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |
 | [docs/operations/low_level_http.md](docs/operations/low_level_http.md) | Low-level HTTP araştırması |
 | [docs/api/INPUT_OUTPUT_FIELDS.md](docs/api/INPUT_OUTPUT_FIELDS.md) | API alan referansı |
-| [crates/http-client/README.md](crates/http-client/README.md), [crates/http-config/README.md](crates/http-config/README.md), [crates/image-util/README.md](crates/image-util/README.md) | Ortak crate'ler (http-config/http-client/image-util) |
-| [crates/http-client/README.md](crates/http-client/README.md) | Taşınan ağ/TLS backend katmanı |
-| [crates/http-config/README.md](crates/http-config/README.md) | Taşınan HTTP config katmanı |
+| [crates/lib/README.md](crates/lib/README.md) | `tefas` kütüphanesi: modüller ve örnekler |
+| [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md) | SemVer politikası (neyin kararlı sayıldığı) |
 
 ---
 
@@ -392,8 +375,8 @@ CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo test
 CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo check --workspace
 CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo test --workspace
 
-# Criterion benchmark (tefas-parser)
-CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo bench -p tefas-parser
+# Criterion benchmark (parser)
+CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo bench -p tefas --bench parse_document_bench
 ```
 
 ### TLS Profilleri
@@ -458,7 +441,7 @@ cargo xtask tefas load-smoke --fund-count 30 --network 24 --parse 16 --runs 1 --
 Her PR'da: `cargo fmt`, `clippy -D warnings` (tüm feature'lar, varsayılan ve
 `--no-default-features`), Linux/macOS/Windows testleri, MSRV (1.98), `RUSTDOCFLAGS=-D warnings`
 ile rustdoc, `cargo publish --dry-run`, cargo-deny (advisories, lisanslar, bans, kaynaklar),
-cargo-audit, cargo-machete, typos, Miri (`tefas-parser`, `tefas-api`), AddressSanitizer +
+cargo-audit, cargo-machete, typos, Miri (`tefas` parser + api), AddressSanitizer +
 LeakSanitizer (parser/api/lib), kısa fuzz koşusu, CodeQL (Rust, Python, JS, Actions), zizmor
 (workflow denetimi), Python (ruff, maturin, pytest) ve eklenti denetimi. Fuzz, sanitizer ve
 güvenlik işleri ayrıca zamanlanmış olarak daha uzun süre çalışır; Dependabot cargo, pip ve
@@ -470,7 +453,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace
 cargo deny check
-MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly miri test -p tefas-parser -p tefas-api --lib
+MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly miri test -p tefas --no-default-features --lib -- parser:: api::
 ```
 
 ## Sürümleme
@@ -495,18 +478,12 @@ cargo run -q -p tefas-cli -- parse --help
 cargo run -q -p tefas-cli -- logo --help
 ```
 
-Profiling ve handoff notlari: [docs/operations/profiling.md](docs/operations/profiling.md)
 
+## Performans
 
-## TODO
+Parser değişikliklerinde zorunlu kontrol: `cargo test -p tefas` (`compare_datasets` dahil).
 
-### Simdiki Durum
-- Parity ve parser testleri: yesil
-
-### Sonraki Isler (Perf-Only)
-- [x] Her degisiklikte zorunlu gate: `cargo test -p tefas-parser` + `compare_datasets`.
-
-### Handoff Komutlari
+### Profiling komutları
 
 ```bash
 # 1) Perf-only otomatik kosu
@@ -526,6 +503,4 @@ cat "target/perf-artifacts/$latest/bench_summary.txt"
 cargo xtask tefas bench --samply
 ```
 
-### Notlar
-Operasyonel profiling notlari: [docs/operations/profiling.md](docs/operations/profiling.md)
-- Perf raporunda ilk hedef regex backtracking maliyeti ve HTML etiket temizleme/parse gecisleri.
+Ayrıntılar: [docs/operations/profiling.md](docs/operations/profiling.md). Perf raporunda ilk bakılacak yerler regex backtracking maliyeti ve HTML etiket temizleme / parse geçişleridir.
