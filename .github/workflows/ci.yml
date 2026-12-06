@@ -39,6 +39,31 @@ jobs:
             exit 1
           fi
 
+  version:
+    name: Version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # Not the `cargo xtask` alias: plain `cargo run` would silently repair a
+      # stale Cargo.lock before the check sees it.
+      - name: Version check
+        run: cargo run --locked -p xtask --bin xtask -- version check
+
+      - name: xtask unit tests
+        run: cargo test -p xtask --bin xtask --locked
+
   fmt:
     name: Rust fmt
     runs-on: ubuntu-latest

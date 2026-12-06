@@ -4,6 +4,7 @@ use std::env;
 mod common;
 mod tefas;
 mod tools;
+mod version;
 
 fn main() -> Result<()> {
     let mut args = env::args().skip(1);
@@ -22,6 +23,10 @@ fn main() -> Result<()> {
         "tools" => {
             let task = args.next().unwrap_or_else(|| "help".to_string());
             tools::run(&workspace_root, &task, args.collect())
+        }
+        "version" => {
+            let task = args.next().unwrap_or_else(|| "check".to_string());
+            version::run(&workspace_root, &task, args.collect())
         }
         "help" | "-h" | "--help" => {
             print_help();
@@ -43,8 +48,9 @@ fn main() -> Result<()> {
 
 fn print_help() {
     println!(
-        "xtask namespaces:\n  cargo xtask tefas <command>\n  cargo xtask tools <command>\n\nBackward compatible shortcuts:\n  cargo xtask pgo|lint|probe|bench|profile|perf-remote|samply-remote\n"
+        "xtask namespaces:\n  cargo xtask tefas <command>\n  cargo xtask tools <command>\n  cargo xtask version <command>\n\nBackward compatible shortcuts:\n  cargo xtask pgo|lint|probe|bench|profile|perf-remote|samply-remote\n"
     );
     tefas::print_help();
     tools::print_help();
+    version::print_help();
 }

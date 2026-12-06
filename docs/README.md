@@ -43,6 +43,7 @@ Tüm teknik belgeler bu dizin altındadır.
 - Mimariyi anlamak istiyorsanız → [architecture.md](architecture.md)
 - Belirli bir flag arıyorsanız → [operations/reference.md](operations/reference.md)
 - Network backend seçimi → [operations/low_level_http.md](operations/low_level_http.md)
+- Sürüm çıkarmak / yayınlamak → [RELEASING.md](RELEASING.md)
 - Workspace kökü → [../README.md](../README.md)
 - Shared crate dokümantasyonu → [crates/http-client/README.md](../crates/http-client/README.md), [crates/http-config/README.md](../crates/http-config/README.md), [crates/image-util/README.md](../crates/image-util/README.md)
 - Shared HTTP client → [crates/http-client/README.md](../crates/http-client/README.md)
