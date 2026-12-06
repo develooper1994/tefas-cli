@@ -205,10 +205,11 @@ jobs:
               apt-get update && apt-get install -y cmake clang libclang-dev
             fi
 
-      - name: Test wheel
+      - name: Test installed wheel
         shell: bash
         run: |
-          python -m pip install pytest crates/python/dist/*.whl
+          python -m pip install pytest
+          python -m pip install --no-index --no-deps --force-reinstall crates/python/dist/*.whl
           rm -rf crates/python/python/tefas_cli/_native*
           python -m pytest -q crates/python/tests
           tefas --version
