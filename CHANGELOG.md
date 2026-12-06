@@ -10,14 +10,28 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+### Added
+
+- `tefas capabilities` and `GET /v1/capabilities` (`tefas serve`): static,
+  versioned automation discovery that needs no network access
+  ([docs/operations/automation.md](docs/operations/automation.md)).
+
 ### Changed
 
 - Release: the tag release (`release.yml`) publishes only to crates.io and
   attaches the Python wheels and sdist to the GitHub release; it no longer
   uploads to PyPI. Install the Python package from the release wheels
-  (`pip install --no-index --pre --find-links <release assets URL> tefas-cli`).
+  (`pip install --no-index --find-links <release assets URL> tefas-cli`).
   PyPI upload is a separate, manual workflow (`pypi.yml`).
 - Dependabot opens one grouped PR for all three Cargo lock files.
+- Archive: `archive update` records the fund registry (platform status,
+  category, founder) on its UTC observation day instead of the market-data
+  date; the run report gains `registry_observed_date`.
+- Fund page parser: chart allocation and price-history parsing are isolated
+  (no change in output).
+- Docs: README cover and badges; runnable HTTP API examples.
 
 ## [1.0.0-rc.2] - 2026-12-06
 
@@ -158,5 +172,6 @@ Etiketlenmedi ve yayımlanmadı.
 
 - Library docs expanded with endpoint workflow guidance and smoke-friendly usage notes.
 
-[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.1...HEAD
-[1.0.0-rc.1]: https://github.com/develooper1994/tefas-cli/releases/tag/v1.0.0-rc.1
+[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.2...v1.0.0
+[1.0.0-rc.2]: https://github.com/develooper1994/tefas-cli/releases/tag/v1.0.0-rc.2

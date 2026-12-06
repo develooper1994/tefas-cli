@@ -78,10 +78,10 @@ sonra önce sağlama toplamlarını, ardından paketinizin imzalı kökenini do�
 
 ```bash
 sha256sum --check SHA256SUMS.txt
-gh attestation verify tefas-v1.0.0-rc.1-x86_64-unknown-linux-gnu.tar.gz \
+gh attestation verify tefas-v1.0.0-x86_64-unknown-linux-gnu.tar.gz \
   --repo develooper1994/tefas-cli \
   --signer-workflow develooper1994/tefas-cli/.github/workflows/release.yml \
-  --source-ref refs/tags/v1.0.0-rc.1
+  --source-ref refs/tags/v1.0.0
 ```
 
 Bu doğrulama adımı [NIST SSDF PS.2.1](https://csrc.nist.gov/pubs/sp/800/218/final)
