@@ -10,6 +10,15 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ## [Unreleased]
 
+### Changed
+
+- Release: the tag release (`release.yml`) publishes only to crates.io and
+  attaches the Python wheels and sdist to the GitHub release; it no longer
+  uploads to PyPI. Install the Python package from the release wheels
+  (`pip install --no-index --pre --find-links <release assets URL> tefas-cli`).
+  PyPI upload is a separate, manual workflow (`pypi.yml`).
+- Dependabot opens one grouped PR for all three Cargo lock files.
+
 ## [1.0.0-rc.2] - 2026-12-06
 
 ### Changed

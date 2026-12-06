@@ -15,7 +15,7 @@ tefas-cli  (binary: CLI, HTTP API, MCP, TUI)
         └── executors, status, fundstatus, analysis, archive, portfolio, report, snapshot, runtime
 
 tefas-ffi    (C ABI giriş noktası, yayımlanmaz)  ──► tefas
-tefas-cli (PyPI, PyO3)                           ──► tefas-cli
+tefas-cli (Python, PyO3)                           ──► tefas-cli
 tefas-tools  (bağımlılık kurulum yardımcıları, yayımlanmaz)
 xtask        (geliştirici komutları: version, bench, fuzz, ...)
 ```
