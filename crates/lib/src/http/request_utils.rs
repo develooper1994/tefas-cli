@@ -16,11 +16,11 @@ pub(crate) fn debug_http_enabled() -> bool {
 }
 
 pub(crate) fn dump_http_request(method: &Method, url: &str, headers: &HeaderMap) {
-    eprintln!("[tefas-network][req] {} {}", method.as_str(), url);
+    eprintln!("[tefas-http][req] {} {}", method.as_str(), url);
     for (name, value) in headers {
         let value_text = value.to_str().unwrap_or("<non-utf8>");
         eprintln!(
-            "[tefas-network][req][header] {}: {}",
+            "[tefas-http][req][header] {}: {}",
             name.as_str(),
             value_text
         );

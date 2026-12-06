@@ -5,26 +5,38 @@ use std::path::Path;
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
+/// Output file format for converted images.
 pub enum ImageOutputFormat {
+    /// Lossless PNG.
     Png,
+    /// Lossy JPEG (uses the `quality` setting).
     Jpeg,
 }
 
 #[derive(Debug, Clone, Default)]
 #[non_exhaustive]
+/// Counters describing the outcome of a batch image conversion.
 pub struct ImageConvertStats {
+    /// Number of image files written.
     pub wrote: usize,
+    /// Number of records skipped (empty or missing image data).
     pub skipped: usize,
+    /// Number of records that failed to decode or write.
     pub errors: usize,
 }
 
 #[derive(Debug, Clone)]
 #[non_exhaustive]
+/// A named base64-encoded image to be converted to a file.
 pub struct ImageRecord {
+    /// Name used (after sanitizing) as the output file stem.
     pub name: String,
+    /// Base64 image data, optionally a `data:` URI.
     pub base64_payload: String,
 }
 
+/// Makes `input` safe as a file name: keeps ASCII alphanumerics, `.`, `_`, `-`,
+/// replaces everything else with `_`, and returns `unnamed` if empty.
 pub fn sanitize_filename(input: &str) -> String {
     let trimmed = input.trim();
     if trimmed.is_empty() {
@@ -45,6 +57,7 @@ pub fn sanitize_filename(input: &str) -> String {
     }
 }
 
+/// Decodes a base64 string, accepting `data:` URIs and missing `=` padding.
 pub fn decode_base64_payload(input: &str) -> crate::Result<Vec<u8>> {
     let mut encoded = input.trim().to_string();
     if encoded.starts_with("data:") && encoded.contains(',') {
@@ -68,6 +81,8 @@ pub fn decode_base64_payload(input: &str) -> crate::Result<Vec<u8>> {
     }
 }
 
+/// Decodes each record and writes it to `outdir` in the given format, creating the
+/// directory if needed; returns counts of written, skipped and failed records.
 pub fn convert_base64_records_to_images(
     records: &[ImageRecord],
     outdir: &str,

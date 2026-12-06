@@ -47,6 +47,7 @@ pub const TABLES: [&str; 5] = [
     "status_history",
 ];
 
+/// Local SQLite archive of fund data.
 pub struct Archive {
     conn: Connection,
 }

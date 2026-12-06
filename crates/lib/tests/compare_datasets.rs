@@ -455,7 +455,7 @@ fn test_profile_parity() {
 /// Generate golden `_parsed.json` files for any HTML fixtures that are missing them.
 ///
 /// Run with:
-///   cargo test -p tefas-parser generate_golden_parsed -- --ignored --nocapture
+///   cargo test -p tefas --test compare_datasets generate_golden_parsed -- --ignored --nocapture
 ///
 /// This writes `<name>_parsed.json` next to each `<name>.html` that does not
 /// already have a golden file, using the current `parse_document` output as the

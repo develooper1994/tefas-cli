@@ -1,5 +1,6 @@
 //! TEFAS media adapter layer built on shared image utilities.
 
+/// Base64 image decoding and file output helpers.
 pub mod image;
 
 use crate::media::image::{ImageRecord, convert_base64_records_to_images};

@@ -397,22 +397,17 @@ mod operation {
         /// allowing compile-time field safety for common requests.
         pub fn default_payload_typed(self) -> Option<Value> {
             match self {
-                Self::FonBilgiGetir => Some(
-                    serde_json::to_value(
-                        crate::api::typed_payloads::FundBilgiGetirPayload::default(),
-                    )
-                    .expect("typed payload must serialize"),
-                ),
-                Self::FonProfilDtyGetir => Some(
-                    serde_json::to_value(
-                        crate::api::typed_payloads::FundProfilDtyGetirPayload::default(),
-                    )
-                    .expect("typed payload must serialize"),
-                ),
-                Self::FonGetiriBazliBilgiGetir => Some(
-                    serde_json::to_value(crate::api::typed_payloads::FundFilter::default())
-                        .expect("typed payload must serialize"),
-                ),
+                Self::FonBilgiGetir => serde_json::to_value(
+                    crate::api::typed_payloads::FundBilgiGetirPayload::default(),
+                )
+                .ok(),
+                Self::FonProfilDtyGetir => serde_json::to_value(
+                    crate::api::typed_payloads::FundProfilDtyGetirPayload::default(),
+                )
+                .ok(),
+                Self::FonGetiriBazliBilgiGetir => {
+                    serde_json::to_value(crate::api::typed_payloads::FundFilter::default()).ok()
+                }
                 _ => None,
             }
         }
@@ -576,12 +571,16 @@ mod fund_summary {
 
     #[derive(Debug, Clone, Serialize, Deserialize, Default)]
     #[non_exhaustive]
+    /// Short summary of a fund: its name and code.
     pub struct FundSummary {
+        /// Fund title (`fonUnvan` or `unvan`), if present.
         pub fund_name: Option<String>,
+        /// Fund code (`fonKodu` or `fonKod`), if present.
         pub fund_code: Option<String>,
     }
 
     impl FundSummary {
+        /// Formats the summary as `name (code)`, using empty strings for missing values.
         pub fn human_line(&self) -> String {
             let name = self.fund_name.as_deref().unwrap_or("");
             let code = self.fund_code.as_deref().unwrap_or("");
@@ -607,6 +606,7 @@ mod fund_summary {
         }
     }
 
+    /// Normalizes a raw TEFAS response (`resultList`, `data`, or the value itself) into fund summaries; null yields an empty list.
     pub fn normalize_fund_summary_list(raw: &Value) -> Vec<FundSummary> {
         let source = raw
             .get("resultList")
@@ -626,19 +626,25 @@ mod typed_payloads {
 
     #[derive(Debug, Clone, Serialize, Deserialize, Default)]
     #[non_exhaustive]
+    /// Start and end dates of a query range.
     pub struct DateRange {
         #[serde(rename = "basTarih")]
+        /// Start date (`basTarih`); `None` leaves it unset.
         pub bas_tarih: Option<String>,
         #[serde(rename = "bitTarih")]
+        /// End date (`bitTarih`); `None` leaves it unset.
         pub bit_tarih: Option<String>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     #[non_exhaustive]
+    /// Payload for the fund information (`fonBilgiGetir`) request.
     pub struct FundBilgiGetirPayload {
         #[serde(rename = "dil")]
+        /// Language code (`dil`), e.g. `TR`.
         pub dil: String,
         #[serde(rename = "fonKodu")]
+        /// Fund code (`fonKodu`), e.g. `TLY`.
         pub fon_kodu: String,
     }
 
@@ -657,20 +663,28 @@ mod typed_payloads {
     #[non_exhaustive]
     pub struct FundProfilDtyGetirPayload {
         #[serde(rename = "fonKodu")]
+        /// Fund code (`fonKodu`).
         pub fon_kodu: String,
         #[serde(rename = "dil")]
+        /// Language code (`dil`), e.g. `TR`.
         pub dil: String,
         #[serde(rename = "periyod")]
+        /// Period in months (`periyod`), e.g. `12`.
         pub periyod: String,
         #[serde(rename = "kf1kod", default, skip_serializing_if = "Option::is_none")]
+        /// First comparison fund code (`kf1kod`); omitted when `None`.
         pub kf1_kod: Option<String>,
         #[serde(rename = "kf2kod", default, skip_serializing_if = "Option::is_none")]
+        /// Second comparison fund code (`kf2kod`); omitted when `None`.
         pub kf2_kod: Option<String>,
         #[serde(rename = "kf3kod", default, skip_serializing_if = "Option::is_none")]
+        /// Third comparison fund code (`kf3kod`); omitted when `None`.
         pub kf3_kod: Option<String>,
         #[serde(rename = "kf4kod", default, skip_serializing_if = "Option::is_none")]
+        /// Fourth comparison fund code (`kf4kod`); omitted when `None`.
         pub kf4_kod: Option<String>,
         #[serde(rename = "kf5kod", default, skip_serializing_if = "Option::is_none")]
+        /// Fifth comparison fund code (`kf5kod`); omitted when `None`.
         pub kf5_kod: Option<String>,
     }
 
@@ -698,40 +712,58 @@ mod typed_payloads {
     #[non_exhaustive]
     pub struct FundFilter {
         #[serde(rename = "dil")]
+        /// Language code (`dil`), e.g. `TR`.
         pub dil: String,
         #[serde(rename = "fonTipi")]
+        /// Fund type (`fonTipi`), e.g. `YAT` for investment funds.
         pub fon_tipi: String,
         #[serde(rename = "kurucuKodu")]
+        /// Founder (fund management company) code (`kurucuKodu`); `None` means no filter.
         pub kurucu_kodu: Option<String>,
         #[serde(rename = "sfonTurKod")]
+        /// Fund sub-type code (`sfonTurKod`); `None` means no filter.
         pub sfon_tur_kod: Option<String>,
         #[serde(rename = "fonTurAciklama")]
+        /// Fund type description (`fonTurAciklama`); `None` means no filter.
         pub fon_tur_aciklama: Option<String>,
         #[serde(rename = "islem")]
+        /// Transaction status filter (`islem`); `None` means no filter.
         pub islem: Option<i32>,
         #[serde(rename = "fonTurKod")]
+        /// Fund type code (`fonTurKod`); `None` means no filter.
         pub fon_tur_kod: Option<String>,
         #[serde(rename = "fonGrubu")]
+        /// Fund group (`fonGrubu`); `None` means no filter.
         pub fon_grubu: Option<String>,
         #[serde(rename = "donemGetiri1a")]
+        /// Request 1-month return (`donemGetiri1a`); `"1"` enables it.
         pub donem_1a: Option<String>,
         #[serde(rename = "donemGetiri3a")]
+        /// Request 3-month return (`donemGetiri3a`); `"1"` enables it.
         pub donem_3a: Option<String>,
         #[serde(rename = "donemGetiri6a")]
+        /// Request 6-month return (`donemGetiri6a`); `"1"` enables it.
         pub donem_6a: Option<String>,
         #[serde(rename = "donemGetiri1y")]
+        /// Request 1-year return (`donemGetiri1y`); `"1"` enables it.
         pub donem_1y: Option<String>,
         #[serde(rename = "donemGetiriyb")]
+        /// Request year-to-date return (`donemGetiriyb`); `"1"` enables it.
         pub donem_yb: Option<String>,
         #[serde(rename = "donemGetiri3y")]
+        /// Request 3-year return (`donemGetiri3y`); `"1"` enables it.
         pub donem_3y: Option<String>,
         #[serde(rename = "donemGetiri5y")]
+        /// Request 5-year return (`donemGetiri5y`); `"1"` enables it.
         pub donem_5y: Option<String>,
         #[serde(flatten)]
+        /// Start and end dates (`basTarih`, `bitTarih`), flattened into the payload.
         pub date_range: DateRange,
         #[serde(rename = "calismaTipi")]
+        /// Working type (`calismaTipi`); `None` leaves it unset.
         pub calisma_tipi: Option<i32>,
         #[serde(rename = "getiriOrani")]
+        /// Return rate filter (`getiriOrani`); `None` means no filter.
         pub getiri_orani: Option<String>,
     }
 

@@ -11,8 +11,11 @@ use crate::fundstatus::fund_status;
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct Holding {
+    /// Fund code.
     pub code: String,
+    /// Number of units held.
     pub quantity: f64,
+    /// Average cost per unit, if known.
     pub cost: Option<f64>,
 }
 

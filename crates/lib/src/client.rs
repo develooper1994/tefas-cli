@@ -22,9 +22,13 @@ pub struct TefasClient {
 
 #[derive(Clone, Debug, Default)]
 #[non_exhaustive]
+/// Options for running a batch of fund-page jobs.
 pub struct FundpageRunOptions {
+    /// Maximum concurrent network requests; `None` = default.
     pub network_concurrency: Option<usize>,
+    /// Maximum concurrent HTML parse tasks; `None` = default.
     pub parse_concurrency: Option<usize>,
+    /// Suppress progress output.
     pub quiet: bool,
 }
 
@@ -66,10 +70,12 @@ impl TefasClient {
         })
     }
 
+    /// The configuration this client was built with.
     pub fn config(&self) -> &AppConfig {
         &self.cfg
     }
 
+    /// The underlying network client.
     pub fn network_client(&self) -> &NetworkClient {
         &self.client
     }

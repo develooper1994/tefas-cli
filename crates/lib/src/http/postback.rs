@@ -100,18 +100,9 @@ fn url_encode_into(out: &mut String, s: &str) {
             b' ' => out.push('+'),
             _ => {
                 out.push('%');
-                let hi = b >> 4;
-                let lo = b & 0x0f;
-                out.push(
-                    char::from_digit(u32::from(hi), 16)
-                        .unwrap()
-                        .to_ascii_uppercase(),
-                );
-                out.push(
-                    char::from_digit(u32::from(lo), 16)
-                        .unwrap()
-                        .to_ascii_uppercase(),
-                );
+                const HEX: &[u8; 16] = b"0123456789ABCDEF";
+                out.push(char::from(HEX[usize::from(b >> 4)]));
+                out.push(char::from(HEX[usize::from(b & 0x0f)]));
             }
         }
     }

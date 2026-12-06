@@ -47,6 +47,7 @@ impl PlatformStatus {
         }
     }
 
+    /// Stable lowercase identifier (`aktif`, `isleme_kapali`, `pasif`).
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Active => "aktif",
@@ -55,6 +56,7 @@ impl PlatformStatus {
         }
     }
 
+    /// All statuses, in the order they are fetched.
     pub fn all() -> [PlatformStatus; 3] {
         [Self::Active, Self::Closed, Self::Passive]
     }
@@ -116,6 +118,7 @@ pub struct TradingState {
 }
 
 impl TradingState {
+    /// JSON object with the fields plus a Turkish `summary`.
     pub fn to_json(&self) -> Value {
         json!({
             "text": self.text,
@@ -210,16 +213,22 @@ pub fn parse_trading_text(text: &str) -> TradingState {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct PlatformListing {
+    /// Fund code, e.g. `TLY`.
     pub code: String,
+    /// Fund name.
     pub name: String,
+    /// Founder (kurucu) name.
     pub founder: String,
+    /// Platform status of the fund.
     pub status: PlatformStatus,
     /// Date the status was set, `YYYY-MM-DD` when parseable.
     pub since: Option<String>,
+    /// Original API row.
     pub raw: Value,
 }
 
 impl PlatformListing {
+    /// JSON object with code, name, founder, platform status (id and original text) and `since`.
     pub fn to_json(&self) -> Value {
         json!({
             "code": self.code,
@@ -311,11 +320,17 @@ pub async fn fetch_all_platform_lists(
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct FundEntry {
+    /// Fund name.
     pub name: String,
+    /// Fund type, if known.
     pub fund_type: Option<String>,
+    /// Founder name, if known.
     pub founder: Option<String>,
+    /// Whether the fund trades on TEFAS; `None` if unknown.
     pub on_tefas: Option<bool>,
+    /// Platform status; `None` if unknown.
     pub platform_status: Option<PlatformStatus>,
+    /// Date the status was set, `YYYY-MM-DD`, if known.
     pub since: Option<String>,
 }
 
@@ -323,11 +338,14 @@ pub struct FundEntry {
 #[derive(Debug, Clone, Default, PartialEq)]
 #[non_exhaustive]
 pub struct FundRegistry {
+    /// Capture time, RFC 3339 UTC.
     pub captured_at: String,
+    /// Funds keyed by code.
     pub funds: BTreeMap<String, FundEntry>,
 }
 
 impl FundRegistry {
+    /// Serialise to the `tefas-fund-registry/1` JSON format.
     pub fn to_json(&self) -> Value {
         let funds: serde_json::Map<String, Value> = self
             .funds
@@ -349,6 +367,7 @@ impl FundRegistry {
         json!({"format": "tefas-fund-registry/1", "captured_at": self.captured_at, "count": self.funds.len(), "funds": funds})
     }
 
+    /// Parse the JSON format written by `to_json`; fails if there is no `funds` object.
     pub fn from_json(v: &Value) -> crate::Result<Self> {
         let funds = v
             .get("funds")
@@ -382,12 +401,14 @@ impl FundRegistry {
         })
     }
 
+    /// Read a registry from the JSON file at `path`.
     pub fn load(path: &Path) -> crate::Result<Self> {
         let text = fs::read_to_string(path)
             .with_context(|| format!("failed to read {}", path.display()))?;
         Self::from_json(&serde_json::from_str(&text)?)
     }
 
+    /// Write the registry as pretty JSON to `path`, creating parent directories.
     pub fn save(&self, path: &Path) -> crate::Result<()> {
         if let Some(parent) = path.parent()
             && !parent.as_os_str().is_empty()
@@ -469,41 +490,68 @@ pub async fn fetch_registry(client: &NetworkClient, base_url: &str) -> crate::Re
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum FundChange {
+    /// A fund appeared in the registry.
     Added {
+        /// Fund code.
         code: String,
+        /// Fund name.
         name: String,
     },
+    /// A fund disappeared from the registry.
     Removed {
+        /// Fund code.
         code: String,
+        /// Fund name.
         name: String,
     },
+    /// A fund changed its name.
     Renamed {
+        /// Fund code.
         code: String,
+        /// Previous name.
         old: String,
+        /// New name.
         new: String,
     },
+    /// The platform status changed.
     StatusChanged {
+        /// Fund code.
         code: String,
+        /// Fund name.
         name: String,
+        /// Previous status.
         old: Option<PlatformStatus>,
+        /// New status.
         new: Option<PlatformStatus>,
+        /// Date the new status was set, `YYYY-MM-DD`.
         since: Option<String>,
     },
+    /// Whether the fund trades on TEFAS changed.
     TefasChanged {
+        /// Fund code.
         code: String,
+        /// Fund name.
         name: String,
+        /// Previous value.
         old: Option<bool>,
+        /// New value.
         new: Option<bool>,
     },
+    /// The founder changed.
     FounderChanged {
+        /// Fund code.
         code: String,
+        /// Fund name.
         name: String,
+        /// Previous founder.
         old: Option<String>,
+        /// New founder.
         new: Option<String>,
     },
 }
 
 impl FundChange {
+    /// Code of the fund this change concerns.
     pub fn code(&self) -> &str {
         match self {
             Self::Added { code, .. }
@@ -515,6 +563,7 @@ impl FundChange {
         }
     }
 
+    /// Stable identifier of the change kind, e.g. `added`, `status_changed`.
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Added { .. } => "added",
@@ -558,6 +607,7 @@ impl FundChange {
         }
     }
 
+    /// JSON object with `code`, `kind` and a Turkish `description`.
     pub fn to_json(&self) -> Value {
         json!({"code": self.code(), "kind": self.kind(), "description": self.describe()})
     }

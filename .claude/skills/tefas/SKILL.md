@@ -246,7 +246,7 @@ in the fund's KAP disclosures with kap-cli; when kap-cli shows a disclosure, use
 
 ## Developing
 
-- Operations live in `crates/api/src/lib.rs` (`Operation` enum: spec, default
+- Operations live in `crates/lib/src/api/mod.rs` (`Operation` enum: spec, default
   payload, description). Add a variant there, then `snapshot record <op>`.
 - Status/registry logic: `crates/lib/src/status.rs`, `crates/lib/src/fundstatus.rs`;
   analysis `crates/lib/src/analysis.rs`, archive `archive.rs`, portfolio `portfolio.rs`,

@@ -2,7 +2,7 @@
 //!
 //! The main entry point is [`AppConfig`], which aggregates network, TLS, retry, and auth
 //! configuration. It is typically constructed from CLI arguments (see `tefas-cli`)
-//! and passed to `tefas-network`'s `NetworkClient`.
+//! and passed to [`crate::http::NetworkClient`].
 //!
 //! # Type hierarchy
 //!
@@ -85,7 +85,7 @@ impl Default for AuthConfig {
     }
 }
 
-/// Top-level runtime configuration passed to `tefas-network`'s `NetworkClient`.
+/// Top-level runtime configuration passed to [`crate::http::NetworkClient`].
 ///
 /// Aggregates all subsystem configurations. Construct with [`AppConfig::with_defaults`]
 /// and override individual fields, or build entirely from CLI arguments (see `tefas-cli`).

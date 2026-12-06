@@ -38,6 +38,7 @@
 //! # }
 //! ```
 
+/// HTTP backend, TLS and retry configuration types and defaults.
 pub mod config;
 
 mod builder;
@@ -100,6 +101,7 @@ enum BackendClient {
     },
 }
 
+/// HTTP client for TEFAS with configurable backend, retries and browser-like headers.
 #[derive(Clone)]
 pub struct NetworkClient {
     inner: Arc<NetworkClientInner>,
@@ -111,30 +113,46 @@ struct NetworkClientInner {
     base_headers: HeaderMap,
 }
 
+/// Authentication and request-identity settings for [`NetworkClient`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct NetworkAuthConfig {
+    /// Optional bearer/session token; `None` sends no token.
     pub token: Option<String>,
+    /// Path to a cookies file to load; `None` uses no cookie file.
     pub cookies_file: Option<String>,
+    /// `User-Agent` header value.
     pub user_agent: String,
+    /// Default `Referer` header value.
     pub referer: String,
+    /// Browser profile passed to `curl-impersonate`; `None` uses the default profile.
     pub impcurl_impersonate: Option<String>,
+    /// If true, [`NetworkClient::preflight`] does nothing.
     pub skip_preflight: bool,
 }
 
+/// Full configuration for building a [`NetworkClient`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct NetworkClientConfig {
+    /// Per-request timeout in seconds.
     pub timeout_secs: u64,
+    /// Base URL of the TEFAS site (may end with `/`).
     pub base_url: String,
+    /// HTTP backend used to send requests.
     pub backend: HttpBackend,
+    /// Retry count and backoff.
     pub retry: RetryConfig,
+    /// TLS backend and handshake timeout.
     pub tls: TlsConfig,
+    /// Authentication and header settings.
     pub auth: NetworkAuthConfig,
+    /// Proxy URL; `None` means no explicit proxy.
     pub proxy: Option<String>,
 }
 
 impl NetworkClientConfig {
+    /// Returns `base_url` with trailing slashes removed.
     pub fn normalized_base_url(&self) -> String {
         self.base_url.trim_end_matches('/').to_string()
     }
@@ -195,10 +213,12 @@ impl NetworkClient {
         request_utils::compute_sec_fetch_site(url, referer)
     }
 
+    /// Builds a client from the application configuration.
     pub fn new(cfg: &AppConfig) -> crate::Result<Self> {
         Self::from_config(NetworkClientConfig::from(cfg))
     }
 
+    /// Builds a client from an explicit network configuration.
     pub fn from_config(cfg: NetworkClientConfig) -> crate::Result<Self> {
         (|| -> anyhow::Result<Self> {
             let backend = match cfg.backend {
@@ -711,6 +731,7 @@ impl NetworkClient {
         }
     }
 
+    /// Warms up the session before real requests; no-op when `skip_preflight` is set.
     pub async fn preflight(&self) -> crate::Result<()> {
         if self.inner.cfg.auth.skip_preflight {
             return Ok(());
@@ -835,6 +856,7 @@ impl NetworkClient {
         }
     }
 
+    /// GETs `url` and returns the response body as text, retrying per the retry config.
     pub async fn fetch_text(&self, url: &str) -> crate::Result<String> {
         let result: anyhow::Result<String> = async {
             let max_retry = self.inner.cfg.retry.count;
@@ -901,6 +923,7 @@ impl NetworkClient {
         result.map_err(crate::Error::from)
     }
 
+    /// GETs `url` and parses the body as JSON.
     pub async fn get_json(&self, url: &str) -> crate::Result<Value> {
         let result: anyhow::Result<Value> = async {
             let body = self.fetch_text(url).await?;
@@ -910,11 +933,13 @@ impl NetworkClient {
         result.map_err(crate::Error::from)
     }
 
+    /// POSTs `payload` as JSON to `url` using the configured default referer.
     pub async fn post_json(&self, url: &str, payload: &Value) -> crate::Result<Value> {
         self.post_json_with_referer(url, &self.inner.cfg.auth.referer, payload)
             .await
     }
 
+    /// POSTs `payload` as JSON to `url` with an explicit `Referer` header.
     pub async fn post_json_with_referer(
         &self,
         url: &str,

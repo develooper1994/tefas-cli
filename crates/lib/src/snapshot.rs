@@ -48,6 +48,7 @@ pub enum EndpointStatus {
 }
 
 impl EndpointStatus {
+    /// Lowercase status name: `ok`, `changed`, `empty` or `error`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Ok => "ok",
@@ -62,16 +63,24 @@ impl EndpointStatus {
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct EndpointReport {
+    /// Report name of the endpoint.
     pub name: String,
+    /// Endpoint path or identifier that was called.
     pub endpoint: String,
+    /// Outcome of the check.
     pub status: EndpointStatus,
+    /// Error or explanatory message, if any.
     pub message: Option<String>,
+    /// Response paths that are new compared to the recording.
     pub added_paths: Vec<String>,
+    /// Recorded response paths that are missing now.
     pub removed_paths: Vec<String>,
+    /// Number of response paths in the structure.
     pub path_count: usize,
 }
 
 impl EndpointReport {
+    /// Serialize the report to a JSON object.
     pub fn to_json(&self) -> Value {
         json!({
             "name": self.name,

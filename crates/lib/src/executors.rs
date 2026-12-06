@@ -14,6 +14,7 @@ use crate::{NetworkClient, parse_document};
 /// A single fund-page fetch+parse job.
 #[non_exhaustive]
 pub struct FundpageJob {
+    /// Fund code, e.g. `TLY`.
     pub code: String,
     /// If set, raw HTML is written to this path after fetching.
     pub html_save_dest: Option<PathBuf>,
@@ -319,6 +320,7 @@ pub async fn run_fetch_batch(
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
+/// Insert each `(key, value)` override into `payload` if it is a JSON object; other payloads are left unchanged.
 pub fn apply_set_overrides(payload: &mut Value, overrides: &[(String, Value)]) {
     if let Value::Object(obj) = payload {
         for (k, v) in overrides {

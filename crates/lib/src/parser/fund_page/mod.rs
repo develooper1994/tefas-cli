@@ -77,7 +77,9 @@ fn normalize_parse_output(
     (prune_grouped_output(grouped), meta)
 }
 
-// Public helper: parse and normalize grouped/meta outputs.
+/// Parses a fund detail page into `(grouped, meta)` JSON values, normalized and pruned.
+///
+/// Empty input yields empty `indicator`, `profile` and `return` groups.
 pub fn parse_document(content: &str) -> (serde_json::Value, serde_json::Value) {
     if content.trim().is_empty() {
         return (
@@ -182,48 +184,71 @@ static PROFILE_MAPPING_NORMALIZED: Lazy<Vec<(&'static str, &'static str, String)
     });
 
 static FALLBACK_LABEL_MATCHER: Lazy<AhoCorasick> =
-    Lazy::new(|| AhoCorasick::new(FALLBACK_LABELS).unwrap());
+    Lazy::new(|| AhoCorasick::new(FALLBACK_LABELS).expect("static patterns are valid"));
 
-static THOUSANDS_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"^\d{1,3}(?:\.\d{3})+$").unwrap());
-static TRAILING_COMMA_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#",\s*([\]\}])"#).unwrap());
+/// JSON number for `v`; `null` for NaN and infinities (which JSON cannot hold).
+fn json_number(v: f64) -> Value {
+    serde_json::Number::from_f64(v).map_or(Value::Null, Value::Number)
+}
+
+static THOUSANDS_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^\d{1,3}(?:\.\d{3})+$").expect("static regex is valid"));
+static TRAILING_COMMA_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#",\s*([\]\}])"#).expect("static regex is valid"));
 static TITLE_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"(?is)<title[^>]*>(.*?)</title>"#).unwrap());
-static SERIES_KEY_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?i)series"#).unwrap());
-static XAXIS_KEY_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?i)xaxis"#).unwrap());
+    Lazy::new(|| Regex::new(r#"(?is)<title[^>]*>(.*?)</title>"#).expect("static regex is valid"));
+static SERIES_KEY_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?i)series"#).expect("static regex is valid"));
+static XAXIS_KEY_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?i)xaxis"#).expect("static regex is valid"));
 
 // Statics for patterns used inside parse_html_text, extract_allocation_from_table, etc.
 // Compiled once on first use instead of per call.
-static H3_VARLIK_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"(?is)<h3[^>]*>\s*Fon Varlık Dağılımı\s*</h3>").unwrap());
-static TABLE_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?is)<table[^>]*>(.*?)</table>").unwrap());
-static TR_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?is)<tr[^>]*>(.*?)</tr>").unwrap());
-static CELL_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>").unwrap());
+static H3_VARLIK_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r"(?is)<h3[^>]*>\s*Fon Varlık Dağılımı\s*</h3>").expect("static regex is valid")
+});
+static TABLE_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?is)<table[^>]*>(.*?)</table>").expect("static regex is valid"));
+static TR_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?is)<tr[^>]*>(.*?)</tr>").expect("static regex is valid"));
+static CELL_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?is)<t[dh][^>]*>(.*?)</t[dh]>").expect("static regex is valid"));
 static FUND_NAME_ID_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"(?is)<span[^>]*id=['"]MainContent_FormViewMainIndicators_LabelFund['"][^>]*>(.*?)</span>"#).unwrap()
+    Regex::new(r#"(?is)<span[^>]*id=['"]MainContent_FormViewMainIndicators_LabelFund['"][^>]*>(.*?)</span>"#).expect("static regex is valid")
 });
-static H6_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?is)<h6[^>]*>([^<]+)</h6>"#).unwrap());
+static H6_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?is)<h6[^>]*>([^<]+)</h6>"#).expect("static regex is valid"));
 static MAIN_INDICATORS_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r#"(?is)<div[^>]*class=['"]main-indicators['"][^>]*>(.*?)</div>"#).unwrap()
+    Regex::new(r#"(?is)<div[^>]*class=['"]main-indicators['"][^>]*>(.*?)</div>"#)
+        .expect("static regex is valid")
 });
-static LI_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?is)<li[^>]*>(.*?)</li>"#).unwrap());
-static SPAN_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?is)<span[^>]*>(.*?)</span>"#).unwrap());
-static LI_LABEL_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?is)^(.*?)<br"#).unwrap());
-static P_PAIR_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"(?is)<p[^>]*>([^<]+)</p>\s*<p[^>]*>([^<]*)</p>"#).unwrap());
-static INFO_SCOPE_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"(?is)<h3[^>]*>\s*Fon Bilgisi\s*</h3>"#).unwrap());
+static LI_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?is)<li[^>]*>(.*?)</li>"#).expect("static regex is valid"));
+static SPAN_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?is)<span[^>]*>(.*?)</span>"#).expect("static regex is valid"));
+static LI_LABEL_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?is)^(.*?)<br"#).expect("static regex is valid"));
+static P_PAIR_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r#"(?is)<p[^>]*>([^<]+)</p>\s*<p[^>]*>([^<]*)</p>"#).expect("static regex is valid")
+});
+static INFO_SCOPE_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r#"(?is)<h3[^>]*>\s*Fon Bilgisi\s*</h3>"#).expect("static regex is valid")
+});
 static DETAILS_VIEW_TABLE_RE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
         r#"(?is)<table[^>]*id\s*=\s*['"]?MainContent_DetailsViewFund['"]?[^>]*>(.*?)</table>"#,
     )
-    .unwrap()
+    .expect("static regex is valid")
 });
-static ANCHOR_HREF_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"(?is)<a[^>]*href=['"]([^'"]+)['"]"#).unwrap());
-static SERIES_INIT_RE: Lazy<Regex> = Lazy::new(|| Regex::new(r#"(?is)series\s*:\s*\["#).unwrap());
+static ANCHOR_HREF_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r#"(?is)<a[^>]*href=['"]([^'"]+)['"]"#).expect("static regex is valid")
+});
+static SERIES_INIT_RE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r#"(?is)series\s*:\s*\["#).expect("static regex is valid"));
 
-static KAP_LINK_RE: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"(?is)\\?"kapLink\\?"\s*:\s*\\?"([^"\\]+)"#).unwrap());
+static KAP_LINK_RE: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(r#"(?is)\\?"kapLink\\?"\s*:\s*\\?"([^"\\]+)"#).expect("static regex is valid")
+});
 
 fn clean_whitespace(s: Option<&str>) -> String {
     match s {
@@ -1305,18 +1330,14 @@ fn find_series_blocks(text: &str) -> Vec<String> {
     let mut idx = 0usize;
     while let Some(m) = SERIES_KEY_RE.find_at(text, idx) {
         let pos = m.start();
-        let colon = text[pos..].find(':');
-        if colon.is_none() {
+        let Some(colon) = text[pos..].find(':').map(|i| pos + i) else {
             idx = pos + 6;
             continue;
-        }
-        let colon = pos + colon.unwrap();
-        let bracket = text[colon..].find('[');
-        if bracket.is_none() {
+        };
+        let Some(bracket) = text[colon..].find('[').map(|i| colon + i) else {
             idx = pos + 6;
             continue;
-        }
-        let bracket = colon + bracket.unwrap();
+        };
         if let Some((slice, end)) = parse_balanced(text, bracket, '[', ']') {
             out.push(slice.to_owned());
             idx = end + 1;
@@ -1332,18 +1353,14 @@ fn find_xaxis_blocks(text: &str) -> Vec<String> {
     let mut idx = 0usize;
     while let Some(m) = XAXIS_KEY_RE.find_at(text, idx) {
         let pos = m.start();
-        let colon = text[pos..].find(':');
-        if colon.is_none() {
+        let Some(colon) = text[pos..].find(':').map(|i| pos + i) else {
             idx = pos + 5;
             continue;
-        }
-        let colon = pos + colon.unwrap();
-        let bracket = text[colon..].find('[');
-        if bracket.is_none() {
+        };
+        let Some(bracket) = text[colon..].find('[').map(|i| colon + i) else {
             idx = pos + 5;
             continue;
-        }
-        let bracket = colon + bracket.unwrap();
+        };
         if let Some((slice, end)) = parse_balanced(text, bracket, '[', ']') {
             out.push(slice.to_owned());
             idx = end + 1;
@@ -1858,10 +1875,7 @@ fn insert_return_metric(
     );
 
     if let Some(v) = parse_number_tr(value.as_deref()) {
-        fields.insert(
-            pct_key.to_string(),
-            Value::Number(serde_json::Number::from_f64(v).unwrap()),
-        );
+        fields.insert(pct_key.to_string(), json_number(v));
     }
 }
 
@@ -1881,6 +1895,7 @@ fn capture_return_metrics<F>(
     }
 }
 
+/// Parses the page text into `(grouped, meta)` JSON values.
 pub fn parse_html_text(text: &str) -> (Value, Value) {
     let doc = FundDocument::classify(text);
     let text = doc.full_text;
@@ -1968,18 +1983,12 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
             }
             "fon_toplam_deger_tl" => {
                 if let Some(n) = parse_number_tr(Some(right)) {
-                    res.insert(
-                        k.to_string(),
-                        Value::Number(serde_json::Number::from_f64(n).unwrap()),
-                    );
+                    res.insert(k.to_string(), json_number(n));
                 }
             }
             "pazar_payi_raw_pct" => {
                 if let Some(n) = parse_number_tr(Some(right)) {
-                    res.insert(
-                        k.to_string(),
-                        Value::Number(serde_json::Number::from_f64(n).unwrap()),
-                    );
+                    res.insert(k.to_string(), json_number(n));
                 }
             }
             "kategori" => {
@@ -2079,10 +2088,7 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
             Value::String(decode_html_entities(&val)),
         );
         if let Some(n) = parse_number_tr(Some(&val)) {
-            res.insert(
-                "fon_toplam_deger_tl".to_string(),
-                Value::Number(serde_json::Number::from_f64(n).unwrap()),
-            );
+            res.insert("fon_toplam_deger_tl".to_string(), json_number(n));
         }
     }
 
@@ -2106,10 +2112,7 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
         && !val.is_empty()
         && let Some(n) = parse_number_tr(Some(&val))
     {
-        res.insert(
-            "pazar_payi_raw_pct".to_string(),
-            Value::Number(serde_json::Number::from_f64(n).unwrap()),
-        );
+        res.insert("pazar_payi_raw_pct".to_string(), json_number(n));
     }
 
     if !res.contains_key("platform_islem_durumu_raw")
@@ -2363,10 +2366,9 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
             && let Value::Array(arr) = &parsed
             && !arr.is_empty()
             && let Some(Value::Object(first)) = arr.first()
-            && let Some(categories) = first.get("categories")
-            && categories.is_array()
+            && let Some(categories) = first.get("categories").and_then(Value::as_array)
         {
-            dates = categories.as_array().unwrap().clone();
+            dates = categories.clone();
             break;
         }
     }

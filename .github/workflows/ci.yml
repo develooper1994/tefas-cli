@@ -113,7 +113,7 @@ jobs:
 
       - name: Lint (no default features)
         run: |
-          for p in tefas-http-client tefas tefas-cli; do
+          for p in tefas tefas-cli; do
             cargo clippy -p "$p" --no-default-features --all-targets --locked -- -D warnings
           done
 
@@ -151,7 +151,7 @@ jobs:
       - name: Parser parity gate
         env:
           TEFAS_STRICT_DATASET_PARITY: "1"
-        run: cargo test -p tefas-parser --test compare_datasets --locked
+        run: cargo test -p tefas --test compare_datasets --locked
 
       - name: Run tests
         env:
@@ -168,8 +168,8 @@ jobs:
       - name: Run tests (native-tls without wreq)
         if: runner.os == 'Linux'
         run: >
-          cargo test --locked -p tefas-http-client -p tefas
-          --no-default-features --features native-tls,hyper-backend,tefas-compat --lib
+          cargo test --locked -p tefas
+          --no-default-features --features native-tls,hyper-backend --lib
 
   msrv:
     name: MSRV (1.98)

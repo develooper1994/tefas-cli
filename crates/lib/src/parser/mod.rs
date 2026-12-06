@@ -1,3 +1,4 @@
+/// Parser for the TEFAS fund detail page.
 pub mod fund_page;
 
 pub use fund_page::{FundPageMeta, FundPageOutput, parse_document_typed};
@@ -6,6 +7,7 @@ use serde_json::Value;
 
 /// Trait for common TEFAS page operations.
 pub trait TefasPage {
+    /// Type produced by [`TefasPage::parse`].
     type Output;
 
     /// The URL pattern for this page.
@@ -18,6 +20,7 @@ pub trait TefasPage {
     fn parse(html: &str) -> Self::Output;
 }
 
+/// The fund detail page (`fon-analiz-sayfasi`).
 pub struct FundPage;
 
 impl TefasPage for FundPage {

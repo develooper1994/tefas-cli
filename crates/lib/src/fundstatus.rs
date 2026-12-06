@@ -95,14 +95,20 @@ pub async fn fund_list(
 /// Outcome of comparing the live fund registry against a saved one.
 #[non_exhaustive]
 pub struct ChangeReport {
+    /// Capture time of the previous registry (RFC 3339); `None` if there was none.
     pub previous_capture: Option<String>,
+    /// Capture time of the current registry (RFC 3339).
     pub current_capture: String,
+    /// Number of funds in the current registry.
     pub fund_count: usize,
+    /// Differences found; empty on a baseline run.
     pub changes: Vec<FundChange>,
+    /// True if no previous state existed and a baseline was saved.
     pub baseline_created: bool,
 }
 
 impl ChangeReport {
+    /// JSON object with the report fields and the changes.
     pub fn to_json(&self) -> Value {
         json!({
             "previous_capture": self.previous_capture,

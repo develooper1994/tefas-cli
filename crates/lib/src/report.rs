@@ -19,7 +19,9 @@ use crate::fundstatus::fund_changes;
 pub struct KapEvent {
     /// `YYYY-MM-DD`
     pub date: String,
+    /// Disclosure title.
     pub title: String,
+    /// URL of the disclosure, if any.
     pub link: Option<String>,
 }
 

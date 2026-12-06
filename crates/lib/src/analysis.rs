@@ -22,6 +22,7 @@ pub struct Fetcher<'a> {
 }
 
 impl<'a> Fetcher<'a> {
+    /// Create a fetcher for `client`; trailing slashes of `base_url` are trimmed.
     pub fn new(client: &'a NetworkClient, base_url: &str) -> Self {
         Self {
             client,
@@ -29,10 +30,12 @@ impl<'a> Fetcher<'a> {
         }
     }
 
+    /// The underlying network client.
     pub fn client(&self) -> &NetworkClient {
         self.client
     }
 
+    /// Base URL without a trailing slash.
     pub fn base_url(&self) -> &str {
         &self.base_url
     }
@@ -167,7 +170,9 @@ impl<'a> Fetcher<'a> {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub struct PricePoint {
+    /// Date of the price, `YYYY-MM-DD`.
     pub date: String,
+    /// Fund unit price in TRY.
     pub price: f64,
 }
 
@@ -191,6 +196,7 @@ pub fn num(v: &Value) -> Option<f64> {
     }
 }
 
+/// Parse a Turkish/English numeric string (`"1,50"`, `"%2.1"`, `"1.234,5"`); `"-"` and empty give `None`.
 pub fn parse_tr_number(s: &str) -> Option<f64> {
     let t: String = s
         .trim()
@@ -223,16 +229,24 @@ fn s(v: &Value, k: &str) -> String {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[non_exhaustive]
 pub enum Period {
+    /// One month.
     M1,
+    /// Three months.
     M3,
+    /// Six months.
     M6,
+    /// Year to date.
     Ytd,
+    /// One year.
     Y1,
+    /// Three years.
     Y3,
+    /// Five years.
     Y5,
 }
 
 impl Period {
+    /// All periods, shortest first.
     pub const ALL: [Period; 7] = [
         Period::M1,
         Period::M3,
@@ -256,6 +270,7 @@ impl Period {
         }
     }
 
+    /// Short label such as `1m`, `3m`, `ytd`, `1y`.
     pub fn as_str(self) -> &'static str {
         match self {
             Period::M1 => "1m",
@@ -268,6 +283,7 @@ impl Period {
         }
     }
 
+    /// Parse a period label (`1m`, `3a`, `ytd`, `yilbasi`, `12ay`, ...); `None` if unknown.
     pub fn parse(s: &str) -> Option<Self> {
         match fold(s).replace(' ', "").as_str() {
             "1m" | "1a" | "1ay" => Some(Period::M1),
@@ -294,18 +310,26 @@ pub struct ScreenQuery {
     pub name: Option<String>,
     /// Founder code (e.g. `AKP`) or name substring.
     pub founder: Option<String>,
+    /// Minimum return per period, %; a fund must meet all of them.
     pub min_return: Vec<(Period, f64)>,
+    /// Maximum return per period, %; a fund must stay within all of them.
     pub max_return: Vec<(Period, f64)>,
     /// Maximum applied yearly management fee, %.
     pub max_fee: Option<f64>,
+    /// Only TEFAS-traded funds when `Some(true)`, only non-TEFAS when `Some(false)`; `None` = either.
     pub tefas: Option<bool>,
+    /// Minimum risk value (1-7).
     pub min_risk: Option<u8>,
+    /// Maximum risk value (1-7).
     pub max_risk: Option<u8>,
+    /// Period to sort by, descending; `None` = server order.
     pub sort: Option<Period>,
+    /// Maximum number of rows to return.
     pub limit: Option<usize>,
 }
 
 impl ScreenQuery {
+    /// Serialize the query to a JSON object.
     pub fn to_json(&self) -> Value {
         let ret = |v: &[(Period, f64)]| -> Value {
             v.iter()
@@ -511,12 +535,19 @@ fn period_in(t: &str) -> Option<Period> {
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct FundRow {
+    /// Fund code, e.g. `TLY`.
     pub code: String,
+    /// Fund name.
     pub name: String,
+    /// Fund category (`fonTurAciklama`).
     pub category: String,
+    /// Founder name, if known.
     pub founder: Option<String>,
+    /// Whether the fund is traded on TEFAS, if known.
     pub tefas: Option<bool>,
+    /// Risk value (1-7), if known.
     pub risk: Option<u8>,
+    /// Return per period, %; periods without data are absent.
     pub returns: BTreeMap<Period, f64>,
     /// Applied yearly management fee, %.
     pub fee: Option<f64>,
@@ -525,6 +556,7 @@ pub struct FundRow {
 }
 
 impl FundRow {
+    /// Serialize the row to a JSON object.
     pub fn to_json(&self) -> Value {
         json!({
             "code": self.code,
@@ -679,6 +711,7 @@ pub const ASSET_LABELS: &[(&str, &str)] = &[
     ("t", "Diğer"),
 ];
 
+/// Turkish label of an asset-allocation code; unknown codes are returned unchanged.
 pub fn asset_label(code: &str) -> String {
     ASSET_LABELS
         .iter()
@@ -846,12 +879,16 @@ pub fn real_return_table(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
+/// Trading platform of the money-flow statistics.
 pub enum Platform {
+    /// TEFAS (investment funds).
     Tefas,
+    /// BEFAS (pension funds).
     Befas,
 }
 
 impl Platform {
+    /// Parse a platform name (`tefas`/`fpl`, `befas`/`bes`); `None` if unknown.
     pub fn parse(s: &str) -> Option<Self> {
         match fold(s).as_str() {
             "tefas" | "fpl" => Some(Self::Tefas),
@@ -859,6 +896,7 @@ impl Platform {
             _ => None,
         }
     }
+    /// Lowercase platform name, `tefas` or `befas`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Tefas => "tefas",

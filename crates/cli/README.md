@@ -15,7 +15,7 @@ Tüm workspace crate'lerini birleştiren giriş noktası. Sorumluluklar:
 3. Smart Defaults — `curl-impersonate` mevcutsa `fund` ve `fetch` için otomatik WAF bypass
 4. `NetworkClient` ile HTTP isteği gönderme
 5. `--format json|humanize` ile sonucu biçimlendirip yazdırma
-6. `logo` işlemi için `tefas-media` ile görüntü dönüşümü
+6. `logo` işlemi için `tefas::media` ile görüntü dönüşümü
 7. Preflight session warmup
 
 ---
@@ -79,5 +79,5 @@ CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt \
 ## İlgili
 
 - [docs/architecture.md](../../docs/architecture.md) — crate bağımlılık grafiği
-- `tefas-api` — operasyon descriptor'ları
-- `tefas-network` — HTTP backend
+- `tefas::api` — operasyon descriptor'ları
+- `tefas::http` — HTTP backend

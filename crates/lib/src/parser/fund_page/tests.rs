@@ -100,3 +100,48 @@ fn info_scope_window_respects_char_boundaries() {
         let _ = parse_document_typed(&html);
     }
 }
+
+#[test]
+fn json_number_maps_non_finite_values_to_null() {
+    assert_eq!(json_number(1.5), serde_json::json!(1.5));
+    assert_eq!(json_number(f64::NAN), Value::Null);
+    assert_eq!(json_number(f64::INFINITY), Value::Null);
+}
+
+#[test]
+fn every_static_regex_compiles() {
+    // The statics `expect` on construction; force them all so a bad pattern
+    // fails here instead of at the first parse in production.
+    let _ = &*FALLBACK_LABEL_MATCHER;
+    for re in [
+        &*THOUSANDS_RE,
+        &*TRAILING_COMMA_RE,
+        &*TITLE_RE,
+        &*SERIES_KEY_RE,
+        &*XAXIS_KEY_RE,
+        &*H3_VARLIK_RE,
+        &*TABLE_RE,
+        &*TR_RE,
+        &*CELL_RE,
+        &*FUND_NAME_ID_RE,
+        &*H6_RE,
+        &*MAIN_INDICATORS_RE,
+        &*LI_RE,
+        &*SPAN_RE,
+        &*LI_LABEL_RE,
+        &*P_PAIR_RE,
+        &*INFO_SCOPE_RE,
+        &*DETAILS_VIEW_TABLE_RE,
+        &*ANCHOR_HREF_RE,
+        &*SERIES_INIT_RE,
+        &*KAP_LINK_RE,
+    ] {
+        assert!(!re.as_str().is_empty());
+    }
+}
+
+#[test]
+fn non_finite_numbers_in_page_do_not_panic() {
+    let html = "<h3>Fon Bilgisi</h3><p>Fon Toplam Değer</p><p>inf</p><p>Pazar Payı</p><p>NaN</p>";
+    let _ = parse_document(html);
+}

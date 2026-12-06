@@ -1,21 +1,43 @@
+//! Client library for Turkish investment fund data from tefas.gov.tr.
+//!
+//! Start with [`TefasClient`] (async) or [`runtime::BlockingClient`]; every
+//! fallible API returns [`Result`] with the crate's [`Error`].
+
+// Library code returns errors instead of panicking (tests may unwrap).
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::panic,
+        clippy::todo,
+        clippy::unimplemented
+    )
+)]
+#![warn(missing_docs)]
+
 pub mod analysis;
 pub mod api;
 #[cfg(feature = "archive")]
 pub mod archive;
+/// Async [`TefasClient`] that runs TEFAS operations and returns typed results.
 pub mod client;
 pub mod config;
 pub mod domain;
 mod error;
+/// Executors that run TEFAS operations in bulk (batches, threads, output files).
 pub mod executors;
 pub mod fundstatus;
 pub mod http;
 pub mod media;
+/// HTML parsers for TEFAS pages (fund detail page).
 pub mod parser;
 pub mod portfolio;
 pub mod report;
+/// Blocking (synchronous) client wrapper around the async client.
 pub mod runtime;
 pub mod snapshot;
 pub mod status;
+/// High-level use cases that map user-facing requests to TEFAS operations.
 pub mod usecase;
 
 pub use crate::api::{Operation, OperationOld, normalize_fund_summary_list};

@@ -14,7 +14,7 @@ Not: Geriye dönük uyumluluk için `cargo xtask probe|bench|profile|perf-remote
 
 ## Hızlı Referans
 
-Operasyon tanımlayıcıları için → [`tefas-api` (crates/api)](../../crates/api/README.md)  
+Operasyon tanımlayıcıları için → [`tefas::api` (crates/lib/src/api)](../../crates/lib/src/api/mod.rs)  
 CLI flag detayları için → [`tefas-cli` (crates/cli)](../../crates/cli/README.md)
 
 ## Yardım Komutları

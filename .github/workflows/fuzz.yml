@@ -3,9 +3,9 @@ name: Fuzz
 on:
   pull_request:
     paths:
-      - "crates/parser/**"
+      - "crates/lib/src/parser/**"
       - "crates/lib/**"
-      - "crates/http-client/**"
+      - "crates/lib/src/http/**"
       - "fuzz/**"
       - ".github/workflows/fuzz.yml"
   schedule:

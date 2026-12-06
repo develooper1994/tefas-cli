@@ -11,8 +11,8 @@ Bu doküman parser performans darboğazlarını bulmak ve iteratif olarak iyile�
 ## Operasyonel Notlar
 
 - TODO/handoff maddeleri artik `tefas/README.md` icinde tutulmuyor; operasyonel takip bu dokumandadir.
-- Son dogrulanmis gate: `cargo test -p tefas-parser` yesil.
-- Son benchmark komutu: `cargo bench -p tefas-parser --bench parse_document_bench -- --sample-size 10`.
+- Son dogrulanmis gate: `cargo test -p tefas --lib parser` yesil.
+- Son benchmark komutu: `cargo bench -p tefas --bench parse_document_bench -- --sample-size 10`.
 - WSL ortami icin `perf record/report` calistirmak gerekiyorsa kernel uyumlu `linux-tools-$(uname -r)` paketi yuklenmelidir.
 
 ## Önkoşullar
@@ -99,7 +99,7 @@ cargo build --profile profiling
 
 ```bash
 CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt \
-  cargo test -p tefas-parser
+  cargo test -p tefas --lib parser
 ```
 
 Sonra benchmark/perf baseline (remote):
@@ -219,7 +219,7 @@ Analizde her iterasyonda sadece ilk 1-2 hotspot hedeflenir.
 
 ### 1) Measure
 
-- `cargo test -p tefas-parser`
+- `cargo test -p tefas --lib parser`
 - `cargo xtask tefas bench ...`
 
 ### 2) Change
@@ -230,7 +230,7 @@ Analizde her iterasyonda sadece ilk 1-2 hotspot hedeflenir.
 ### 3) Verify
 
 ```bash
-CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo test -p tefas-parser
+CARGO_HTTP_CAINFO=/etc/ssl/certs/ca-certificates.crt cargo test -p tefas --lib parser
 cargo xtask tefas bench --filter parse_document/AC5 --warmup 1 --measure 3
 ```
 
@@ -262,7 +262,7 @@ Her iterasyonda aşağıdaki özet TODO içinde güncellenir:
 
 ## İlgili Dosyalar
 
-- `crates/parser/src/fund_page/mod.rs`
-- `crates/parser/benches/parse_document_bench.rs`
-- `crates/parser/tests/compare_datasets.rs`
+- `crates/lib/src/parser/fund_page/mod.rs`
+- `crates/lib/benches/parse_document_bench.rs`
+- `crates/lib/tests/compare_datasets.rs`
 - `TODO.md`
