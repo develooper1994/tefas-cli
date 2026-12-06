@@ -1,0 +1,46 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "tarih": "2025-12-04",
+      "fiyat": 2752.971496
+    },
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "tarih": "2025-12-05",
+      "fiyat": 2759.514015
+    },
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "tarih": "2025-12-08",
+      "fiyat": 2760.709445
+    },
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "tarih": "2025-12-09",
+      "fiyat": 2777.378172
+    },
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "tarih": "2025-12-10",
+      "fiyat": 2801.994486
+    }
+  ]
+}

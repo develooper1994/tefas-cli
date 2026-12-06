@@ -1,0 +1,32 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "fonTuru": "Serbest Şemsiye Fonu",
+      "islemHacmi": 38249746287.56,
+      "hacimDagilimOran": 41.12
+    },
+    {
+      "fonTuru": "Para Piyasası Şemsiye Fonu",
+      "islemHacmi": 36216137829.85,
+      "hacimDagilimOran": 38.93
+    },
+    {
+      "fonTuru": "Katılım Şemsiye Fonu",
+      "islemHacmi": 7605240866.15,
+      "hacimDagilimOran": 8.18
+    },
+    {
+      "fonTuru": "Borçlanma Araçları Şemsiye Fonu",
+      "islemHacmi": 4834090961.27,
+      "hacimDagilimOran": 5.2
+    },
+    {
+      "fonTuru": "Kıymetli Madenler Şemsiye Fonu",
+      "islemHacmi": 1829394506.13,
+      "hacimDagilimOran": 1.97
+    }
+  ],
+  "error": false
+}

@@ -1,0 +1,19 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonKodu",
+  "resultList[].fonTurAciklama",
+  "resultList[].fonUnvan",
+  "resultList[].getiri1a",
+  "resultList[].getiri1y",
+  "resultList[].getiri3a",
+  "resultList[].getiri3y",
+  "resultList[].getiri5y",
+  "resultList[].getiri6a",
+  "resultList[].getiriOrani",
+  "resultList[].getiriyb",
+  "resultList[].riskDegeri",
+  "resultList[].tefasDurum"
+]

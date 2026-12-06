@@ -1,0 +1,12 @@
+{
+  "name": "getBefasFonTuruBazindaFonSayisi",
+  "method": "POST",
+  "endpoint": "/api/statistics/befas/getBefasFonTuruBazindaFonSayisi",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": "2026",
+    "ay": null,
+    "hafta": null,
+    "dil": "TR"
+  }
+}

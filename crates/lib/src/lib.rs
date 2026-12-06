@@ -1,6 +1,8 @@
 pub mod client;
 pub mod executors;
 pub mod runtime;
+pub mod snapshot;
+pub mod status;
 
 pub use client::{FundpageRunOptions, TefasClient};
 pub use executors::{

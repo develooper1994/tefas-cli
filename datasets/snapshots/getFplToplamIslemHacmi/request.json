@@ -1,0 +1,16 @@
+{
+  "name": "getFplToplamIslemHacmi",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplToplamIslemHacmi",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "basYil": "2026",
+    "basAy": null,
+    "basHafta": "01",
+    "bitYil": "2026",
+    "bitAy": null,
+    "bitHafta": "48",
+    "paraBirimi": "TL",
+    "dil": "TR"
+  }
+}

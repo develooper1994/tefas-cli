@@ -1,0 +1,9 @@
+[
+  "data",
+  "data[]",
+  "data[].dovizAd",
+  "data[].dovizKod",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

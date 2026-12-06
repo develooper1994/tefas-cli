@@ -1,0 +1,32 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "fonTuru": "Değişken Fon",
+      "islemHacmi": 250599657.51,
+      "hacimDagilimOran": 16.73
+    },
+    {
+      "fonTuru": "Hisse Senedi Fonu",
+      "islemHacmi": 202282579.2,
+      "hacimDagilimOran": 13.51
+    },
+    {
+      "fonTuru": "Altın Katılım Fonu",
+      "islemHacmi": 168531102.13,
+      "hacimDagilimOran": 11.25
+    },
+    {
+      "fonTuru": "Fon Sepeti Fonu",
+      "islemHacmi": 151303579.01,
+      "hacimDagilimOran": 10.1
+    },
+    {
+      "fonTuru": "Altın Fonu",
+      "islemHacmi": 149629232.7,
+      "hacimDagilimOran": 9.99
+    }
+  ],
+  "error": false
+}

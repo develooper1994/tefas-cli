@@ -1,0 +1,9 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonTipi",
+  "resultList[].kurucuKodu",
+  "resultList[].kurucuUnvan"
+]

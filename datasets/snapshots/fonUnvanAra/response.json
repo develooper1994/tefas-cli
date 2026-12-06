@@ -1,0 +1,26 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "AVJ",
+      "fonUnvan": "AGESA EMEKLİLİK VE HAYAT A.Ş. BAŞLANGIÇ KATILIM EMEKLİLİK YATIRIM FONU"
+    },
+    {
+      "fonKodu": "EAE",
+      "fonUnvan": "AGESA HAYAT VE EMEKLİLİK A.Ş. ALTIN EMEKLİLİK YATIRIM FONU"
+    },
+    {
+      "fonKodu": "GEV",
+      "fonUnvan": "AGESA HAYAT VE EMEKLİLİK A.Ş. ALTIN KATILIM EMEKLİLİK YATIRIM FONU"
+    },
+    {
+      "fonKodu": "AHJ",
+      "fonUnvan": "AGESA HAYAT VE EMEKLİLİK A.Ş. BAŞLANGIÇ EMEKLİLİK YATIRIM FONU"
+    },
+    {
+      "fonKodu": "MZN",
+      "fonUnvan": "AGESA HAYAT VE EMEKLİLİK A.Ş. BİRİNCİ FON SEPETİ EMEKLİLİK YATIRIM FONU"
+    }
+  ]
+}

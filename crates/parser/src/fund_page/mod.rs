@@ -833,6 +833,24 @@ impl<'a> RscPayloadView<'a> {
     }
 }
 
+/// True when a raw JSON value token (possibly quoted / escape-quoted) holds
+/// something shaped like a TEFAS fund code, e.g. `"AAL"` or `\"TLY\"`.
+fn looks_like_fund_code(raw: &str) -> bool {
+    let v = raw.trim().trim_matches(|c| c == '"' || c == '\\');
+    (2..=8).contains(&v.len())
+        && v.bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
+}
+
+/// Fund code from `<title>CODE - Fon Detayları ve Analizi - TEFAS</title>`.
+fn page_title_fund_code(html: &str) -> Option<String> {
+    let start = html.find("<title>")? + "<title>".len();
+    let rest = &html[start..];
+    let end = rest.find(" - ")?;
+    let code = rest[..end].trim();
+    looks_like_fund_code(code).then(|| code.to_string())
+}
+
 fn extract_rsc_fast_fields_from_payloads(payloads: &[String]) -> Map<String, Value> {
     let mut out = Map::new();
 
@@ -856,8 +874,14 @@ fn extract_rsc_fast_fields_from_payloads(payloads: &[String]) -> Map<String, Val
             let key = &payload[ks..ke];
             let span = (vs, ve);
             match key {
-                "fonKodu" if fon_kodu_tok.is_none() => fon_kodu_tok = Some(span),
-                "fundCode" if fund_code_tok.is_none() => fund_code_tok = Some(span),
+                // The page also embeds i18n labels such as "fonKodu":"Fon Kodu";
+                // only take values that look like an actual fund code.
+                "fonKodu" if fon_kodu_tok.is_none() && looks_like_fund_code(&payload[vs..ve]) => {
+                    fon_kodu_tok = Some(span)
+                }
+                "fundCode" if fund_code_tok.is_none() && looks_like_fund_code(&payload[vs..ve]) => {
+                    fund_code_tok = Some(span)
+                }
                 "isinKodu" if isin_kodu_tok.is_none() => isin_kodu_tok = Some(span),
                 "isin" if isin_tok.is_none() => isin_tok = Some(span),
                 "kapLink" if kap_link_tok.is_none() => kap_link_tok = Some(span),
@@ -2179,6 +2203,18 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
         for (k, v) in rsc_fast {
             res.entry(k).or_insert(v);
         }
+    }
+
+    // The page's own code is unambiguous in `<title>CODE - Fon Detayları…`
+    // and in the "Fon Kodu" label/value pair. RSC payloads also carry i18n
+    // labels ("fonKodu":"Fon Kodu") and other funds' codes, so prefer these.
+    if let Some(code) = page_title_fund_code(text).or_else(|| {
+        next_p_value_after_label(text, "Fon Kodu", true)
+            .map(|v| decode_html_entities(&v).trim().to_string())
+            .filter(|v| looks_like_fund_code(v))
+    }) {
+        res.insert("fon_kodu_raw".to_string(), Value::String(code.clone()));
+        res.insert("fon_kodu".to_string(), Value::String(code));
     }
 
     if matches!(res.get("fon_adi"), Some(Value::Null)) {

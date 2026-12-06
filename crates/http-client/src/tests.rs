@@ -352,6 +352,16 @@ fn looks_like_waf_challenge_detects_request_rejected_signature() {
     assert!(NetworkClient::looks_like_waf_challenge(text));
 }
 
+#[test]
+fn looks_like_waf_challenge_ignores_bot_script_on_real_pages() {
+    let challenge =
+        r#"<html><head><script src="/TSPD/08ce1656?type=9"></script></head><body></body></html>"#;
+    assert!(NetworkClient::looks_like_waf_challenge(challenge));
+
+    let real_page = r#"<html><head><title>TLY - Fon Detaylari</title><script src="/TSPD/08ce1656?type=9"></script></head><body><script>self.__next_f.push([1,"..."])</script></body></html>"#;
+    assert!(!NetworkClient::looks_like_waf_challenge(real_page));
+}
+
 // ── WAF bypass validation (#20) ─────────────────────────────────────────
 
 /// The `proxy` field round-trips through `AppConfig`.

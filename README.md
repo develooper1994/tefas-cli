@@ -60,6 +60,94 @@ cargo run -q -p cli -- logo AC5 TLY --format png
 
 Daha fazla örnek: [docs/operations/quickstart.md](docs/operations/quickstart.md)
 
+### Endpoint Kaydı ve Yeniden Sınama (`snapshot`)
+
+TEFAS sitesi API'sini habersiz değiştirebiliyor (alan adları değişiyor, yeni
+endpoint'ler geliyor). `snapshot` komutu tüm endpoint'leri bir kez çağırıp
+diske kaydeder; daha sonra aynı istekleri tekrar gönderip yanıt yapısını
+karşılaştırır.
+
+```bash
+# Tüm tefas.gov.tr operasyonlarını kaydet → datasets/snapshots/<operasyon>/
+#   request.json  (gönderilen endpoint + payload)
+#   response.json (yanıt; diziler ilk 5 elemana kısaltılır, --full ile tamamı)
+#   paths.json    (yanıtın yapısal imzası: resultList[].fonKodu ...)
+cargo run -q -p cli -- snapshot record
+
+# Kaydedilen istekleri tekrar gönder, yapıyı karşılaştır.
+# Alan kaybolursa CHANGED, boş/null dönerse EMPTY, hata varsa ERROR → çıkış kodu 1
+cargo run -q -p cli -- snapshot verify
+
+# Bugünün varsayılan payload'larıyla sına ve kaydı güncelle
+cargo run -q -p cli -- snapshot verify --fresh-payload --update
+
+# CI için JSON rapor
+cargo run -q -p cli -- snapshot verify --format json
+```
+
+### Yerel HTTP API (`serve`) — script'ler ve yapay zeka ajanları için
+
+CLI dışında kod yazarak (ör. "code act" yapan bir AI ajanı) veri çekmek için
+tüm operasyonlar yerel bir JSON API olarak sunulur:
+
+```bash
+cargo run -q -p cli -- serve            # http://127.0.0.1:8787
+```
+
+| İstek | Açıklama |
+|---|---|
+| `GET /` | Rota listesi ve örnekler (makine okunabilir) |
+| `GET /operations` | Tüm operasyonlar, endpoint'leri ve varsayılan payload'ları |
+| `GET /query/{op}?alan=değer` | Operasyonu çalıştır; query parametreleri payload alanlarını ezer |
+| `POST /query/{op}` | JSON gövde payload alanlarını ezer (`?replace=true` ile gövde payload'ın tamamı olur) |
+| `GET /fund/{kod}` | Fon detay sayfasını çekip parse eder |
+| `GET /status/{kodlar}` | Platform durumu + alım/satım açık mı (virgülle ayrılmış kodlar, `?page=false`) |
+| `GET /funds?status=kapali` | Platform fon listesi (`aktif`, `kapali`, `pasif`, `all`) |
+| `GET /changes` | Kayıtlı fon listesine göre eklenen/kalkan/adı ya da durumu değişen fonlar |
+
+```bash
+curl "http://127.0.0.1:8787/query/fonUnvanAra?aramaMetni=tera"
+curl "http://127.0.0.1:8787/query/fonFiyatBilgiGetir?fonKodu=TLY&periyod=12"
+curl "http://127.0.0.1:8787/query/getFplUyeBazliIslemHacmi?yil=2026&hafta=48"
+```
+
+Yanıt biçimi: `{"operation", "payload" (gönderilen), "status": "ok|empty|error", "message", "data" (ham TEFAS yanıtı)}`.
+
+Python'dan (yalnızca standart kütüphane): [bindings/python/tefas_api.py](bindings/python/tefas_api.py)
+
+```python
+from tefas_api import TefasAPI
+api = TefasAPI()
+api.query("fonBilgiGetir", fonKodu="TLY")
+api.fund("TLY")
+api.status("TLY")      # platform_status, since, trading.buy_open / sell_open
+```
+
+### Fon Durumu ve Değişiklik Takibi (`status`, `funds`, `changes`)
+
+"İşleme kapatıldı", "alıma kapalı, satıma açık", "pasif", "adı değişti" gibi
+durumlar yapılandırılmış olarak çıkarılır:
+
+```bash
+cargo run -q -p cli -- status TLY AAL
+# TLY  TERA PORTFÖY BİRİNCİ SERBEST FON
+#   platform : İŞLEME KAPALI (since 2025-07-04)
+#   trading  : alım kapalı, satım kapalı  [Fon Alımına Kapalı, Fon Bozumuna Kapalı]
+cargo run -q -p cli -- funds --status kapali          # işleme kapalı fonlar
+cargo run -q -p cli -- changes                        # ilk çalıştırma: datasets/fund-registry.json oluşturur
+cargo run -q -p cli -- changes --no-update            # sonraki: eklenen/kalkan/adı-durumu-kurucusu değişen fonlar
+```
+
+- Platform durumu ve tarihi `getFplFonList` (durum 1 aktif, 2 işleme kapalı, 0 pasif) listelerinden,
+  alım/satım durumu fon sayfasındaki metinden (`Fon Alımına Kapalı, Fon Bozumuna Açık` vb.) gelir.
+- `changes` ~2.5 bin fonu 6 istekle yakalar; dosyayı saklayıp düzenli çalıştırınca ad ve durum değişiklikleri görünür.
+
+### Yapay Zeka Skill'i
+
+[.claude/skills/tefas/SKILL.md](.claude/skills/tefas/SKILL.md) tüm yetenekleri (CLI, operasyonlar,
+HTTP API, Python istemcisi, snapshot, durum takibi, tuzaklar) bir AI ajanının kullanabileceği şekilde anlatır.
+Claude Code bu repoda açıldığında skill otomatik olarak yüklenir.
+
 ### Baska Rust Projesinden Kutuphane Olarak Kullanma
 
 Bu repo icindeki kutuphane crate adi `tefas` olarak kullanilir (`package = "lib"`).

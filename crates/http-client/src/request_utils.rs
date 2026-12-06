@@ -28,8 +28,12 @@ pub(crate) fn dump_http_request(method: &Method, url: &str, headers: &HeaderMap)
 }
 
 pub(crate) fn looks_like_waf_challenge(text: &str) -> bool {
-    text.contains("window[\"failureConfig\"]")
-        || text.contains("/TSPD/")
+    // Since late 2026 tefas.gov.tr injects the F5 bot-defense (TSPD) script
+    // into normal pages too, so its markers only mean "challenge" when the
+    // page carries no real Next.js content.
+    let has_app_content = text.contains("self.__next_f");
+    let bot_defense_marker = text.contains("window[\"failureConfig\"]") || text.contains("/TSPD/");
+    (bot_defense_marker && !has_app_content)
         || text.contains("Your support ID is:")
         || text.contains("Request Rejected")
         || text.contains("request rejected")

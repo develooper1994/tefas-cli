@@ -1,0 +1,12 @@
+{
+  "name": "getBefasFonTurBazliIslemHacmi",
+  "method": "POST",
+  "endpoint": "/api/statistics/befas/getBefasFonTurBazliIslemHacmi",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": "2026",
+    "hafta": "48",
+    "paraBirimi": "TL",
+    "dil": "TR"
+  }
+}

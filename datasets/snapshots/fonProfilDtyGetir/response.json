@@ -1,0 +1,36 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "ALTIN",
+      "fonUnvan": "ALTIN",
+      "fonTuru": "ALTIN",
+      "fonTurGetiri": 0.057239
+    },
+    {
+      "fonKodu": "BIST100",
+      "fonUnvan": "BIST100",
+      "fonTuru": "BIST100",
+      "fonTurGetiri": -0.002776
+    },
+    {
+      "fonKodu": "BIST30",
+      "fonUnvan": "BIST30",
+      "fonTuru": "BIST30",
+      "fonTurGetiri": 0.155117
+    },
+    {
+      "fonKodu": "EUR",
+      "fonUnvan": "EUR",
+      "fonTuru": "EUR",
+      "fonTurGetiri": 0.11409
+    },
+    {
+      "fonKodu": "MEVDUAT FAIZI",
+      "fonUnvan": "MEVDUAT FAIZI",
+      "fonTuru": "MF",
+      "fonTurGetiri": 0.4054
+    }
+  ]
+}

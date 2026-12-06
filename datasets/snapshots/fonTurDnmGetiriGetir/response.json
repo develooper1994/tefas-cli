@@ -1,0 +1,206 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonTurAciklama": "Kıymetli Madenler Şemsiye Fonu",
+      "topFonSayisi": 28,
+      "pazarBuyukluk": 164995553145.81,
+      "fonTurKod": 105,
+      "fonDonemGetiri": 2.3926,
+      "obje1List": [
+        {
+          "id": 105,
+          "name": "Kıymetli Madenler Şemsiye Fonu 28 Adet.",
+          "data": [
+            {
+              "id": "İŞ PORTFÖY ALTIN FONU",
+              "name": "TTA",
+              "y": 4.6116
+            },
+            {
+              "id": "TEB PORTFÖY ALTIN FONU",
+              "name": "TUA",
+              "y": 1.5547
+            },
+            {
+              "id": "HSBC PORTFÖY ALTIN FONU",
+              "name": "HBF",
+              "y": 2.3625
+            },
+            {
+              "id": "GARANTİ PORTFÖY ALTIN FONU",
+              "name": "GTA",
+              "y": 1.5696
+            },
+            {
+              "id": "TEB PORTFÖY ICBC TURKEY ALTIN FONU",
+              "name": "ICA",
+              "y": 2.5602
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fonTurAciklama": "Hisse Senedi Şemsiye Fonu",
+      "topFonSayisi": 191,
+      "pazarBuyukluk": 137070781383.15,
+      "fonTurKod": 104,
+      "fonDonemGetiri": 0.7672,
+      "obje1List": [
+        {
+          "id": 104,
+          "name": "Hisse Senedi Şemsiye Fonu 191 Adet.",
+          "data": [
+            {
+              "id": "TEB PORTFÖY HİSSE SENEDİ FONU (HİSSE SENEDİ YOĞUN FON)",
+              "name": "TYH",
+              "y": 1.0857
+            },
+            {
+              "id": "ZİRAAT PORTFÖY HİSSE SENEDİ FONU (HİSSE SENEDİ YOĞUN FON)",
+              "name": "TZD",
+              "y": 0.8789
+            },
+            {
+              "id": "ÜNLÜ PORTFÖY HİSSE SENEDİ (TL) FONU(HİSSE SENEDİ YOĞUN FON)",
+              "name": "UPH",
+              "y": 1.6064
+            },
+            {
+              "id": "ATA PORTFÖY KATILIM HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
+              "name": "TLZ",
+              "y": -0.2717
+            },
+            {
+              "id": "FİBA PORTFÖY HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
+              "name": "FPH",
+              "y": 1.1442
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fonTurAciklama": "Para Piyasası Şemsiye Fonu",
+      "topFonSayisi": 82,
+      "pazarBuyukluk": 1512831824711.95,
+      "fonTurKod": 107,
+      "fonDonemGetiri": -0.5669,
+      "obje1List": [
+        {
+          "id": 107,
+          "name": "Para Piyasası Şemsiye Fonu 82 Adet.",
+          "data": [
+            {
+              "id": "ZİRAAT PORTFÖY PARA PİYASASI (TL) FONU",
+              "name": "TZL",
+              "y": 0.6449
+            },
+            {
+              "id": "ATA PORTFÖY PARA PİYASASI (TL) FONU",
+              "name": "AAL",
+              "y": 0.6133
+            },
+            {
+              "id": "FİBA PORTFÖY PARA PİYASASI (TL) FONU",
+              "name": "FIL",
+              "y": 0.6685
+            },
+            {
+              "id": "DENİZ PORTFÖY PARA PİYASASI (TL) FONU",
+              "name": "DLY",
+              "y": 0.614
+            },
+            {
+              "id": "HSBC PORTFÖY PARA PİYASASI (TL) FONU",
+              "name": "HSL",
+              "y": 0.6829
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fonTurAciklama": "Borçlanma Araçları Şemsiye Fonu",
+      "topFonSayisi": 85,
+      "pazarBuyukluk": 210416323860.51,
+      "fonTurKod": 100,
+      "fonDonemGetiri": 0.2067,
+      "obje1List": [
+        {
+          "id": 100,
+          "name": "Borçlanma Araçları Şemsiye Fonu 85 Adet.",
+          "data": [
+            {
+              "id": "ZİRAAT PORTFÖY BORÇLANMA ARAÇLARI (TL) FONU",
+              "name": "TZT",
+              "y": -0.3072
+            },
+            {
+              "id": "ZİRAAT PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+              "name": "TZV",
+              "y": 0.4278
+            },
+            {
+              "id": "FİBA PORTFÖY BORÇLANMA ARAÇLARI (TL) FONU",
+              "name": "FIT",
+              "y": -0.7548
+            },
+            {
+              "id": "İŞ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI (TL) FONU",
+              "name": "TBV",
+              "y": 0.7464
+            },
+            {
+              "id": "AZİMUT PYŞ BİRİNCİ BORÇLANMA ARAÇLARI FONU",
+              "name": "GTF",
+              "y": -0.0753
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "fonTurAciklama": "Fon Sepeti Şemsiye Fonu",
+      "topFonSayisi": 94,
+      "pazarBuyukluk": 93728132489.06,
+      "fonTurKod": 102,
+      "fonDonemGetiri": 3.7861,
+      "obje1List": [
+        {
+          "id": 102,
+          "name": "Fon Sepeti Şemsiye Fonu 94 Adet.",
+          "data": [
+            {
+              "id": "İSTANBUL PORTFÖY KATILIM FON SEPETİ FONU",
+              "name": "YCY",
+              "y": 0.707
+            },
+            {
+              "id": "AK PORTFÖY BIST ŞİRKETLERİ FON SEPETİ FONU",
+              "name": "APJ",
+              "y": 1.0119
+            },
+            {
+              "id": "AK PORTFÖY BİRİNCİ FON SEPETİ FONU",
+              "name": "ARL",
+              "y": 0.667
+            },
+            {
+              "id": "YAPI KREDİ PORTFÖY YABANCI FON SEPETİ FONU",
+              "name": "YTD",
+              "y": 15.3078
+            },
+            {
+              "id": "İŞ PORTFÖY PRİVİA BANKACILIK FON SEPETİ ÖZEL FONU",
+              "name": "TBP",
+              "y": 2.2603
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

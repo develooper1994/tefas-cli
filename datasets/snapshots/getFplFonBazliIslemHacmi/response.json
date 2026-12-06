@@ -1,0 +1,37 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "fonKod": "YTY",
+      "fonUnvan": "YAPI KREDİ PORTFÖY TARABYA SERBEST (DÖVİZ-AVRO) FON",
+      "islemHacmi": 14066064256.13,
+      "hacimDagilimOran": 9.64
+    },
+    {
+      "fonKod": "ZBJ",
+      "fonUnvan": "ZİRAAT PORTFÖY BAŞAK PARA PİYASASI (TL) FONU",
+      "islemHacmi": 13538881085.68,
+      "hacimDagilimOran": 9.28
+    },
+    {
+      "fonKod": "BGP",
+      "fonUnvan": "AK PORTFÖY ÜÇÜNCÜ PARA PİYASASI (TL) FONU",
+      "islemHacmi": 12257317062.72,
+      "hacimDagilimOran": 8.4
+    },
+    {
+      "fonKod": "EUZ",
+      "fonUnvan": "GARANTİ PORTFÖY SERBEST (DÖVİZ-AVRO) FON",
+      "islemHacmi": 8302430925.66,
+      "hacimDagilimOran": 5.69
+    },
+    {
+      "fonKod": "ZPR",
+      "fonUnvan": "ZİRAAT PORTFÖY PARA PİYASASI SERBEST FON",
+      "islemHacmi": 8235233443.98,
+      "hacimDagilimOran": 5.64
+    }
+  ],
+  "error": false
+}

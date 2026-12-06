@@ -1,0 +1,14 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].borsaBultenFiyat",
+  "resultList[].fiyat",
+  "resultList[].fonKodu",
+  "resultList[].fonUnvan",
+  "resultList[].kisiSayisi",
+  "resultList[].portfoyBuyukluk",
+  "resultList[].tarih",
+  "resultList[].tedPaySayisi"
+]

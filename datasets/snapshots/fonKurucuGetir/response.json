@@ -1,0 +1,31 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "kurucuKodu": "LAT",
+      "kurucuUnvan": "AHLATCI PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+      "fonTipi": "F"
+    },
+    {
+      "kurucuKodu": "AKP",
+      "kurucuUnvan": "AK PORTFÖY YÖNETİMİ A.Ş.",
+      "fonTipi": "F"
+    },
+    {
+      "kurucuKodu": "MUP",
+      "kurucuUnvan": "AKTİF PORTFÖY YÖNETİMİ A.Ş.",
+      "fonTipi": "F"
+    },
+    {
+      "kurucuKodu": "PGA",
+      "kurucuUnvan": "ALBARAKA PORTFÖY YÖNETİMİ A.Ş.",
+      "fonTipi": "F"
+    },
+    {
+      "kurucuKodu": "ABO",
+      "kurucuUnvan": "ALLBATROSS PORTFÖY YÖNETİMİ ANONİM ŞİRKETİ",
+      "fonTipi": "F"
+    }
+  ]
+}

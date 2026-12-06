@@ -1,0 +1,9 @@
+{
+  "name": "fonGrupGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonGrupGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR"
+  }
+}

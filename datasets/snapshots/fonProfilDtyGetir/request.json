@@ -1,0 +1,11 @@
+{
+  "name": "fonProfilDtyGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonProfilDtyGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "fonKodu": "TLY",
+    "periyod": "12"
+  }
+}

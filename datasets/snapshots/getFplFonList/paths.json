@@ -1,0 +1,15 @@
+[
+  "data",
+  "data[]",
+  "data[].durum",
+  "data[].fonKod",
+  "data[].kurucuAd",
+  "data[].kurucuKod",
+  "data[].oprAd",
+  "data[].oprKod",
+  "data[].tarih",
+  "data[].unvan",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

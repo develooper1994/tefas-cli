@@ -1,0 +1,10 @@
+{
+  "name": "fonKurucuGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonKurucuGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "fonTipi": "YAT",
+    "dil": "TR"
+  }
+}

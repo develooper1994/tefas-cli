@@ -1,0 +1,9 @@
+{
+  "name": "getLogo",
+  "method": "POST",
+  "endpoint": "/api/getLogo/logo/getLogo",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "memberCodes": []
+  }
+}

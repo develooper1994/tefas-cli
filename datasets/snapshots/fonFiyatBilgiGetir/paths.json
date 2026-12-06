@@ -1,0 +1,12 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fiyat",
+  "resultList[].fonKodu",
+  "resultList[].fonUnvan",
+  "resultList[].kategoriDerece",
+  "resultList[].kategoriFonSay",
+  "resultList[].tarih"
+]

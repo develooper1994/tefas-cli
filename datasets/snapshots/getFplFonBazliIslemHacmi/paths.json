@@ -1,0 +1,11 @@
+[
+  "data",
+  "data[]",
+  "data[].fonKod",
+  "data[].fonUnvan",
+  "data[].hacimDagilimOran",
+  "data[].islemHacmi",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

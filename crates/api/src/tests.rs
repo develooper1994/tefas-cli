@@ -201,3 +201,90 @@ fn endpoint_response_contract_has_expected_shape_and_keys() {
         }
     }
 }
+
+#[test]
+fn date_helpers_pick_completed_periods() {
+    use chrono::NaiveDate;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    // Monday -> previous Friday
+    assert_eq!(
+        crate::dates::last_business_day_before(d(2026, 12, 7)),
+        d(2026, 12, 4)
+    );
+    // Saturday -> Friday
+    assert_eq!(
+        crate::dates::last_business_day_before(d(2026, 12, 5)),
+        d(2026, 12, 4)
+    );
+    assert_eq!(
+        crate::dates::previous_iso_week_of(d(2026, 12, 5)),
+        ("2026".to_string(), "48".to_string())
+    );
+    // first week of the year rolls back to the previous ISO year
+    assert_eq!(crate::dates::previous_iso_week_of(d(2027, 1, 6)).0, "2026");
+    assert_eq!(crate::dates::months_ago_of(d(2026, 1, 15), 1), (2025, 12));
+    assert_eq!(crate::dates::months_ago_of(d(2026, 12, 5), 2), (2026, 10));
+}
+
+#[test]
+fn new_frontend_operations_are_registered() {
+    let expected = [
+        (Operation::FonTurGetir, "/api/funds/fonTurGetir"),
+        (Operation::FonGrupGetir, "/api/funds/fonGrupGetir"),
+        (
+            Operation::FonAlSatEkranValorHesapla,
+            "/api/funds/fonAlSatEkranValorHesapla",
+        ),
+        (
+            Operation::FonGnlBlgSiraliGetirDosya,
+            "/api/funds/fonGnlBlgSiraliGetirDosya",
+        ),
+        (
+            Operation::DagilimSiraliGetirDosya,
+            "/api/funds/dagilimSiraliGetirDosya",
+        ),
+        (
+            Operation::GetFplFonTurBazliIslemHacmi,
+            "/api/statistics/tefas/getFplFonTurBazliIslemHacmi",
+        ),
+        (
+            Operation::GetFplUyeTipiBazliIslemHacmi,
+            "/api/statistics/tefas/getFplUyeTipiBazliIslemHacmi",
+        ),
+    ];
+    for (op, endpoint) in expected {
+        assert_eq!(op.spec().endpoint, endpoint);
+        assert!(!op.description().is_empty());
+    }
+}
+
+#[test]
+fn fund_returns_payload_uses_current_field_names() {
+    let p = Operation::FonGetiriBazliBilgiGetir.default_payload();
+    for key in [
+        "donemGetiri1a",
+        "donemGetiriyb",
+        "donemGetiri5y",
+        "getiriOrani",
+    ] {
+        assert!(p.get(key).is_some(), "missing {key}");
+    }
+    // the old names make the server answer `resultList: null`
+    assert!(p.get("donem1a").is_none());
+    assert_eq!(p["islem"], 1);
+    assert_eq!(p["calismaTipi"], 2);
+}
+
+#[test]
+fn stats_payloads_never_send_empty_period() {
+    for op in [
+        Operation::GetFplUyeBazliIslemHacmi,
+        Operation::GetFplFonBazliIslemHacmi,
+        Operation::GetBefasUyeBazliIslemHacmi,
+        Operation::GetFplUyeTipiBazliIslemHacmi,
+    ] {
+        let p = op.default_payload();
+        assert!(p["yil"].as_str().is_some_and(|s| s.len() == 4), "{op:?}");
+        assert!(p["hafta"].as_str().is_some_and(|s| s.len() == 2), "{op:?}");
+    }
+}

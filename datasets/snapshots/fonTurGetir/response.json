@@ -1,0 +1,26 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "sfonTuru": 100,
+      "sfonTurAciklama": "Borçlanma Araçları Şemsiye Fonu"
+    },
+    {
+      "sfonTuru": 101,
+      "sfonTurAciklama": "Değişken Şemsiye Fonu"
+    },
+    {
+      "sfonTuru": 102,
+      "sfonTurAciklama": "Fon Sepeti Şemsiye Fonu"
+    },
+    {
+      "sfonTuru": 103,
+      "sfonTurAciklama": "Garantili Şemsiye Fonu"
+    },
+    {
+      "sfonTuru": 104,
+      "sfonTurAciklama": "Hisse Senedi Şemsiye Fonu"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[
+  "data",
+  "data[]",
+  "data[].uyeSayisi",
+  "data[].uyeTipi",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

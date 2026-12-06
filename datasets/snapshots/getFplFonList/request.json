@@ -1,0 +1,7 @@
+{
+  "name": "getFplFonList",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplFonList",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {}
+}

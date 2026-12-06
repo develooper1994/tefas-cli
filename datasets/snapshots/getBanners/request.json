@@ -1,0 +1,10 @@
+{
+  "name": "getBanners",
+  "method": "POST",
+  "endpoint": "/api/bannerSlider/banner/getBanners",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "cacheTTL": 3000
+  }
+}

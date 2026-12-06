@@ -1,0 +1,10 @@
+{
+  "name": "fonDetayGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonDetayGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "fonTipi": "BYF",
+    "dil": "TR"
+  }
+}

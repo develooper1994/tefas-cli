@@ -1,0 +1,23 @@
+{
+  "name": "dagilimSiraliGetirDosya",
+  "method": "POST",
+  "endpoint": "/api/funds/dagilimSiraliGetirDosya",
+  "referer": "https://www.tefas.gov.tr/tr/girisim-sermayesi-fonlari?view=portfolioDistribution",
+  "payload": {
+    "fonTipi": "GSYF",
+    "fonKodu": null,
+    "aramaMetni": null,
+    "fonTurKod": null,
+    "fonGrubu": null,
+    "sfonTurKod": null,
+    "basTarih": "20261204",
+    "bitTarih": "20261204",
+    "basSira": 1,
+    "bitSira": 25,
+    "fonTurAciklama": null,
+    "dil": "TR",
+    "kurucuKod": null,
+    "sFonTurKod": null,
+    "fonUnvanTip": null
+  }
+}

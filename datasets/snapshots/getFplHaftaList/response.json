@@ -1,0 +1,23 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "hafta": "45",
+      "haftaDonem": "2026/45 (02.11.26-06.11.26)"
+    },
+    {
+      "hafta": "46",
+      "haftaDonem": "2026/46 (09.11.26-13.11.26)"
+    },
+    {
+      "hafta": "47",
+      "haftaDonem": "2026/47 (16.11.26-20.11.26)"
+    },
+    {
+      "hafta": "48",
+      "haftaDonem": "2026/48 (23.11.26-27.11.26)"
+    }
+  ],
+  "error": false
+}

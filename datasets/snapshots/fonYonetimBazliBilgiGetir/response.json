@@ -1,0 +1,81 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "LTK",
+      "fonUnvan": "AK PORTFÖY ALTIN KATILIM BORSA YATIRIM FONU",
+      "fonTurAciklama": "Altın Fonu",
+      "tefasDurum": null,
+      "fonTurKod": 37,
+      "kurucuKod": "AKP",
+      "altbaslik1": null,
+      "uygulananYu1Y": "-",
+      "altbaslik2": null,
+      "fonIcTuzukYu1G": "-",
+      "yillikGetiri": 0,
+      "altbaslik3": "azamitopgidoran",
+      "fonTopGiderKesoran": "3,65"
+    },
+    {
+      "fonKodu": "BND",
+      "fonUnvan": "AK PORTFÖY BIST BANKA DIŞI LİKİT 10 ENDEKSİ HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU",
+      "fonTurAciklama": "Hisse Senedi Yoğun",
+      "tefasDurum": null,
+      "fonTurKod": 2,
+      "kurucuKod": "AKP",
+      "altbaslik1": null,
+      "uygulananYu1Y": "-",
+      "altbaslik2": null,
+      "fonIcTuzukYu1G": "-",
+      "yillikGetiri": 23.92,
+      "altbaslik3": "azamitopgidoran",
+      "fonTopGiderKesoran": "2,19"
+    },
+    {
+      "fonKodu": "BLH",
+      "fonUnvan": "AK PORTFÖY BIST LİKİT BANKA ENDEKSİ HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU",
+      "fonTurAciklama": "Hisse Senedi Yoğun",
+      "tefasDurum": null,
+      "fonTurKod": 2,
+      "kurucuKod": "AKP",
+      "altbaslik1": null,
+      "uygulananYu1Y": "-",
+      "altbaslik2": null,
+      "fonIcTuzukYu1G": "-",
+      "yillikGetiri": -7.85,
+      "altbaslik3": "azamitopgidoran",
+      "fonTopGiderKesoran": "2,19"
+    },
+    {
+      "fonKodu": "MDL",
+      "fonUnvan": "AK PORTFÖY BIST 100 ENDEKSİ MODEL PORTFÖY  HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU",
+      "fonTurAciklama": "Endeks Fon",
+      "tefasDurum": null,
+      "fonTurKod": 11,
+      "kurucuKod": "AKP",
+      "altbaslik1": null,
+      "uygulananYu1Y": "-",
+      "altbaslik2": null,
+      "fonIcTuzukYu1G": "-",
+      "yillikGetiri": 8.77,
+      "altbaslik3": "azamitopgidoran",
+      "fonTopGiderKesoran": "2,19"
+    },
+    {
+      "fonKodu": "BOE",
+      "fonUnvan": "AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ YOĞUN BORSA YATIRIM FONU",
+      "fonTurAciklama": "Hisse Senedi Yoğun",
+      "tefasDurum": null,
+      "fonTurKod": 2,
+      "kurucuKod": "AKP",
+      "altbaslik1": null,
+      "uygulananYu1Y": "-",
+      "altbaslik2": null,
+      "fonIcTuzukYu1G": "-",
+      "yillikGetiri": 12.89,
+      "altbaslik3": "azamitopgidoran",
+      "fonTopGiderKesoran": "2,19"
+    }
+  ]
+}

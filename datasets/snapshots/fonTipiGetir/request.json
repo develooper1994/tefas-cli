@@ -1,0 +1,9 @@
+{
+  "name": "fonTipiGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonTipiGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "fonKodu": "TLY"
+  }
+}

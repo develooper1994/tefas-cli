@@ -1,0 +1,11 @@
+{
+  "name": "getFplFonBazliIslemHacmi",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplFonBazliIslemHacmi",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": "2026",
+    "hafta": "48",
+    "dil": "TR"
+  }
+}

@@ -1,0 +1,12 @@
+[
+  "data",
+  "data[]",
+  "data[].fonAdet",
+  "data[].fonTur",
+  "data[].portfoyDegeri",
+  "data[].uye",
+  "data[].uyeUnvan",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

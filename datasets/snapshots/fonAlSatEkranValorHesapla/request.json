@@ -1,0 +1,11 @@
+{
+  "name": "fonAlSatEkranValorHesapla",
+  "method": "POST",
+  "endpoint": "/api/funds/fonAlSatEkranValorHesapla",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "islemTip": "A",
+    "fonKodu": "TLY",
+    "paraBirimi": "TL"
+  }
+}

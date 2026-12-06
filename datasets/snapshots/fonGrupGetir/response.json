@@ -1,0 +1,26 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonGrubu": 80,
+      "fongrupaciklama": "Diğer"
+    },
+    {
+      "fonGrubu": 82,
+      "fongrupaciklama": "Fon Sepeti Fonu"
+    },
+    {
+      "fonGrubu": 75,
+      "fongrupaciklama": "Gelir Amaçlı Fon"
+    },
+    {
+      "fonGrubu": 79,
+      "fongrupaciklama": "İhtisaslaşmış Fon"
+    },
+    {
+      "fonGrubu": 81,
+      "fongrupaciklama": "Katkı Fonu"
+    }
+  ]
+}

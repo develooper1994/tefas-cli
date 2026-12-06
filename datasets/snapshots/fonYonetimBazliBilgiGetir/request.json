@@ -1,0 +1,19 @@
+{
+  "name": "fonYonetimBazliBilgiGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonYonetimBazliBilgiGetir",
+  "referer": "https://www.tefas.gov.tr/tr/fon-getirileri?listingTab=management",
+  "payload": {
+    "dil": "TR",
+    "fonTipi": "BYF",
+    "kurucuKodu": null,
+    "sfonTurKod": null,
+    "fonTurAciklama": null,
+    "islem": null,
+    "fonTurKod": null,
+    "fonGrubu": null,
+    "basTarih": null,
+    "bitTarih": null,
+    "calismaTipi": null
+  }
+}

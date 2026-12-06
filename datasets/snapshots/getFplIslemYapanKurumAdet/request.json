@@ -1,0 +1,11 @@
+{
+  "name": "getFplIslemYapanKurumAdet",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplIslemYapanKurumAdet",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": "2026",
+    "ay": "11",
+    "dil": "TR"
+  }
+}

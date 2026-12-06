@@ -1,0 +1,27 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "uyeTipi": "ARACI KURUM",
+      "islemHacmi": 25315533568.62,
+      "hacimDagilimOran": 27.21
+    },
+    {
+      "uyeTipi": "BANKA",
+      "islemHacmi": 64044078468.89,
+      "hacimDagilimOran": 68.85
+    },
+    {
+      "uyeTipi": "KATILIM BANKASI",
+      "islemHacmi": 1015829643.93,
+      "hacimDagilimOran": 1.09
+    },
+    {
+      "uyeTipi": "PORTFÖY YÖNETİM ŞİRKETLERİ",
+      "islemHacmi": 2649359495.65,
+      "hacimDagilimOran": 2.85
+    }
+  ],
+  "error": false
+}

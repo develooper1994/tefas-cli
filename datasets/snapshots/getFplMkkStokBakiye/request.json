@@ -1,0 +1,14 @@
+{
+  "name": "getFplMkkStokBakiye",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplMkkStokBakiye",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": 2026,
+    "ay": 10,
+    "fonTuru": "YAT",
+    "uye": null,
+    "paraBirimi": "TL",
+    "dil": "TR"
+  }
+}

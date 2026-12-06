@@ -40,7 +40,11 @@ mod operation {
         pub referer: &'static str,
     }
 
-    /// All 32 current Takasbank/TEFAS JSON API operations.
+    /// All current Takasbank/TEFAS JSON API operations.
+    ///
+    /// The list mirrors the calls made by the tefas.gov.tr Next.js frontend
+    /// (verified 2026-12-05). Use `tefas snapshot record/verify` to re-check
+    /// that every endpoint still answers with the recorded response shape.
     ///
     /// Variants intentionally mirror the operation names used in the API so
     /// that mapping from CLI arguments is a straight one-to-one conversion.
@@ -48,6 +52,13 @@ mod operation {
     pub enum Operation {
         #[value(name = "dagilimSiraliGetirT", alias = "dagilim-sirali-getir-t")]
         DagilimSiraliGetirT,
+        #[value(name = "dagilimSiraliGetirDosya", alias = "dagilim-sirali-getir-dosya")]
+        DagilimSiraliGetirDosya,
+        #[value(
+            name = "fonAlSatEkranValorHesapla",
+            alias = "fon-al-sat-ekran-valor-hesapla"
+        )]
+        FonAlSatEkranValorHesapla,
         #[value(name = "fonBilgiGetir", alias = "fon-bilgi-getir")]
         FonBilgiGetir,
         #[value(
@@ -66,6 +77,13 @@ mod operation {
         FonGetiriBazliBilgiGetir,
         #[value(name = "fonGnlBlgSiraliGetir", alias = "fon-gnl-blg-sirali-getir")]
         FonGnlBlgSiraliGetir,
+        #[value(
+            name = "fonGnlBlgSiraliGetirDosya",
+            alias = "fon-gnl-blg-sirali-getir-dosya"
+        )]
+        FonGnlBlgSiraliGetirDosya,
+        #[value(name = "fonGrupGetir", alias = "fon-grup-getir")]
+        FonGrupGetir,
         #[value(name = "fonKurucuGetir", alias = "fon-kurucu-getir")]
         FonKurucuGetir,
         #[value(name = "fonProfilDtyGetir", alias = "fon-profil-dty-getir")]
@@ -76,6 +94,8 @@ mod operation {
         FonTipiGetir,
         #[value(name = "fonTurDnmGetiriGetir", alias = "fon-tur-dnm-getiri-getir")]
         FonTurDnmGetiriGetir,
+        #[value(name = "fonTurGetir", alias = "fon-tur-getir")]
+        FonTurGetir,
         #[value(name = "fonUnvanAra", alias = "fon-unvan-ara")]
         FonUnvanAra,
         #[value(name = "fonUnvanGetir", alias = "fon-unvan-getir")]
@@ -117,6 +137,11 @@ mod operation {
         #[value(name = "getFplFonList", alias = "get-fpl-fon-list")]
         GetFplFonList,
         #[value(
+            name = "getFplFonTurBazliIslemHacmi",
+            alias = "get-fpl-fon-tur-bazli-islem-hacmi"
+        )]
+        GetFplFonTurBazliIslemHacmi,
+        #[value(
             name = "getFplFonTuruBazindaFonSayisi",
             alias = "get-fpl-fon-turu-bazinda-fon-sayisi"
         )]
@@ -137,6 +162,11 @@ mod operation {
             alias = "get-fpl-uye-bazli-islem-hacmi"
         )]
         GetFplUyeBazliIslemHacmi,
+        #[value(
+            name = "getFplUyeTipiBazliIslemHacmi",
+            alias = "get-fpl-uye-tipi-bazli-islem-hacmi"
+        )]
+        GetFplUyeTipiBazliIslemHacmi,
         #[value(name = "getLogo", alias = "get-logo")]
         GetLogo,
         #[value(name = "isShowedPopup", alias = "is-showed-popup")]
@@ -152,6 +182,14 @@ mod operation {
                 Self::DagilimSiraliGetirT => (
                     "/api/funds/dagilimSiraliGetirT",
                     "https://www.tefas.gov.tr/tr/girisim-sermayesi-fonlari?view=portfolioDistribution",
+                ),
+                Self::DagilimSiraliGetirDosya => (
+                    "/api/funds/dagilimSiraliGetirDosya",
+                    "https://www.tefas.gov.tr/tr/girisim-sermayesi-fonlari?view=portfolioDistribution",
+                ),
+                Self::FonAlSatEkranValorHesapla => (
+                    "/api/funds/fonAlSatEkranValorHesapla",
+                    "https://www.tefas.gov.tr/tr",
                 ),
                 Self::FonBilgiGetir => ("/api/funds/fonBilgiGetir", "https://www.tefas.gov.tr/tr"),
                 Self::FonBuyuklukBazliBilgiGetir => (
@@ -170,6 +208,20 @@ mod operation {
                 Self::FonGnlBlgSiraliGetir => (
                     "/api/funds/fonGnlBlgSiraliGetir",
                     "https://www.tefas.gov.tr/tr/fon-verileri",
+                ),
+                Self::FonGnlBlgSiraliGetirDosya => (
+                    "/api/funds/fonGnlBlgSiraliGetirDosya",
+                    "https://www.tefas.gov.tr/tr/fon-verileri",
+                ),
+                Self::FonGrupGetir => ("/api/funds/fonGrupGetir", "https://www.tefas.gov.tr/tr"),
+                Self::FonTurGetir => ("/api/funds/fonTurGetir", "https://www.tefas.gov.tr/tr"),
+                Self::GetFplFonTurBazliIslemHacmi => (
+                    "/api/statistics/tefas/getFplFonTurBazliIslemHacmi",
+                    "https://www.tefas.gov.tr/tr/tefas-fonlar",
+                ),
+                Self::GetFplUyeTipiBazliIslemHacmi => (
+                    "/api/statistics/tefas/getFplUyeTipiBazliIslemHacmi",
+                    "https://www.tefas.gov.tr/tr/tefas-uyeleri",
                 ),
                 Self::FonKurucuGetir => {
                     ("/api/funds/fonKurucuGetir", "https://www.tefas.gov.tr/tr")
@@ -267,29 +319,38 @@ mod operation {
         /// Callers may mutate the returned `Value` to override individual fields
         /// before sending the request.
         pub fn default_payload(self) -> Value {
+            use crate::dates;
+            let today = dates::today_yyyymmdd();
+            let last_business_day = dates::last_business_day_yyyymmdd();
+            let month_ago = dates::days_ago_yyyymmdd(30);
+            let (stat_year, stat_week) = dates::previous_iso_week();
+            let (month_year, month) = dates::previous_month();
             match self {
-                Self::DagilimSiraliGetirT => {
-                    json!({"fonTipi":"GSYF","fonKodu":null,"aramaMetni":null,"fonTurKod":null,"fonGrubu":null,"sfonTurKod":null,"basTarih":null,"bitTarih":null,"basSira":1,"bitSira":25,"fonTurAciklama":null,"dil":"TR","kurucuKod":null,"sFonTurKod":null,"fonUnvanTip":null})
+                Self::DagilimSiraliGetirT | Self::DagilimSiraliGetirDosya => {
+                    json!({"fonTipi":"GSYF","fonKodu":null,"aramaMetni":null,"fonTurKod":null,"fonGrubu":null,"sfonTurKod":null,"basTarih":last_business_day,"bitTarih":last_business_day,"basSira":1,"bitSira":25,"fonTurAciklama":null,"dil":"TR","kurucuKod":null,"sFonTurKod":null,"fonUnvanTip":null})
                 }
-                Self::FonBilgiGetir => json!({"dil":"TR","fonKodu":""}),
+                Self::FonAlSatEkranValorHesapla => {
+                    json!({"islemTip":"A","fonKodu":"TLY","paraBirimi":"TL"})
+                }
+                Self::FonBilgiGetir => json!({"dil":"TR","fonKodu":"TLY"}),
                 Self::FonBuyuklukBazliBilgiGetir => {
-                    json!({"dil":"TR","fonTipi":"BYF","kurucuKodu":null,"sfonTurKod":null,"fonTurAciklama":null,"islem":null,"fonTurKod":null,"fonGrubu":null,"basTarih":"20260325","bitTarih":"20260425","calismaTipi":1})
+                    json!({"dil":"TR","fonTipi":"BYF","kurucuKodu":null,"sfonTurKod":null,"fonTurAciklama":null,"islem":null,"fonTurKod":null,"fonGrubu":null,"basTarih":month_ago,"bitTarih":today,"calismaTipi":1})
                 }
                 Self::FonDetayGetir => json!({"fonTipi":"BYF","dil":"TR"}),
-                Self::FonFiyatBilgiGetir => json!({"fonKodu":"","dil":"TR","periyod":""}),
+                Self::FonFiyatBilgiGetir => json!({"fonKodu":"TLY","dil":"TR","periyod":12}),
                 Self::FonGetiriBazliBilgiGetir => {
-                    json!({"dil":"TR","fonTipi":"YAT","kurucuKodu":null,"sfonTurKod":null,"fonTurAciklama":null,"islem":null,"fonTurKod":null,"fonGrubu":null,"donem1a":null,"donem3a":null,"donem6a":null,"donem1y":null,"donemyb":null,"donem3y":null,"donem5y":null,"basTarih":null,"bitTarih":null,"calismaTipi":null,"getiriOrani":null})
+                    json!({"dil":"TR","fonTipi":"YAT","kurucuKodu":null,"sfonTurKod":null,"fonTurAciklama":null,"islem":1,"fonTurKod":null,"fonGrubu":null,"donemGetiri1a":"1","donemGetiri3a":"1","donemGetiri6a":"1","donemGetiri1y":"1","donemGetiriyb":"1","donemGetiri3y":"1","donemGetiri5y":"1","basTarih":null,"bitTarih":null,"calismaTipi":2,"getiriOrani":"1"})
                 }
-                Self::FonGnlBlgSiraliGetir => {
-                    json!({"fonTipi":null,"fonKodu":null,"aramaMetni":null,"fonTurKod":null,"fonGrubu":null,"sfonTurKod":null,"basTarih":null,"bitTarih":null,"basSira":1,"bitSira":25,"fonTurAciklama":null,"dil":"TR","kurucuKod":null})
+                Self::FonGnlBlgSiraliGetir | Self::FonGnlBlgSiraliGetirDosya => {
+                    json!({"fonTipi":"YAT","fonKodu":null,"aramaMetni":null,"fonTurKod":null,"fonGrubu":null,"sfonTurKod":null,"basTarih":last_business_day,"bitTarih":last_business_day,"basSira":1,"bitSira":25,"fonTurAciklama":null,"dil":"TR","kurucuKod":null})
                 }
-                Self::FonKurucuGetir => json!({"fonTipi":"EMK","dil":"TR"}),
-                Self::FonProfilDtyGetir => {
-                    json!({"fonKodu":"","dil":"TR","periyod":"","kf1kod":"","kf2kod":"","kf3kod":"","kf4kod":"","kf5kod":""})
-                }
+                Self::FonGrupGetir => json!({"dil":"TR"}),
+                Self::FonKurucuGetir => json!({"fonTipi":"YAT","dil":"TR"}),
+                Self::FonProfilDtyGetir => json!({"dil":"TR","fonKodu":"TLY","periyod":"12"}),
                 Self::FonTefasDuyuruGetir => json!({"dil":"TR"}),
-                Self::FonTipiGetir => json!({"fonKodu":""}),
+                Self::FonTipiGetir => json!({"fonKodu":"TLY"}),
                 Self::FonTurDnmGetiriGetir => json!({"dil":"TR","donem":13}),
+                Self::FonTurGetir => json!({"dil":"TR","flag":1}),
                 Self::FonUnvanAra => json!({"dil":"TR","aramaMetni":"","fonTip":null}),
                 Self::FonUnvanGetir => json!({"tur":"YAT","dil":"TR"}),
                 Self::FonYonetimBazliBilgiGetir => {
@@ -297,36 +358,49 @@ mod operation {
                 }
                 Self::GetBanners => json!({"dil":"TR","cacheTTL":3000}),
                 Self::GetBefasFonTurBazliIslemHacmi => {
-                    json!({"yil":"","hafta":"","paraBirimi":"TL","dil":"TR"})
+                    json!({"yil":stat_year,"hafta":stat_week,"paraBirimi":"TL","dil":"TR"})
                 }
                 Self::GetBefasFonTuruBazindaFonSayisi => {
-                    json!({"yil":null,"ay":null,"hafta":null,"dil":"TR"})
+                    json!({"yil":stat_year,"ay":null,"hafta":null,"dil":"TR"})
                 }
                 Self::GetBefasToplamIslemHacmi => {
-                    json!({"basYil":"","basAy":"","basHafta":"","bitYil":"","bitAy":"","bitHafta":"","paraBirimi":"TL","dil":"TR"})
+                    json!({"basYil":stat_year,"basAy":null,"basHafta":"01","bitYil":stat_year,"bitAy":null,"bitHafta":stat_week,"paraBirimi":"TL","dil":"TR"})
                 }
                 Self::GetBefasUyeBazliIslemHacmi => {
-                    json!({"yil":"","hafta":"","paraBirimi":"TL","raporTuru":"DEGER","dil":"TR"})
+                    json!({"yil":stat_year,"hafta":stat_week,"paraBirimi":"TL","raporTuru":"DEGER","dil":"TR"})
                 }
-                Self::GetFplDovizList => json!({"fonKodu":null,"dil":"TR"}),
-                Self::GetFplFonBazliIslemHacmi => json!({"yil":"","hafta":"","dil":"TR"}),
-                Self::GetFplFonList => json!({}),
+                Self::GetFplDovizList => json!({"fonKodu":"","dil":"TR"}),
+                Self::GetFplFonBazliIslemHacmi => {
+                    json!({"yil":stat_year,"hafta":stat_week,"dil":"TR"})
+                }
+                Self::GetFplFonList => json!({"durum": "1", "dil": "TR"}),
+                Self::GetFplFonTurBazliIslemHacmi => {
+                    json!({"yil":stat_year,"hafta":stat_week,"paraBirimi":"TL","dil":"TR"})
+                }
                 Self::GetFplFonTuruBazindaFonSayisi => {
-                    json!({"yil":"","ay":"","hafta":"","dil":"TR"})
+                    json!({"yil":month_year,"ay":month,"dil":"TR"})
                 }
-                Self::GetFplHaftaList => json!({"yil":"","ay":"","dil":"TR"}),
-                Self::GetFplIslemYapanKurumAdet => json!({"yil":"","ay":"","hafta":"","dil":"TR"}),
+                Self::GetFplHaftaList => json!({"yil":month_year,"ay":month,"dil":"TR"}),
+                Self::GetFplIslemYapanKurumAdet => {
+                    json!({"yil":month_year,"ay":month,"dil":"TR"})
+                }
                 Self::GetFplMkkStokBakiye => {
-                    json!({"yil":"","ay":"","fonTuru":"","uye":"","paraBirimi":"","dil":"TR"})
+                    let (y, m) = dates::months_ago_numeric(2);
+                    json!({"yil":y,"ay":m,"fonTuru":"YAT","uye":null,"paraBirimi":"TL","dil":"TR"})
                 }
                 Self::GetFplToplamIslemHacmi => {
-                    json!({"basYil":"","basAy":"","basHafta":"","bitYil":"","bitAy":"","bitHafta":"","paraBirimi":"TL","dil":"TR"})
+                    json!({"basYil":stat_year,"basAy":null,"basHafta":"01","bitYil":stat_year,"bitAy":null,"bitHafta":stat_week,"paraBirimi":"TL","dil":"TR"})
                 }
-                Self::GetFplUyeBazliIslemHacmi => json!({"yil":"","hafta":"","dil":"TR"}),
+                Self::GetFplUyeBazliIslemHacmi => {
+                    json!({"yil":stat_year,"hafta":stat_week,"dil":"TR"})
+                }
+                Self::GetFplUyeTipiBazliIslemHacmi => {
+                    json!({"yil":stat_year,"hafta":stat_week,"paraBirimi":"TL","dil":"TR"})
+                }
                 Self::GetLogo => json!({"memberCodes":[]}),
                 Self::IsShowedPopup => json!({}),
                 Self::Validate => {
-                    json!({"accountId":"","originDomain":"www.tefas.gov.tr","fullPageUrl":"https://www.tefas.gov.tr/tr","referrer":""})
+                    json!({"accountId":"8c51eab4-c14c-46f8-a988-5b7e77b2d567","originDomain":"www.tefas.gov.tr","fullPageUrl":"https://www.tefas.gov.tr/tr","referrer":""})
                 }
             }
         }
@@ -359,12 +433,25 @@ mod operation {
         pub fn description(self) -> &'static str {
             match self {
                 Self::DagilimSiraliGetirT => "Portfolio distribution list by fund type",
+                Self::DagilimSiraliGetirDosya => {
+                    "Portfolio distribution list, full export (no paging)"
+                }
+                Self::FonAlSatEkranValorHesapla => {
+                    "Buy/sell settlement (valor) date calculator for a fund"
+                }
                 Self::FonBilgiGetir => "General fund list/information",
                 Self::FonBuyuklukBazliBilgiGetir => "Fund sizes filtered by criteria",
                 Self::FonDetayGetir => "Fund detail metadata",
                 Self::FonFiyatBilgiGetir => "Fund price/time series info",
                 Self::FonGetiriBazliBilgiGetir => "Fund returns filtered by periods",
                 Self::FonGnlBlgSiraliGetir => "Sorted general fund information",
+                Self::FonGnlBlgSiraliGetirDosya => {
+                    "Sorted general fund information, full export (no paging)"
+                }
+                Self::FonGrupGetir => "Fund group list",
+                Self::FonTurGetir => "Umbrella fund type list",
+                Self::GetFplFonTurBazliIslemHacmi => "FPL volume by fund type",
+                Self::GetFplUyeTipiBazliIslemHacmi => "FPL volume by member type",
                 Self::FonKurucuGetir => "Fund founders/providers list",
                 Self::FonProfilDtyGetir => "Detailed profile and portfolio breakdown",
                 Self::FonTefasDuyuruGetir => "TEFAS announcements",
@@ -380,7 +467,9 @@ mod operation {
                 Self::GetBefasUyeBazliIslemHacmi => "BEFAS member-based volume",
                 Self::GetFplDovizList => "FPL currency list",
                 Self::GetFplFonBazliIslemHacmi => "FPL volume by fund",
-                Self::GetFplFonList => "FPL fund list",
+                Self::GetFplFonList => {
+                    "FPL fund list by status (durum: 1 aktif, 2 isleme kapali, 0 pasif)"
+                }
                 Self::GetFplFonTuruBazindaFonSayisi => "FPL fund counts by type",
                 Self::GetFplHaftaList => "FPL week list",
                 Self::GetFplIslemYapanKurumAdet => "FPL active institution count",
@@ -395,6 +484,10 @@ mod operation {
     }
 
     /// All 8 legacy ASMX / DB operations.
+    ///
+    /// Retired: since the site moved to Next.js these answer 404 (`/api/DB/*`)
+    /// or redirect to the new pages (`*.aspx`). Kept only so old scripts
+    /// still parse; use [`Operation`] instead.
     #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
     pub enum OperationOld {
         #[value(name = "bindChartData", alias = "BindChartData")]
@@ -490,14 +583,14 @@ mod operation {
         /// Returns a short English description for `--help` displays.
         pub fn description(self) -> &'static str {
             match self {
-                Self::BindChartData => "Legacy chart data binding endpoint",
-                Self::BindComparisonFundReturns => "Legacy fund return comparison",
-                Self::BindComparisonFundSizes => "Legacy fund size comparison",
-                Self::BindComparisonManagementFees => "Legacy management fee comparison",
-                Self::BindHistoryAllocation => "Legacy history allocation endpoint",
-                Self::BindHistoryInfo => "Legacy history info endpoint",
-                Self::GetAllFundAnalyzeData => "Legacy all-fund analysis data",
-                Self::GetAllFunds => "Legacy ASMX get-all-funds service",
+                Self::BindChartData => "[retired] Legacy chart data binding endpoint",
+                Self::BindComparisonFundReturns => "[retired] Legacy fund return comparison",
+                Self::BindComparisonFundSizes => "[retired] Legacy fund size comparison",
+                Self::BindComparisonManagementFees => "[retired] Legacy management fee comparison",
+                Self::BindHistoryAllocation => "[retired] Legacy history allocation endpoint",
+                Self::BindHistoryInfo => "[retired] Legacy history info endpoint",
+                Self::GetAllFundAnalyzeData => "[retired] Legacy all-fund analysis data",
+                Self::GetAllFunds => "[retired] Legacy ASMX get-all-funds service",
             }
         }
     }
@@ -576,11 +669,13 @@ mod typed_payloads {
         fn default() -> Self {
             Self {
                 dil: "TR".to_string(),
-                fon_kodu: String::new(),
+                fon_kodu: "TLY".to_string(),
             }
         }
     }
 
+    /// Payload for `fonProfilDtyGetir`. The site sends `dil`, `fonKodu` and
+    /// `periyod`; the comparison-fund keys (`kf1kod`..`kf5kod`) are optional.
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct FundProfilDtyGetirPayload {
         #[serde(rename = "fonKodu")]
@@ -589,33 +684,38 @@ mod typed_payloads {
         pub dil: String,
         #[serde(rename = "periyod")]
         pub periyod: String,
-        #[serde(rename = "kf1kod")]
-        pub kf1_kod: String,
-        #[serde(rename = "kf2kod")]
-        pub kf2_kod: String,
-        #[serde(rename = "kf3kod")]
-        pub kf3_kod: String,
-        #[serde(rename = "kf4kod")]
-        pub kf4_kod: String,
-        #[serde(rename = "kf5kod")]
-        pub kf5_kod: String,
+        #[serde(rename = "kf1kod", default, skip_serializing_if = "Option::is_none")]
+        pub kf1_kod: Option<String>,
+        #[serde(rename = "kf2kod", default, skip_serializing_if = "Option::is_none")]
+        pub kf2_kod: Option<String>,
+        #[serde(rename = "kf3kod", default, skip_serializing_if = "Option::is_none")]
+        pub kf3_kod: Option<String>,
+        #[serde(rename = "kf4kod", default, skip_serializing_if = "Option::is_none")]
+        pub kf4_kod: Option<String>,
+        #[serde(rename = "kf5kod", default, skip_serializing_if = "Option::is_none")]
+        pub kf5_kod: Option<String>,
     }
 
     impl Default for FundProfilDtyGetirPayload {
         fn default() -> Self {
             Self {
-                fon_kodu: String::new(),
+                fon_kodu: "TLY".to_string(),
                 dil: "TR".to_string(),
-                periyod: String::new(),
-                kf1_kod: String::new(),
-                kf2_kod: String::new(),
-                kf3_kod: String::new(),
-                kf4_kod: String::new(),
-                kf5_kod: String::new(),
+                periyod: "12".to_string(),
+                kf1_kod: None,
+                kf2_kod: None,
+                kf3_kod: None,
+                kf4_kod: None,
+                kf5_kod: None,
             }
         }
     }
 
+    /// Payload for `fonGetiriBazliBilgiGetir` (fund returns listing).
+    ///
+    /// Field names follow the current tefas.gov.tr frontend: the older
+    /// `donem1a`/`donem3a`/... keys are ignored by the server and make it
+    /// return `resultList: null`.
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct FundFilter {
         #[serde(rename = "dil")]
@@ -629,56 +729,117 @@ mod typed_payloads {
         #[serde(rename = "fonTurAciklama")]
         pub fon_tur_aciklama: Option<String>,
         #[serde(rename = "islem")]
-        pub islem: Option<String>,
+        pub islem: Option<i32>,
         #[serde(rename = "fonTurKod")]
         pub fon_tur_kod: Option<String>,
         #[serde(rename = "fonGrubu")]
         pub fon_grubu: Option<String>,
-        #[serde(rename = "donem1a")]
+        #[serde(rename = "donemGetiri1a")]
         pub donem_1a: Option<String>,
-        #[serde(rename = "donem3a")]
+        #[serde(rename = "donemGetiri3a")]
         pub donem_3a: Option<String>,
-        #[serde(rename = "donem6a")]
+        #[serde(rename = "donemGetiri6a")]
         pub donem_6a: Option<String>,
-        #[serde(rename = "donem1y")]
+        #[serde(rename = "donemGetiri1y")]
         pub donem_1y: Option<String>,
-        #[serde(rename = "donemyb")]
+        #[serde(rename = "donemGetiriyb")]
         pub donem_yb: Option<String>,
-        #[serde(rename = "donem3y")]
+        #[serde(rename = "donemGetiri3y")]
         pub donem_3y: Option<String>,
-        #[serde(rename = "donem5y")]
+        #[serde(rename = "donemGetiri5y")]
         pub donem_5y: Option<String>,
         #[serde(flatten)]
         pub date_range: DateRange,
         #[serde(rename = "calismaTipi")]
         pub calisma_tipi: Option<i32>,
         #[serde(rename = "getiriOrani")]
-        pub getiri_orani: Option<f64>,
+        pub getiri_orani: Option<String>,
     }
 
     impl Default for FundFilter {
         fn default() -> Self {
+            let on = || Some("1".to_string());
             Self {
                 dil: "TR".to_string(),
                 fon_tipi: "YAT".to_string(),
                 kurucu_kodu: None,
                 sfon_tur_kod: None,
                 fon_tur_aciklama: None,
-                islem: None,
+                islem: Some(1),
                 fon_tur_kod: None,
                 fon_grubu: None,
-                donem_1a: None,
-                donem_3a: None,
-                donem_6a: None,
-                donem_1y: None,
-                donem_yb: None,
-                donem_3y: None,
-                donem_5y: None,
+                donem_1a: on(),
+                donem_3a: on(),
+                donem_6a: on(),
+                donem_1y: on(),
+                donem_yb: on(),
+                donem_3y: on(),
+                donem_5y: on(),
                 date_range: DateRange::default(),
-                calisma_tipi: None,
-                getiri_orani: None,
+                calisma_tipi: Some(2),
+                getiri_orani: on(),
             }
         }
+    }
+}
+
+mod dates {
+    //! Date helpers so default payloads always point at data that exists
+    //! (stats endpoints return `data: null` for empty or future periods).
+    use chrono::{Datelike, Duration, Local, NaiveDate, Weekday};
+
+    fn today() -> NaiveDate {
+        Local::now().date_naive()
+    }
+
+    pub fn today_yyyymmdd() -> String {
+        today().format("%Y%m%d").to_string()
+    }
+
+    pub fn days_ago_yyyymmdd(days: i64) -> String {
+        (today() - Duration::days(days))
+            .format("%Y%m%d")
+            .to_string()
+    }
+
+    /// Most recent weekday strictly before today (prices are published T+1).
+    pub fn last_business_day_yyyymmdd() -> String {
+        last_business_day_before(today())
+            .format("%Y%m%d")
+            .to_string()
+    }
+
+    pub(crate) fn last_business_day_before(day: NaiveDate) -> NaiveDate {
+        let mut d = day - Duration::days(1);
+        while matches!(d.weekday(), Weekday::Sat | Weekday::Sun) {
+            d -= Duration::days(1);
+        }
+        d
+    }
+
+    /// ISO year and zero-padded week number of the last fully completed week.
+    pub fn previous_iso_week() -> (String, String) {
+        previous_iso_week_of(today())
+    }
+
+    pub(crate) fn previous_iso_week_of(day: NaiveDate) -> (String, String) {
+        let w = (day - Duration::days(7)).iso_week();
+        (w.year().to_string(), format!("{:02}", w.week()))
+    }
+
+    /// Year and zero-padded month of the previous calendar month.
+    pub fn previous_month() -> (String, String) {
+        let (y, m) = months_ago_numeric(1);
+        (y.to_string(), format!("{:02}", m))
+    }
+
+    pub fn months_ago_numeric(n: u32) -> (i32, u32) {
+        months_ago_of(today(), n)
+    }
+
+    pub(crate) fn months_ago_of(day: NaiveDate, n: u32) -> (i32, u32) {
+        let total = day.year() * 12 + day.month0() as i32 - n as i32;
+        (total.div_euclid(12), total.rem_euclid(12) as u32 + 1)
     }
 }
 

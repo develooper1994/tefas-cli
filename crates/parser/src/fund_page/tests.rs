@@ -75,3 +75,13 @@ fn parse_balanced_handles_multibyte_prefix_and_nested_strings() {
     assert_eq!(html.as_bytes()[end], b')');
     assert!(html.is_char_boundary(end));
 }
+
+#[test]
+fn fund_code_token_filter_rejects_i18n_labels() {
+    assert!(super::looks_like_fund_code("\"AAL\""));
+    assert!(super::looks_like_fund_code("\\\"TLY\\\""));
+    assert!(super::looks_like_fund_code("\"AC5\""));
+    assert!(!super::looks_like_fund_code("\"Fon Kodu\""));
+    assert!(!super::looks_like_fund_code("\\\"Fon Kodu\\\""));
+    assert!(!super::looks_like_fund_code("null"));
+}

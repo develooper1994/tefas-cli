@@ -1,0 +1,63 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "AAL",
+      "fonUnvan": "ATA PORTFÖY PARA PİYASASI (TL) FONU",
+      "tarih": "2026-12-04",
+      "fiyat": 3.807574,
+      "tedPaySayisi": 284936200,
+      "kisiSayisi": 3973,
+      "portfoyBuyukluk": 1084915690.17,
+      "borsaBultenFiyat": null,
+      "rn": 1
+    },
+    {
+      "fonKodu": "AAS",
+      "fonUnvan": "ATA PORTFÖY FON SEPETİ SERBEST FONU",
+      "tarih": "2026-12-04",
+      "fiyat": 12.815103,
+      "tedPaySayisi": 643997,
+      "kisiSayisi": 111,
+      "portfoyBuyukluk": 8252888.03,
+      "borsaBultenFiyat": null,
+      "rn": 2
+    },
+    {
+      "fonKodu": "AAV",
+      "fonUnvan": "ATA PORTFÖY İKİNCİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
+      "tarih": "2026-12-04",
+      "fiyat": 55.124228,
+      "tedPaySayisi": 4191182,
+      "kisiSayisi": 1651,
+      "portfoyBuyukluk": 231035670.16,
+      "borsaBultenFiyat": null,
+      "rn": 3
+    },
+    {
+      "fonKodu": "ABG",
+      "fonUnvan": "ATLAS PORTFÖY DÖRDÜNCÜ SERBEST (TL) FON",
+      "tarih": "2026-12-04",
+      "fiyat": 0.0001,
+      "tedPaySayisi": 130696078,
+      "kisiSayisi": 181,
+      "portfoyBuyukluk": 13079.74,
+      "borsaBultenFiyat": null,
+      "rn": 4
+    },
+    {
+      "fonKodu": "ABJ",
+      "fonUnvan": "ALLBATROSS PORTFÖY BENZ HİSSE SENEDİ SERBEST (TL) ÖZEL FON (HİSSE SENEDİ YOĞUN FON)",
+      "tarih": "2026-12-04",
+      "fiyat": 0.455653,
+      "tedPaySayisi": 1067398910,
+      "kisiSayisi": 3,
+      "portfoyBuyukluk": 486363770.3,
+      "borsaBultenFiyat": null,
+      "rn": 5
+    }
+  ],
+  "toplamSayi": 2013,
+  "toplamSayfa": 81
+}

@@ -1,0 +1,20 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonDonemGetiri",
+  "resultList[].fonTurAciklama",
+  "resultList[].fonTurKod",
+  "resultList[].obje1List",
+  "resultList[].obje1List[]",
+  "resultList[].obje1List[].data",
+  "resultList[].obje1List[].data[]",
+  "resultList[].obje1List[].data[].id",
+  "resultList[].obje1List[].data[].name",
+  "resultList[].obje1List[].data[].y",
+  "resultList[].obje1List[].id",
+  "resultList[].obje1List[].name",
+  "resultList[].pazarBuyukluk",
+  "resultList[].topFonSayisi"
+]

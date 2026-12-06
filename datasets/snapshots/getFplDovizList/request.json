@@ -1,0 +1,10 @@
+{
+  "name": "getFplDovizList",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplDovizList/v2",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "fonKodu": "",
+    "dil": "TR"
+  }
+}

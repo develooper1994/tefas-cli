@@ -1,0 +1,7 @@
+{
+  "name": "isShowedPopup",
+  "method": "POST",
+  "endpoint": "/api/portal/popup/isShowedPopup",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {}
+}

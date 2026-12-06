@@ -1,0 +1,11 @@
+{
+  "name": "fonUnvanAra",
+  "method": "POST",
+  "endpoint": "/api/funds/fonUnvanAra",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "aramaMetni": "",
+    "fonTip": null
+  }
+}

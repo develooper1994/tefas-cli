@@ -1,0 +1,10 @@
+{
+  "name": "fonTurDnmGetiriGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonTurDnmGetiriGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "donem": 13
+  }
+}

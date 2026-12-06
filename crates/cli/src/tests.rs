@@ -822,6 +822,7 @@ fn test_resolve_parse_input_path_finds_shared_fixture_without_cwd_assumption() {
     assert!(
         resolved
             .to_string_lossy()
+            .replace('\\', "/")
             .contains("datasets/fundpage/html")
     );
 }

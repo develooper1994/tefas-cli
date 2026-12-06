@@ -1,0 +1,42 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "uye": "ACA",
+      "uyeUnvan": "ACAR MENKUL DEĞERLER  A.Ş.",
+      "fonTur": "Borçlanma Araçları Şemsiye Fonu",
+      "fonAdet": 627558,
+      "portfoyDegeri": 7110078
+    },
+    {
+      "uye": "ACA",
+      "uyeUnvan": "ACAR MENKUL DEĞERLER  A.Ş.",
+      "fonTur": "Değişken Şemsiye Fonu",
+      "fonAdet": 47266872.09,
+      "portfoyDegeri": 256891049
+    },
+    {
+      "uye": "ACA",
+      "uyeUnvan": "ACAR MENKUL DEĞERLER  A.Ş.",
+      "fonTur": "Fon Sepeti Şemsiye Fonu",
+      "fonAdet": 325606,
+      "portfoyDegeri": 387641
+    },
+    {
+      "uye": "ACA",
+      "uyeUnvan": "ACAR MENKUL DEĞERLER  A.Ş.",
+      "fonTur": "Girişim Sermayesi Fonu",
+      "fonAdet": 34110,
+      "portfoyDegeri": 51155
+    },
+    {
+      "uye": "ACA",
+      "uyeUnvan": "ACAR MENKUL DEĞERLER  A.Ş.",
+      "fonTur": "Hisse Senedi Şemsiye Fonu",
+      "fonAdet": 5024995,
+      "portfoyDegeri": 3431073
+    }
+  ],
+  "error": false
+}

@@ -1,0 +1,10 @@
+{
+  "name": "fonBilgiGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonBilgiGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "fonKodu": "TLY"
+  }
+}

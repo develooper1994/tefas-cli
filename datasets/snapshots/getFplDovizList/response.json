@@ -1,0 +1,19 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "dovizKod": "TL",
+      "dovizAd": "TÜRK LİRASI"
+    },
+    {
+      "dovizKod": "USD",
+      "dovizAd": "AMERİKAN DOLARI"
+    },
+    {
+      "dovizKod": "EUR",
+      "dovizAd": "EURO"
+    }
+  ],
+  "error": false
+}

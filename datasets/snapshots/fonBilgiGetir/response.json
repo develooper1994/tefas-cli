@@ -1,0 +1,19 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "resultList": [
+    {
+      "fonKodu": "TLY",
+      "fonUnvan": "TERA PORTFÖY BİRİNCİ SERBEST FON",
+      "sonFiyat": 0,
+      "gunlukGetiri": 0,
+      "payAdet": 0,
+      "portBuyukluk": 0,
+      "fonKategori": "Serbest Fon",
+      "kategoriDerece": 1300,
+      "kategoriFonSay": 1311,
+      "yatirimciSayi": 104210,
+      "pazarPayi": 0
+    }
+  ]
+}

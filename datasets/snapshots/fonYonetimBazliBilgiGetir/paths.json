@@ -1,0 +1,19 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].altbaslik1",
+  "resultList[].altbaslik2",
+  "resultList[].altbaslik3",
+  "resultList[].fonIcTuzukYu1G",
+  "resultList[].fonKodu",
+  "resultList[].fonTopGiderKesoran",
+  "resultList[].fonTurAciklama",
+  "resultList[].fonTurKod",
+  "resultList[].fonUnvan",
+  "resultList[].kurucuKod",
+  "resultList[].tefasDurum",
+  "resultList[].uygulananYu1Y",
+  "resultList[].yillikGetiri"
+]

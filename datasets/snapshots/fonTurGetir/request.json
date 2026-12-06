@@ -1,0 +1,10 @@
+{
+  "name": "fonTurGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonTurGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR",
+    "flag": 1
+  }
+}

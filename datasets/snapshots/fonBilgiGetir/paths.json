@@ -1,0 +1,17 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonKategori",
+  "resultList[].fonKodu",
+  "resultList[].fonUnvan",
+  "resultList[].gunlukGetiri",
+  "resultList[].kategoriDerece",
+  "resultList[].kategoriFonSay",
+  "resultList[].payAdet",
+  "resultList[].pazarPayi",
+  "resultList[].portBuyukluk",
+  "resultList[].sonFiyat",
+  "resultList[].yatirimciSayi"
+]

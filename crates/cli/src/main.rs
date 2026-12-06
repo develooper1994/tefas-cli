@@ -199,12 +199,150 @@ enum Commands {
         quality: u8,
     },
 
+    /// Record every API endpoint to disk, or re-test against a recording
+    #[command(alias = "snap")]
+    Snapshot {
+        #[command(subcommand)]
+        action: SnapshotAction,
+    },
+
+    /// Fund platform status: active / closed to trading / passive, since when,
+    /// and (from the fund page) whether buying and selling are open
+    Status {
+        /// Fund codes (e.g. TLY AAL)
+        #[arg(required = true)]
+        codes: Vec<String>,
+        /// Skip the fund detail page (no buy/sell state, faster)
+        #[arg(long)]
+        no_page: bool,
+        #[arg(long, value_enum, default_value_t = OutputFormat::Humanize)]
+        format: OutputFormat,
+    },
+
+    /// List funds on the TEFAS platform by status (getFplFonList)
+    Funds {
+        /// aktif | kapali (isleme kapali) | pasif | all
+        #[arg(long, default_value = "all")]
+        status: String,
+        #[arg(long, value_enum, default_value_t = OutputFormat::Humanize)]
+        format: OutputFormat,
+    },
+
+    /// Detect added/removed/renamed funds and status changes against a saved registry
+    Changes {
+        /// Registry file; created as the baseline on first run
+        #[arg(long, default_value = "datasets/fund-registry.json")]
+        state: String,
+        /// Do not overwrite the registry with the new capture
+        #[arg(long)]
+        no_update: bool,
+        #[arg(long, value_enum, default_value_t = OutputFormat::Humanize)]
+        format: OutputFormat,
+    },
+
+    /// Serve the TEFAS operations as a local HTTP JSON API (for scripts and AI agents)
+    Serve {
+        /// Address to listen on
+        #[arg(long, default_value = "127.0.0.1:8787", env = "TEFAS_SERVE_ADDR")]
+        addr: String,
+    },
+
     /// Generate shell completion scripts
     Completion {
         /// Shell type: bash, zsh, fish, powershell, elvish
         #[arg(value_enum)]
         shell: Shell,
     },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+enum SnapshotAction {
+    /// Call every operation (or the ones given) and save request, response
+    /// and response structure under DIR/<operation>/
+    Record {
+        /// Operations to record (default: all tefas.gov.tr operations)
+        #[arg(value_enum)]
+        operations: Vec<Operation>,
+
+        /// Snapshot directory
+        #[arg(short, long, default_value = "datasets/snapshots")]
+        dir: String,
+
+        /// Keep complete response arrays (default keeps the first 5 items)
+        #[arg(long)]
+        full: bool,
+
+        /// Output format for the report: humanize (table, default) or json
+        #[arg(short, long, value_enum, default_value_t = OutputFormat::Humanize)]
+        format: OutputFormat,
+    },
+
+    /// Replay the recorded requests and compare response structures.
+    /// Exits with code 1 when an endpoint changed, failed or came back empty.
+    Verify {
+        /// Only verify these recorded operations (default: all in DIR)
+        operations: Vec<String>,
+
+        /// Snapshot directory
+        #[arg(short, long, default_value = "datasets/snapshots")]
+        dir: String,
+
+        /// Send today's default payloads instead of the recorded ones
+        #[arg(long)]
+        fresh_payload: bool,
+
+        /// Rewrite the snapshot with the new responses after comparing
+        #[arg(long)]
+        update: bool,
+
+        /// Do not fail when an endpoint answers with an empty result
+        #[arg(long)]
+        allow_empty: bool,
+
+        /// Output format for the report: humanize (table, default) or json
+        #[arg(short, long, value_enum, default_value_t = OutputFormat::Humanize)]
+        format: OutputFormat,
+    },
+}
+
+fn print_snapshot_report(
+    reports: &[tefas::snapshot::EndpointReport],
+    format: OutputFormat,
+    pretty: bool,
+) -> anyhow::Result<()> {
+    if format == OutputFormat::Json {
+        let items: Vec<Value> = reports.iter().map(|r| r.to_json()).collect();
+        println!("{}", json_to_text(pretty, &Value::Array(items))?);
+        return Ok(());
+    }
+    for r in reports {
+        println!(
+            "{:<8} {:<34} paths={:<5} {}",
+            r.status.as_str().to_uppercase(),
+            r.name,
+            r.path_count,
+            r.message.as_deref().unwrap_or("")
+        );
+        for p in &r.removed_paths {
+            println!("           - {p}");
+        }
+        for p in &r.added_paths {
+            println!("           + {p}");
+        }
+    }
+    let count =
+        |s: tefas::snapshot::EndpointStatus| reports.iter().filter(|r| r.status == s).count();
+    use tefas::snapshot::EndpointStatus as S;
+    println!(
+        "
+{} endpoints: {} ok, {} changed, {} empty, {} error",
+        reports.len(),
+        count(S::Ok),
+        count(S::Changed),
+        count(S::Empty),
+        count(S::Error)
+    );
+    Ok(())
 }
 
 #[derive(Args, Debug, Clone)]
@@ -1007,6 +1145,188 @@ async fn main() -> anyhow::Result<()> {
             }
         }
 
+        Commands::Snapshot { action } => {
+            let cfg = build_app_config(&cli.global, false);
+            let client = get_client(&cfg).await?;
+            let base_url = cfg.normalized_base_url();
+            match action {
+                SnapshotAction::Record {
+                    operations,
+                    dir,
+                    full,
+                    format,
+                } => {
+                    let ops = if operations.is_empty() {
+                        tefas::snapshot::default_operations()
+                    } else {
+                        operations
+                    };
+                    if !cli.global.quiet {
+                        eprintln!("Recording {} endpoints into {} ...", ops.len(), dir);
+                    }
+                    let opts = tefas::snapshot::RecordOptions { full };
+                    let reports =
+                        tefas::snapshot::record(&client, &base_url, &ops, Path::new(&dir), &opts)
+                            .await?;
+                    print_snapshot_report(&reports, format, cfg.pretty)?;
+                }
+                SnapshotAction::Verify {
+                    operations,
+                    dir,
+                    fresh_payload,
+                    update,
+                    allow_empty,
+                    format,
+                } => {
+                    let opts = tefas::snapshot::VerifyOptions {
+                        fresh_payload,
+                        update,
+                    };
+                    let reports = tefas::snapshot::verify(
+                        &client,
+                        &base_url,
+                        Path::new(&dir),
+                        &operations,
+                        &opts,
+                    )
+                    .await?;
+                    print_snapshot_report(&reports, format, cfg.pretty)?;
+                    use tefas::snapshot::EndpointStatus as S;
+                    let failed = reports.iter().any(|r| match r.status {
+                        S::Ok => false,
+                        S::Empty => !allow_empty,
+                        S::Changed | S::Error => true,
+                    });
+                    if failed {
+                        std::process::exit(1);
+                    }
+                }
+            }
+        }
+
+        Commands::Status {
+            codes,
+            no_page,
+            format,
+        } => {
+            let cfg = build_app_config(&cli.global, true);
+            let client = get_client(&cfg).await?;
+            let conc = effective_network_concurrency(
+                &cli.global,
+                default_request_concurrency(cfg.backend),
+            );
+            let rows = fundstatus::fund_status(
+                &client,
+                &cfg.normalized_base_url(),
+                &codes,
+                !no_page,
+                conc,
+            )
+            .await?;
+            match format {
+                OutputFormat::Json => {
+                    println!("{}", json_to_text(cfg.pretty, &Value::Array(rows))?)
+                }
+                OutputFormat::Humanize => {
+                    for r in &rows {
+                        let s = |k: &str| r[k].as_str().unwrap_or("-").to_string();
+                        println!("{}  {}", s("code"), s("name"));
+                        println!(
+                            "  platform : {} (since {})",
+                            r["platform_status_text"]
+                                .as_str()
+                                .or(r["platform_status"].as_str())
+                                .unwrap_or("not listed"),
+                            s("since")
+                        );
+                        if let Some(t) = r.get("trading").filter(|t| !t.is_null()) {
+                            println!(
+                                "  trading  : {}  [{}]",
+                                t["summary"].as_str().unwrap_or("-"),
+                                t["text"].as_str().unwrap_or("")
+                            );
+                        }
+                        if let Some(e) = r["page_error"].as_str() {
+                            println!("  page     : error: {e}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Commands::Funds { status, format } => {
+            let cfg = build_app_config(&cli.global, false);
+            let client = get_client(&cfg).await?;
+            let filter = match status.as_str() {
+                "all" | "" => None,
+                other => Some(tefas::status::PlatformStatus::parse(other).ok_or_else(|| {
+                    anyhow::anyhow!("unknown status '{other}' (aktif|kapali|pasif|all)")
+                })?),
+            };
+            let rows = fundstatus::fund_list(&client, &cfg.normalized_base_url(), filter).await?;
+            match format {
+                OutputFormat::Json => {
+                    println!("{}", json_to_text(cfg.pretty, &Value::Array(rows))?)
+                }
+                OutputFormat::Humanize => {
+                    for r in &rows {
+                        println!(
+                            "{:<6} {:<14} {:<10} {}",
+                            r["code"].as_str().unwrap_or(""),
+                            r["platform_status"].as_str().unwrap_or(""),
+                            r["since"].as_str().unwrap_or("-"),
+                            r["name"].as_str().unwrap_or("")
+                        );
+                    }
+                    eprintln!("{} funds", rows.len());
+                }
+            }
+        }
+
+        Commands::Changes {
+            state,
+            no_update,
+            format,
+        } => {
+            let cfg = build_app_config(&cli.global, false);
+            let client = get_client(&cfg).await?;
+            let report = fundstatus::fund_changes(
+                &client,
+                &cfg.normalized_base_url(),
+                Path::new(&state),
+                !no_update,
+            )
+            .await?;
+            match format {
+                OutputFormat::Json => println!("{}", json_to_text(cfg.pretty, &report.to_json())?),
+                OutputFormat::Humanize => {
+                    if report.baseline_created {
+                        println!(
+                            "Baseline created: {} funds saved to {state}",
+                            report.fund_count
+                        );
+                    } else if report.changes.is_empty() {
+                        println!(
+                            "No changes since {} ({} funds)",
+                            report.previous_capture.as_deref().unwrap_or("?"),
+                            report.fund_count
+                        );
+                    } else {
+                        for c in &report.changes {
+                            println!("{:<6} {}", c.code(), c.describe());
+                        }
+                        eprintln!("{} changes", report.changes.len());
+                    }
+                }
+            }
+        }
+
+        Commands::Serve { addr } => {
+            let cfg = build_app_config(&cli.global, false);
+            let client = get_client(&cfg).await?;
+            serve::run(client, cfg, &addr, cli.global.quiet).await?;
+        }
+
         Commands::Completion { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "tefas", &mut io::stdout());
         }
@@ -1014,6 +1334,9 @@ async fn main() -> anyhow::Result<()> {
 
     Ok(())
 }
+
+mod fundstatus;
+mod serve;
 
 #[cfg(test)]
 mod tests;

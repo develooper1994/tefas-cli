@@ -1,0 +1,9 @@
+{
+  "name": "fonTefasDuyuruGetir",
+  "method": "POST",
+  "endpoint": "/api/announcements/fonTefasDuyuruGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "dil": "TR"
+  }
+}

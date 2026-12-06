@@ -1,0 +1,10 @@
+{
+  "name": "fonUnvanGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonUnvanGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "tur": "YAT",
+    "dil": "TR"
+  }
+}

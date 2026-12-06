@@ -1,0 +1,13 @@
+{
+  "name": "getBefasUyeBazliIslemHacmi",
+  "method": "POST",
+  "endpoint": "/api/statistics/befas/getBefasUyeBazliIslemHacmi",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "yil": "2026",
+    "hafta": "48",
+    "paraBirimi": "TL",
+    "raporTuru": "DEGER",
+    "dil": "TR"
+  }
+}

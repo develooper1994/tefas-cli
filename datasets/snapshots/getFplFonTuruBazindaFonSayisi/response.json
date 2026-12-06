@@ -1,0 +1,27 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "fonTuru": "Serbest Şemsiye Fonu",
+      "adet": 305
+    },
+    {
+      "fonTuru": "Hisse Senedi Şemsiye Fonu",
+      "adet": 171
+    },
+    {
+      "fonTuru": "Değişken Şemsiye Fonu",
+      "adet": 152
+    },
+    {
+      "fonTuru": "Katılım Şemsiye Fonu",
+      "adet": 94
+    },
+    {
+      "fonTuru": "Fon Sepeti Şemsiye Fonu",
+      "adet": 83
+    }
+  ],
+  "error": false
+}

@@ -1,0 +1,364 @@
+{
+  "format": "tefas-snapshot/1",
+  "recorded_at": "2026-12-05T18:37:34Z",
+  "base_url": "https://www.tefas.gov.tr",
+  "endpoints": [
+    {
+      "name": "dagilimSiraliGetirDosya",
+      "endpoint": "/api/funds/dagilimSiraliGetirDosya",
+      "status": "ok",
+      "message": null,
+      "path_count": 62,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "dagilimSiraliGetirT",
+      "endpoint": "/api/funds/dagilimSiraliGetirT",
+      "status": "ok",
+      "message": null,
+      "path_count": 64,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonAlSatEkranValorHesapla",
+      "endpoint": "/api/funds/fonAlSatEkranValorHesapla",
+      "status": "ok",
+      "message": null,
+      "path_count": 3,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonBilgiGetir",
+      "endpoint": "/api/funds/fonBilgiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 15,
+      "added_paths": [
+        "resultList[]",
+        "resultList[].fonKategori",
+        "resultList[].fonKodu",
+        "resultList[].fonUnvan",
+        "resultList[].gunlukGetiri",
+        "resultList[].kategoriDerece",
+        "resultList[].kategoriFonSay",
+        "resultList[].payAdet",
+        "resultList[].pazarPayi",
+        "resultList[].portBuyukluk",
+        "resultList[].sonFiyat",
+        "resultList[].yatirimciSayi"
+      ],
+      "removed_paths": []
+    },
+    {
+      "name": "fonBuyuklukBazliBilgiGetir",
+      "endpoint": "/api/funds/fonBuyuklukBazliBilgiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 18,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonDetayGetir",
+      "endpoint": "/api/funds/fonDetayGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonFiyatBilgiGetir",
+      "endpoint": "/api/funds/fonFiyatBilgiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 10,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonGetiriBazliBilgiGetir",
+      "endpoint": "/api/funds/fonGetiriBazliBilgiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 17,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonGnlBlgSiraliGetir",
+      "endpoint": "/api/funds/fonGnlBlgSiraliGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 15,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonGnlBlgSiraliGetirDosya",
+      "endpoint": "/api/funds/fonGnlBlgSiraliGetirDosya",
+      "status": "ok",
+      "message": null,
+      "path_count": 12,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonGrupGetir",
+      "endpoint": "/api/funds/fonGrupGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 6,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonKurucuGetir",
+      "endpoint": "/api/funds/fonKurucuGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonProfilDtyGetir",
+      "endpoint": "/api/funds/fonProfilDtyGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 8,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonTefasDuyuruGetir",
+      "endpoint": "/api/announcements/fonTefasDuyuruGetir",
+      "status": "empty",
+      "message": "`resultList` is empty",
+      "path_count": 3,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonTipiGetir",
+      "endpoint": "/api/funds/fonTipiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 3,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonTurDnmGetiriGetir",
+      "endpoint": "/api/funds/fonTurDnmGetiriGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 18,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonTurGetir",
+      "endpoint": "/api/funds/fonTurGetir",
+      "status": "changed",
+      "message": null,
+      "path_count": 6,
+      "added_paths": [],
+      "removed_paths": [
+        "resultList[].eskiAlan"
+      ]
+    },
+    {
+      "name": "fonUnvanAra",
+      "endpoint": "/api/funds/fonUnvanAra",
+      "status": "ok",
+      "message": null,
+      "path_count": 6,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonUnvanGetir",
+      "endpoint": "/api/funds/fonUnvanGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 5,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "fonYonetimBazliBilgiGetir",
+      "endpoint": "/api/funds/fonYonetimBazliBilgiGetir",
+      "status": "ok",
+      "message": null,
+      "path_count": 17,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getBanners",
+      "endpoint": "/api/bannerSlider/banner/getBanners",
+      "status": "empty",
+      "message": "empty body",
+      "path_count": 0,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getBefasFonTurBazliIslemHacmi",
+      "endpoint": "/api/statistics/befas/getBefasFonTurBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 8,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getBefasFonTuruBazindaFonSayisi",
+      "endpoint": "/api/statistics/befas/getBefasFonTuruBazindaFonSayisi",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getBefasToplamIslemHacmi",
+      "endpoint": "/api/statistics/befas/getBefasToplamIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 9,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getBefasUyeBazliIslemHacmi",
+      "endpoint": "/api/statistics/befas/getBefasUyeBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 9,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplDovizList",
+      "endpoint": "/api/statistics/tefas/getFplDovizList/v2",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplFonBazliIslemHacmi",
+      "endpoint": "/api/statistics/tefas/getFplFonBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 9,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplFonList",
+      "endpoint": "/api/statistics/tefas/getFplFonList",
+      "status": "ok",
+      "message": null,
+      "path_count": 13,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplFonTurBazliIslemHacmi",
+      "endpoint": "/api/statistics/tefas/getFplFonTurBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 8,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplFonTuruBazindaFonSayisi",
+      "endpoint": "/api/statistics/tefas/getFplFonTuruBazindaFonSayisi",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplHaftaList",
+      "endpoint": "/api/statistics/tefas/getFplHaftaList",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplIslemYapanKurumAdet",
+      "endpoint": "/api/statistics/tefas/getFplIslemYapanKurumAdet",
+      "status": "ok",
+      "message": null,
+      "path_count": 7,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplMkkStokBakiye",
+      "endpoint": "/api/statistics/tefas/getFplMkkStokBakiye",
+      "status": "ok",
+      "message": null,
+      "path_count": 10,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplToplamIslemHacmi",
+      "endpoint": "/api/statistics/tefas/getFplToplamIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 9,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplUyeBazliIslemHacmi",
+      "endpoint": "/api/statistics/tefas/getFplUyeBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 9,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getFplUyeTipiBazliIslemHacmi",
+      "endpoint": "/api/statistics/tefas/getFplUyeTipiBazliIslemHacmi",
+      "status": "ok",
+      "message": null,
+      "path_count": 8,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "getLogo",
+      "endpoint": "/api/getLogo/logo/getLogo",
+      "status": "ok",
+      "message": null,
+      "path_count": 8,
+      "added_paths": [],
+      "removed_paths": []
+    },
+    {
+      "name": "isShowedPopup",
+      "endpoint": "/api/portal/popup/isShowedPopup",
+      "status": "ok",
+      "message": null,
+      "path_count": 0,
+      "added_paths": [],
+      "removed_paths": []
+    }
+  ]
+}

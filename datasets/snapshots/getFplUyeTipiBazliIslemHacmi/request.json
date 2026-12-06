@@ -1,0 +1,12 @@
+{
+  "name": "getFplUyeTipiBazliIslemHacmi",
+  "method": "POST",
+  "endpoint": "/api/statistics/tefas/getFplUyeTipiBazliIslemHacmi",
+  "referer": "https://www.tefas.gov.tr/tr/tefas-uyeleri",
+  "payload": {
+    "yil": "2026",
+    "hafta": "48",
+    "paraBirimi": "TL",
+    "dil": "TR"
+  }
+}

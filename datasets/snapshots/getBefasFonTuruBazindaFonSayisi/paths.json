@@ -1,0 +1,9 @@
+[
+  "data",
+  "data[]",
+  "data[].adet",
+  "data[].fonTuru",
+  "error",
+  "errorCode",
+  "errorMessage"
+]

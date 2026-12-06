@@ -1,0 +1,19 @@
+{
+  "name": "fonBuyuklukBazliBilgiGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonBuyuklukBazliBilgiGetir",
+  "referer": "https://www.tefas.gov.tr/tr/fon-getirileri?listingTab=size",
+  "payload": {
+    "dil": "TR",
+    "fonTipi": "BYF",
+    "kurucuKodu": null,
+    "sfonTurKod": null,
+    "fonTurAciklama": null,
+    "islem": null,
+    "fonTurKod": null,
+    "fonGrubu": null,
+    "basTarih": "20261105",
+    "bitTarih": "20261205",
+    "calismaTipi": 1
+  }
+}

@@ -951,6 +951,11 @@ impl NetworkClient {
                     }
 
                     debug!(url, bytes = text.len(), "POST succeeded");
+                    // Some endpoints (e.g. getBanners) answer `204 No Content`
+                    // when there is nothing to show; treat that as JSON null.
+                    if text.trim().is_empty() {
+                        return Ok(Value::Null);
+                    }
                     return serde_json::from_str::<Value>(&text)
                         .with_context(|| format!("invalid JSON response for {url}"));
                 }

@@ -1,0 +1,10 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonKodu",
+  "resultList[].fonTurGetiri",
+  "resultList[].fonTuru",
+  "resultList[].fonUnvan"
+]

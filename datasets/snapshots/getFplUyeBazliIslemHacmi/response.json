@@ -1,0 +1,37 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "uyeKod": "TCZ",
+      "kurumUnvan": "T.C. ZİRAAT BANKASI A.Ş.",
+      "islemHacmi": 28261237763.38,
+      "hacimOran": 19.37
+    },
+    {
+      "uyeKod": "YKB",
+      "kurumUnvan": "YAPI VE KREDİ BANKASI A.Ş.",
+      "islemHacmi": 26932592552.82,
+      "hacimOran": 18.46
+    },
+    {
+      "uyeKod": "TGB",
+      "kurumUnvan": "TÜRKİYE GARANTİ BANKASI A.Ş.",
+      "islemHacmi": 18750793806.53,
+      "hacimOran": 12.85
+    },
+    {
+      "uyeKod": "AKM",
+      "kurumUnvan": "AK YATIRIM MENKUL DEĞERLER A.Ş.",
+      "islemHacmi": 15371644688.35,
+      "hacimOran": 10.53
+    },
+    {
+      "uyeKod": "FIN",
+      "kurumUnvan": "QNB BANK A.Ş.",
+      "islemHacmi": 10607192850.54,
+      "hacimOran": 7.27
+    }
+  ],
+  "error": false
+}

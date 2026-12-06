@@ -1,0 +1,20 @@
+[
+  "errorCode",
+  "errorMessage",
+  "resultList",
+  "resultList[]",
+  "resultList[].fonKodu",
+  "resultList[].fonTipi",
+  "resultList[].fonTurAciklama",
+  "resultList[].fonTurkod",
+  "resultList[].fonUnvan",
+  "resultList[].ilkPayAdedi",
+  "resultList[].ilkPortfoyDegeri",
+  "resultList[].kurucuKodu",
+  "resultList[].netGetiriOrani",
+  "resultList[].payAdetDegisim",
+  "resultList[].portBuyuklukDegisim",
+  "resultList[].sonPayAdedi",
+  "resultList[].sonPortfoyDegeri",
+  "resultList[].tefasDurum"
+]

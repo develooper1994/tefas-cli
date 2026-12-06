@@ -1,0 +1,27 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "fonTuru": "Değişken Fon",
+      "adet": 106
+    },
+    {
+      "fonTuru": "Hisse Senedi Fonu",
+      "adet": 30
+    },
+    {
+      "fonTuru": "Fon Sepeti Fonu",
+      "adet": 23
+    },
+    {
+      "fonTuru": "Borçlanma Araçları Fonu",
+      "adet": 15
+    },
+    {
+      "fonTuru": "Standart Fon",
+      "adet": 13
+    }
+  ],
+  "error": false
+}

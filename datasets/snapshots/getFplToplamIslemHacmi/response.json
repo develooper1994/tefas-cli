@@ -1,0 +1,37 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "donem": "2026/01 (29.12.25-02.01.26)",
+      "toplamIslemHacmi": 296316303322.55,
+      "gunlukOrtalamaHacim": 74079075830.64,
+      "netTakasTutar": 43910693873.37
+    },
+    {
+      "donem": "2026/02 (05.01.26-09.01.26)",
+      "toplamIslemHacmi": 244357976145.55,
+      "gunlukOrtalamaHacim": 48871595229.11,
+      "netTakasTutar": 46856067894.28
+    },
+    {
+      "donem": "2026/03 (12.01.26-16.01.26)",
+      "toplamIslemHacmi": 272955114602.18,
+      "gunlukOrtalamaHacim": 54591022920.44,
+      "netTakasTutar": 72582718024.46
+    },
+    {
+      "donem": "2026/04 (19.01.26-23.01.26)",
+      "toplamIslemHacmi": 278552402023.9,
+      "gunlukOrtalamaHacim": 55710480404.78,
+      "netTakasTutar": 86993120380.03
+    },
+    {
+      "donem": "2026/05 (26.01.26-30.01.26)",
+      "toplamIslemHacmi": 362216947277.73,
+      "gunlukOrtalamaHacim": 72443389455.55,
+      "netTakasTutar": 86314635461.02
+    }
+  ],
+  "error": false
+}

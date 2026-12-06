@@ -1,0 +1,37 @@
+{
+  "errorCode": null,
+  "errorMessage": null,
+  "data": [
+    {
+      "uyeKod": "AHS",
+      "kurumUnvan": "AGESA HAYAT VE EMEKLİLİK A.Ş.",
+      "islemHacmi": 315512650.88,
+      "hacimOran": 21.07
+    },
+    {
+      "uyeKod": "VEM",
+      "kurumUnvan": "TÜRKİYE HAYAT VE EMEKLİLİK A.Ş.",
+      "islemHacmi": 274646643.55,
+      "hacimOran": 18.34
+    },
+    {
+      "uyeKod": "GEM",
+      "kurumUnvan": "GARANTİ EMEKLİLİK VE HAYAT A.Ş.",
+      "islemHacmi": 258686403.37,
+      "hacimOran": 17.27
+    },
+    {
+      "uyeKod": "AEM",
+      "kurumUnvan": "ANADOLU HAYAT EMEKLİLİK A.Ş.",
+      "islemHacmi": 241933135.31,
+      "hacimOran": 16.15
+    },
+    {
+      "uyeKod": "HYS",
+      "kurumUnvan": "ALLIANZ YAŞAM VE EMEKLİLİK A.Ş.",
+      "islemHacmi": 205616878.77,
+      "hacimOran": 13.73
+    }
+  ],
+  "error": false
+}

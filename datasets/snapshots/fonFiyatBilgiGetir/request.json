@@ -1,0 +1,11 @@
+{
+  "name": "fonFiyatBilgiGetir",
+  "method": "POST",
+  "endpoint": "/api/funds/fonFiyatBilgiGetir",
+  "referer": "https://www.tefas.gov.tr/tr",
+  "payload": {
+    "fonKodu": "TLY",
+    "dil": "TR",
+    "periyod": 12
+  }
+}
