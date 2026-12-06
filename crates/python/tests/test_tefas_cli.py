@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -12,7 +13,8 @@ LIVE = os.environ.get("TEFAS_LIVE") == "1"
 
 
 def test_version_and_tools():
-    assert __version__.count(".") == 2
+    # SemVer from Cargo, pre-releases included (e.g. "1.0.0-rc.1").
+    assert re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", __version__)
     names = {t["name"] for t in tools()}
     for expected in ("fund_status", "screen_funds", "similar_funds", "archive_query"):
         assert expected in names
