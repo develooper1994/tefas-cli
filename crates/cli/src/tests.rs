@@ -919,3 +919,27 @@ fn local_prices_cli_does_not_change_legacy_parsing() {
         }
     ));
 }
+
+#[test]
+fn live_status_keeps_its_legacy_arguments_and_defaults() {
+    let cli = Cli::try_parse_from(["tefas", "status", "TLY", "AAL", "--no-page"]).unwrap();
+    assert!(matches!(
+        cli.command,
+        Commands::Status { codes, no_page: true, format: OutputFormat::Humanize, .. }
+            if codes == ["TLY", "AAL"]
+    ));
+    assert!(Cli::try_parse_from(["tefas", "status"]).is_err());
+}
+
+#[cfg(feature = "archive")]
+#[test]
+fn local_status_does_not_accept_live_status_arguments() {
+    let cli = Cli::try_parse_from(["tefas", "status", "--local"]).unwrap();
+    assert!(matches!(
+        cli.command,
+        Commands::Status { codes, local: true, format: OutputFormat::Json, .. } if codes.is_empty()
+    ));
+    assert!(Cli::try_parse_from(["tefas", "status", "--local", "TLY"]).is_err());
+    assert!(Cli::try_parse_from(["tefas", "status", "--local", "--no-page"]).is_err());
+    assert!(Cli::try_parse_from(["tefas", "status", "TLY", "--db", "x"]).is_err());
+}

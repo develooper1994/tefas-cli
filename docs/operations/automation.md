@@ -68,6 +68,20 @@ HTTP 400; an absent archive returns 503; a result exceeding 1,000 rows returns
 no upstream client is initialized. SQLite may create or use WAL coordination
 files alongside an existing archive. This mode does not expose the live routes.
 
+## Inspect the local archive status
+
+```sh
+tefas status --local --format json --db ./tefas.sqlite
+curl --fail-with-body -sS http://127.0.0.1:8787/v1/status
+```
+
+Both commands report the same status for the `prices` archive. Currently,
+`coverage_days` and `last_run` are JSON `null`: legacy archive data does not
+establish complete collection coverage or a verified successful run. Null is
+not zero. A missing archive remains an actionable error (HTTP 503); it is
+never created by this read. Without `--local`, `tefas status TLY` still
+fetches live fund status.
+
 ## Call the legacy live HTTP API
 
 In a separate terminal, run `tefas serve --addr 127.0.0.1:8787` (the default

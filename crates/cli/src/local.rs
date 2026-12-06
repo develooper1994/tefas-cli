@@ -153,14 +153,22 @@ impl PriceQuery {
     }
 }
 
-fn query(db: &Path, args: PriceQuery) -> Result<Value, LocalError> {
+fn reader(db: &Path) -> Result<Archive, LocalError> {
     match std::fs::metadata(db) {
         Ok(info) if info.is_file() => {}
         Err(e) if e.kind() == ErrorKind::NotFound => return Err(LocalError::MissingArchive),
         _ => return Err(LocalError::Archive),
     }
-    let archive = Archive::open_read_only(db).map_err(|_| LocalError::Archive)?;
-    let rows = archive
+    Archive::open_read_only(db).map_err(|_| LocalError::Archive)
+}
+
+fn archive_path(db: Option<PathBuf>) -> PathBuf {
+    db.or_else(|| std::env::var_os("TEFAS_DB").map(PathBuf::from))
+        .unwrap_or_else(|| PathBuf::from("tefas.sqlite"))
+}
+
+fn query(db: &Path, args: PriceQuery) -> Result<Value, LocalError> {
+    let rows = reader(db)?
         .bounded_price_series(&args.symbol, args.from, args.to)
         .map_err(|_| LocalError::Archive)?
         .ok_or(LocalError::RowLimit)?;
@@ -190,13 +198,38 @@ pub fn query_cli(global: &GlobalArgs, action: LocalQuery) -> anyhow::Result<()> 
     Ok(())
 }
 
+fn status(db: &Path) -> Result<Value, LocalError> {
+    // Check the archive shape without scanning rows. Neither price snapshots nor the
+    // legacy runs table prove collection coverage or successful completion.
+    reader(db)?
+        .query_json(
+            "SELECT p.code, p.date, p.price, f.name, r.started, r.kind, r.detail
+             FROM prices p, funds f, runs r LIMIT 0",
+            1,
+        )
+        .map_err(|_| LocalError::Archive)?;
+    Ok(json!({
+        "api_version": "v1",
+        "dataset": DATASET,
+        "source": "local",
+        "coverage_days": null,
+        "last_run": null,
+    }))
+}
+
+pub fn status_cli(global: &GlobalArgs, db: Option<PathBuf>) -> anyhow::Result<()> {
+    let value = status(&archive_path(db)).map_err(LocalError::cli)?;
+    println!("{}", json_to_text(global.pretty, &value)?);
+    Ok(())
+}
+
 pub fn capabilities() -> Value {
     json!({
         "product": "tefas",
         "api_version": "v1",
         "read_source": "local",
         "datasets": [DATASET],
-        "operations": ["getCapabilities", "queryPrices"],
+        "operations": ["getCapabilities", "queryPrices", "getStatus"],
     })
 }
 
@@ -219,6 +252,14 @@ async fn get_prices(
     }
 }
 
+async fn get_status(State(db): State<PathBuf>) -> Response {
+    match tokio::task::spawn_blocking(move || status(&db)).await {
+        Ok(Ok(value)) => Json(value).into_response(),
+        Ok(Err(error)) => error.response(),
+        Err(_) => LocalError::Archive.response(),
+    }
+}
+
 async fn reject_method() -> Response {
     LocalError::Method.response()
 }
@@ -230,15 +271,14 @@ fn router(db: PathBuf) -> Router {
             get(|| async { Json(capabilities()) }).head(reject_method),
         )
         .route("/v1/datasets/prices", get(get_prices).head(reject_method))
+        .route("/v1/status", get(get_status).head(reject_method))
         .method_not_allowed_fallback(reject_method)
         .fallback(|| async { LocalError::NotFound.response() })
         .with_state(db)
 }
 
 pub async fn serve(db: Option<PathBuf>, addr: &str, quiet: bool) -> anyhow::Result<()> {
-    let db = db
-        .or_else(|| std::env::var_os("TEFAS_DB").map(PathBuf::from))
-        .unwrap_or_else(|| PathBuf::from("tefas.sqlite"));
+    let db = archive_path(db);
     let addr: SocketAddr = addr.parse()?;
     anyhow::ensure!(
         addr.ip().is_loopback(),
