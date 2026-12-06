@@ -19,27 +19,19 @@
 //! # Usage
 //!
 //! ```no_run
-//! use tefas::http::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
-//! use tefas::http::config::{HttpBackend, RetryConfig, TlsConfig, TlsBackend};
+//! use tefas::http::{NetworkClient, NetworkClientConfig};
+//! use tefas::http::config::{HttpBackend, RetryConfig, TlsBackend};
 //!
 //! # #[tokio::main]
 //! # async fn main() -> anyhow::Result<()> {
-//! let cfg = NetworkClientConfig {
-//!     timeout_secs: 25,
-//!     base_url: "https://example.com".to_string(),
-//!     backend: HttpBackend::Reqwest,
-//!     retry: RetryConfig::default(),
-//!     tls: TlsConfig { backend: TlsBackend::NativeTls, timeout_ms: None },
-//!     auth: NetworkAuthConfig {
-//!         token: None,
-//!         cookies_file: None,
-//!         user_agent: "curl/8.5.0".to_string(),
-//!         referer: "https://example.com".to_string(),
-//!         impcurl_impersonate: None,
-//!         skip_preflight: false,
-//!     },
-//!     proxy: None,
-//! };
+//! let mut cfg = NetworkClientConfig::default();
+//! cfg.timeout_secs = 25;
+//! cfg.base_url = "https://example.com".to_string();
+//! cfg.backend = HttpBackend::Reqwest;
+//! cfg.retry = RetryConfig::default();
+//! cfg.tls.backend = TlsBackend::NativeTls;
+//! cfg.auth.user_agent = "curl/8.5.0".to_string();
+//! cfg.auth.referer = "https://example.com".to_string();
 //! let client = NetworkClient::from_config(cfg)?;
 //! let json = client.get_json("https://example.com/api").await?;
 //! # Ok(())
@@ -120,6 +112,7 @@ struct NetworkClientInner {
 }
 
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct NetworkAuthConfig {
     pub token: Option<String>,
     pub cookies_file: Option<String>,
@@ -130,6 +123,7 @@ pub struct NetworkAuthConfig {
 }
 
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct NetworkClientConfig {
     pub timeout_secs: u64,
     pub base_url: String,
@@ -164,6 +158,20 @@ impl From<&AppConfig> for NetworkClientConfig {
             },
             proxy: value.proxy.clone(),
         }
+    }
+}
+
+impl Default for NetworkClientConfig {
+    /// Same defaults as [`AppConfig::default`].
+    fn default() -> Self {
+        Self::from(&AppConfig::default())
+    }
+}
+
+impl Default for NetworkAuthConfig {
+    /// Same defaults as [`crate::config::AuthConfig::default`].
+    fn default() -> Self {
+        NetworkClientConfig::default().auth
     }
 }
 
@@ -1009,26 +1017,14 @@ impl NetworkClient {
     ///
     /// # Example
     /// ```no_run
-    /// # use tefas::http::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
-    /// # use tefas::http::config::{HttpBackend, RetryConfig, TlsConfig};
+    /// # use tefas::http::{NetworkClient, NetworkClientConfig};
+    /// # use tefas::http::config::HttpBackend;
     /// # #[tokio::main]
     /// # async fn main() -> anyhow::Result<()> {
-    /// let cfg = NetworkClientConfig {
-    ///     timeout_secs: 25,
-    ///     base_url: "https://example.com".to_string(),
-    ///     backend: HttpBackend::Reqwest,
-    ///     retry: RetryConfig::default(),
-    ///     tls: TlsConfig::default(),
-    ///     auth: NetworkAuthConfig {
-    ///         token: None,
-    ///         cookies_file: None,
-    ///         user_agent: "curl/8.5.0".to_string(),
-    ///         referer: "https://example.com".to_string(),
-    ///         impcurl_impersonate: None,
-    ///         skip_preflight: false,
-    ///     },
-    ///     proxy: None,
-    /// };
+    /// let mut cfg = NetworkClientConfig::default();
+    /// cfg.backend = HttpBackend::Reqwest;
+    /// cfg.base_url = "https://example.com".to_string();
+    /// cfg.auth.user_agent = "curl/8.5.0".to_string();
     /// let client = NetworkClient::from_config(cfg)?;
     /// let html = client
     ///     .fetch_postback(

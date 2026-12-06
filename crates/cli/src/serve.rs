@@ -218,10 +218,7 @@ async fn fund_page(State(state): State<Shared>, Path(code): Path<String>) -> Res
             "fund code must be 1-8 letters/digits",
         );
     }
-    let jobs = vec![FundpageJob {
-        code: code.clone(),
-        html_save_dest: None,
-    }];
+    let jobs = vec![FundpageJob::new(code.clone(), None)];
     let mut results = run_fundpage_batch(&state.client, &state.base_url, jobs, 1, 1, true).await;
     match results.pop() {
         Some((_, Ok(value))) => Json(value).into_response(),

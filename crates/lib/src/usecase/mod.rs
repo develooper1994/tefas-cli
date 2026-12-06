@@ -1,6 +1,7 @@
 use crate::domain::QueryOperationName;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct QueryBatchRequest {
     pub operations: Vec<QueryOperationName>,
     pub requested_concurrency: Option<usize>,
@@ -27,6 +28,7 @@ impl QueryBatchRequest {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct QueryBatchPlan {
     pub operations: Vec<QueryOperationName>,
     pub concurrency: usize,
@@ -40,6 +42,7 @@ pub fn build_query_batch_plan(request: QueryBatchRequest) -> QueryBatchPlan {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FundpageBatchRequest {
     pub codes: Vec<String>,
     pub requested_concurrency: Option<usize>,
@@ -59,6 +62,7 @@ impl FundpageBatchRequest {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FundpageBatchPlan {
     pub codes: Vec<String>,
     pub concurrency: usize,
@@ -73,6 +77,7 @@ pub fn build_fundpage_batch_plan(request: FundpageBatchRequest) -> FundpageBatch
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FetchBatchRequest {
     pub urls: Vec<String>,
     pub requested_concurrency: Option<usize>,
@@ -100,6 +105,7 @@ impl FetchBatchRequest {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct FetchBatchPlan {
     pub urls: Vec<String>,
     pub concurrency: usize,

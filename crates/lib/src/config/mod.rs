@@ -20,11 +20,11 @@
 //! ```rust
 //! use tefas::config::{AppConfig, HttpBackend, TlsBackend, TlsConfig};
 //!
-//! let cfg = AppConfig {
-//!     backend: HttpBackend::Hyper,
-//!     tls: TlsConfig { backend: TlsBackend::NativeTls, timeout_ms: Some(5_000) },
-//!     ..AppConfig::with_defaults()
-//! };
+//! let mut cfg = AppConfig::with_defaults();
+//! cfg.backend = HttpBackend::Hyper;
+//! cfg.tls = TlsConfig::default();
+//! cfg.tls.backend = TlsBackend::NativeTls;
+//! cfg.tls.timeout_ms = Some(5_000);
 //! ```
 
 use serde::{Deserialize, Serialize};
@@ -49,6 +49,7 @@ pub const DEFAULT_REFERER: &str = "https://www.tefas.gov.tr/tr/fon-karsilastirma
 ///
 /// See [`AppConfig::auth`].
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AuthConfig {
     /// Optional `Authorization: Bearer <token>` value.
     pub token: Option<String>,
@@ -104,13 +105,13 @@ impl Default for AuthConfig {
 /// ```rust
 /// use tefas::config::{AppConfig, HttpBackend, TlsConfig, TlsBackend};
 ///
-/// let cfg = AppConfig {
-///     backend: HttpBackend::Reqwest,
-///     tls: TlsConfig { backend: TlsBackend::Rustls, timeout_ms: None },
-///     ..AppConfig::with_defaults()
-/// };
+/// let mut cfg = AppConfig::with_defaults();
+/// cfg.backend = HttpBackend::Reqwest;
+/// cfg.tls = TlsConfig::default();
+/// cfg.tls.backend = TlsBackend::Rustls;
 /// ```
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct AppConfig {
     /// Maximum total request duration in seconds.
     pub timeout_secs: u64,

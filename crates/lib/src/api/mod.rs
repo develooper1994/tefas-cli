@@ -101,6 +101,7 @@ mod operation {
 
     /// Endpoint URL path and Referer header for a single Takasbank operation.
     #[derive(Debug, Clone, PartialEq, Eq)]
+    #[non_exhaustive]
     pub struct OperationSpec {
         /// API endpoint path (e.g. `/api/funds/fonBilgiGetir`) or a full URL
         /// for external services (e.g. `https://api.accessiblee.com/…`).
@@ -574,6 +575,7 @@ mod fund_summary {
     use serde_json::Value;
 
     #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+    #[non_exhaustive]
     pub struct FundSummary {
         pub fund_name: Option<String>,
         pub fund_code: Option<String>,
@@ -623,6 +625,7 @@ mod typed_payloads {
     use serde::{Deserialize, Serialize};
 
     #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+    #[non_exhaustive]
     pub struct DateRange {
         #[serde(rename = "basTarih")]
         pub bas_tarih: Option<String>,
@@ -631,6 +634,7 @@ mod typed_payloads {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    #[non_exhaustive]
     pub struct FundBilgiGetirPayload {
         #[serde(rename = "dil")]
         pub dil: String,
@@ -650,6 +654,7 @@ mod typed_payloads {
     /// Payload for `fonProfilDtyGetir`. The site sends `dil`, `fonKodu` and
     /// `periyod`; the comparison-fund keys (`kf1kod`..`kf5kod`) are optional.
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    #[non_exhaustive]
     pub struct FundProfilDtyGetirPayload {
         #[serde(rename = "fonKodu")]
         pub fon_kodu: String,
@@ -690,6 +695,7 @@ mod typed_payloads {
     /// `donem1a`/`donem3a`/... keys are ignored by the server and make it
     /// return `resultList: null`.
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    #[non_exhaustive]
     pub struct FundFilter {
         #[serde(rename = "dil")]
         pub dil: String,

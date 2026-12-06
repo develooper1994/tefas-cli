@@ -4,12 +4,14 @@ use std::fs;
 use std::path::Path;
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum ImageOutputFormat {
     Png,
     Jpeg,
 }
 
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct ImageConvertStats {
     pub wrote: usize,
     pub skipped: usize,
@@ -17,6 +19,7 @@ pub struct ImageConvertStats {
 }
 
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct ImageRecord {
     pub name: String,
     pub base64_payload: String,

@@ -21,6 +21,7 @@ pub struct TefasClient {
 }
 
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct FundpageRunOptions {
     pub network_concurrency: Option<usize>,
     pub parse_concurrency: Option<usize>,

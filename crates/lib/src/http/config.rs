@@ -6,6 +6,7 @@ pub const DEFAULT_RETRY_BACKOFF_MS: u64 = 400;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum HttpBackend {
     Wreq,
     Reqwest,
@@ -15,6 +16,7 @@ pub enum HttpBackend {
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Eq, PartialEq, Default)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum TlsBackend {
     #[default]
     Rustls,
@@ -23,6 +25,7 @@ pub enum TlsBackend {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct TlsConfig {
     pub backend: TlsBackend,
     pub timeout_ms: Option<u64>,
@@ -38,6 +41,7 @@ impl Default for TlsConfig {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct RetryConfig {
     pub count: u32,
     pub backoff_ms: u64,

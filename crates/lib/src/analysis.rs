@@ -165,6 +165,7 @@ impl<'a> Fetcher<'a> {
 
 /// One day of a price series.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct PricePoint {
     pub date: String,
     pub price: f64,
@@ -220,6 +221,7 @@ fn s(v: &Value, k: &str) -> String {
 
 /// Return periods the returns table provides.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Period {
     M1,
     M3,
@@ -282,6 +284,7 @@ impl Period {
 
 /// Structured fund filter. Every field is optional; empty = all funds.
 #[derive(Debug, Clone, Default, PartialEq)]
+#[non_exhaustive]
 pub struct ScreenQuery {
     /// `YAT`, `EMK` or `BYF`; `None` = `YAT`.
     pub fund_type: Option<String>,
@@ -506,6 +509,7 @@ fn period_in(t: &str) -> Option<Period> {
 
 /// One screened fund.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct FundRow {
     pub code: String,
     pub name: String,
@@ -841,6 +845,7 @@ pub fn real_return_table(
 // ── Money flows ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Platform {
     Tefas,
     Befas,

@@ -275,10 +275,7 @@ impl Server {
             }
             "fund_page" => {
                 let code = need("code")?.trim().to_uppercase();
-                let jobs = vec![tefas::FundpageJob {
-                    code,
-                    html_save_dest: None,
-                }];
+                let jobs = vec![tefas::FundpageJob::new(code, None)];
                 let mut r =
                     tefas::run_fundpage_batch(&self.client, &self.base_url, jobs, 1, 1, true).await;
                 match r.pop() {
@@ -365,11 +362,11 @@ impl Server {
                     .ok_or_else(|| anyhow::anyhow!("missing `holdings`"))?
                     .iter()
                     .filter_map(|h| {
-                        Some(tefas::portfolio::Holding {
-                            code: h.get("code")?.as_str()?.trim().to_uppercase(),
-                            quantity: h.get("quantity")?.as_f64()?,
-                            cost: h.get("cost").and_then(Value::as_f64),
-                        })
+                        Some(tefas::portfolio::Holding::new(
+                            h.get("code")?.as_str()?.trim().to_uppercase(),
+                            h.get("quantity")?.as_f64()?,
+                            h.get("cost").and_then(Value::as_f64),
+                        ))
                     })
                     .collect();
                 let drop = a.get("drop").and_then(Value::as_f64).unwrap_or(5.0);

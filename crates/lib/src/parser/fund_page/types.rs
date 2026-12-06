@@ -13,6 +13,7 @@ use serde_json::Value;
 /// groups — for example Next.js RSC fast-path fields, page-level identifiers, and any
 /// additional key/value pairs that do not belong to a structured section.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FundPageMeta {
     /// Raw JSON object.  Keys and values vary per page version.
     pub fields: Value,
@@ -23,6 +24,7 @@ pub struct FundPageMeta {
 /// Wraps the `(grouped, meta)` tuple from [`parse_document`][super::parse_document] and
 /// gives each component a descriptive name.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FundPageOutput {
     /// Grouped fund data with sections: `indicator`, `profile`, `return`, `history`.
     pub data: Value,

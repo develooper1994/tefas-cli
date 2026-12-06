@@ -15,6 +15,7 @@ use crate::fundstatus::fund_changes;
 
 /// A disclosure to mark on a timeline.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct KapEvent {
     /// `YYYY-MM-DD`
     pub date: String,

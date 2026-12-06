@@ -12,10 +12,21 @@ use crate::{NetworkClient, parse_document};
 // ── Fundpage ──────────────────────────────────────────────────────────────────
 
 /// A single fund-page fetch+parse job.
+#[non_exhaustive]
 pub struct FundpageJob {
     pub code: String,
     /// If set, raw HTML is written to this path after fetching.
     pub html_save_dest: Option<PathBuf>,
+}
+
+impl FundpageJob {
+    /// Job for one fund code; `html_save_dest` optionally saves the raw page.
+    pub fn new(code: impl Into<String>, html_save_dest: Option<PathBuf>) -> Self {
+        Self {
+            code: code.into(),
+            html_save_dest,
+        }
+    }
 }
 
 /// Fetch and parse fund pages in bounded-parallel fashion.
@@ -165,6 +176,7 @@ pub async fn run_fundpage_batch(
 // ── Query ─────────────────────────────────────────────────────────────────────
 
 /// A single API query job, fully resolved from a CLI `Operation` or `OperationOld`.
+#[non_exhaustive]
 pub struct QueryJob {
     /// Original index used to restore result order.
     pub idx: usize,
@@ -176,6 +188,25 @@ pub struct QueryJob {
     pub referer: &'static str,
     /// Default payload for this operation (will be overridden by set_overrides / custom_payload).
     pub default_payload: Value,
+}
+
+impl QueryJob {
+    /// Job for one API call; `idx` is the position in the output.
+    pub fn new(
+        idx: usize,
+        name: impl Into<String>,
+        url: impl Into<String>,
+        referer: &'static str,
+        default_payload: Value,
+    ) -> Self {
+        Self {
+            idx,
+            name: name.into(),
+            url: url.into(),
+            referer,
+            default_payload,
+        }
+    }
 }
 
 /// Execute API query jobs in bounded-parallel fashion.

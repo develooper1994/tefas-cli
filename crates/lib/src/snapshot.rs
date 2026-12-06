@@ -35,6 +35,7 @@ const STORED_ARRAY_SAMPLE: usize = 5;
 
 /// Outcome of a single endpoint call during record/verify.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EndpointStatus {
     /// Answered with data and (for verify) the same structure as recorded.
     Ok,
@@ -59,6 +60,7 @@ impl EndpointStatus {
 
 /// One line of a record/verify report.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct EndpointReport {
     pub name: String,
     pub endpoint: String,
@@ -85,6 +87,7 @@ impl EndpointReport {
 
 /// Options for [`record`].
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct RecordOptions {
     /// Keep complete arrays in `response.json` instead of the first few items.
     pub full: bool,
@@ -92,6 +95,7 @@ pub struct RecordOptions {
 
 /// Options for [`verify`].
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct VerifyOptions {
     /// Send today's default payload instead of the recorded one.
     pub fresh_payload: bool,

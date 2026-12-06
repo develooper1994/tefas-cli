@@ -9,10 +9,22 @@ use crate::fundstatus::fund_status;
 
 /// One position: units held and (optionally) the average cost per unit.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Holding {
     pub code: String,
     pub quantity: f64,
     pub cost: Option<f64>,
+}
+
+impl Holding {
+    /// A position of `quantity` units of `code`, optionally with its unit cost.
+    pub fn new(code: impl Into<String>, quantity: f64, cost: Option<f64>) -> Self {
+        Self {
+            code: code.into(),
+            quantity,
+            cost,
+        }
+    }
 }
 
 /// Parse a portfolio file. Either JSON (`[{"code":"TLY","quantity":10,

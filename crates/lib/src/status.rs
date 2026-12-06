@@ -27,6 +27,7 @@ use crate::NetworkClient;
 
 /// Platform status from `getFplFonList`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum PlatformStatus {
     /// `AKTİF`: listed and tradable on TEFAS.
     Active,
@@ -100,6 +101,7 @@ pub fn fold(s: &str) -> String {
 
 /// Buy/sell state read from the fund page's "Platform İşlem Durumu" text.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub struct TradingState {
     /// Original text as shown on the site.
     pub text: String,
@@ -206,6 +208,7 @@ pub fn parse_trading_text(text: &str) -> TradingState {
 
 /// One row of `getFplFonList`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct PlatformListing {
     pub code: String,
     pub name: String,
@@ -306,6 +309,7 @@ pub async fn fetch_all_platform_lists(
 
 /// A fund as known at capture time.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct FundEntry {
     pub name: String,
     pub fund_type: Option<String>,
@@ -317,6 +321,7 @@ pub struct FundEntry {
 
 /// Every known fund at one point in time, keyed by code.
 #[derive(Debug, Clone, Default, PartialEq)]
+#[non_exhaustive]
 pub struct FundRegistry {
     pub captured_at: String,
     pub funds: BTreeMap<String, FundEntry>,
@@ -462,6 +467,7 @@ pub async fn fetch_registry(client: &NetworkClient, base_url: &str) -> crate::Re
 
 /// A difference between two registry captures.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum FundChange {
     Added {
         code: String,

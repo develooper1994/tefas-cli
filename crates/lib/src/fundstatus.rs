@@ -93,6 +93,7 @@ pub async fn fund_list(
 }
 
 /// Outcome of comparing the live fund registry against a saved one.
+#[non_exhaustive]
 pub struct ChangeReport {
     pub previous_capture: Option<String>,
     pub current_capture: String,

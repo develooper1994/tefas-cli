@@ -2,12 +2,14 @@ use serde::{Deserialize, Serialize};
 use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FundIdentity {
     pub code: String,
     pub isin: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FundProfile {
     pub identity: FundIdentity,
     pub name: Option<String>,
@@ -18,6 +20,7 @@ pub struct FundProfile {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct FundReturns {
     pub daily_pct: Option<f64>,
     pub one_month_pct: Option<f64>,
@@ -42,6 +45,7 @@ impl QueryOperationName {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DomainError {
     Parse(String),
     Network(String),
