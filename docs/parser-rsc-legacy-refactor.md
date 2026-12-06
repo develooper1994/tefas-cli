@@ -1,6 +1,6 @@
 # Parser RSC/Legacy Refactor Outline
 
-Bu belge, [../crates/parser/src/fund_page/mod.rs](../crates/parser/src/fund_page/mod.rs) icindeki `parse_html_text` akisini daha net iki parser yoluna ayirmak icin mimari taslagi tarif eder.
+Bu belge, [../crates/lib/src/parser/fund_page/mod.rs](../crates/lib/src/parser/fund_page/mod.rs) icindeki `parse_html_text` akisini daha net iki parser yoluna ayirmak icin mimari taslagi tarif eder.
 
 ## Problem Tanimi
 
@@ -176,8 +176,8 @@ Bu siralama onemli. Daha onceki regress'lar, yapi ve mikro-opt denemelerinin ayn
 
 Refactor boyunca asgari guvence:
 
-- `cargo test -p tefas-parser`
-- `cargo test -p tefas-parser --test compare_datasets compare_fundpage_datasets`
+- `cargo test -p tefas --lib parser::`
+- `cargo test -p tefas --test compare_datasets compare_fundpage_datasets`
 - gerekirse tum fixture parse turu
 
 Refactor parity-safe olduktan sonra remote perf karsilastirmasi yapilmali.

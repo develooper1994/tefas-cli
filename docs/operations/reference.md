@@ -120,7 +120,7 @@ Aşağıdaki bayraklar artık yoktur (subcommand'larla değiştirildi):
 - `--impcurl-impersonate` → `--impersonate`
 - `--image-output-dir` → `logo --outdir`
 - `--image-format` → `logo --format`
-- `--testresponse` → kaldırıldı (fixture testler doğrudan `tefas-network`'te yapılır)
+- `--testresponse` → kaldırıldı (fixture testler doğrudan `tefas::http` modülünde yapılır)
 - `--takasbank`, `--fundinfo`, `--fonbilgigetir`, `--backend`, `--dboperation` → kaldırıldı
 
 ## Related

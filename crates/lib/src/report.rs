@@ -14,11 +14,14 @@ use crate::fundstatus::fund_changes;
 // ── KAP events ──────────────────────────────────────────────────────────────
 
 /// A disclosure to mark on a timeline.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
+#[non_exhaustive]
 pub struct KapEvent {
     /// `YYYY-MM-DD`
     pub date: String,
+    /// Disclosure title.
     pub title: String,
+    /// URL of the disclosure, if any.
     pub link: Option<String>,
 }
 
@@ -270,7 +273,7 @@ pub async fn bulletin(
     update_registry: bool,
     kap: &[KapEvent],
     top: usize,
-) -> anyhow::Result<(Value, String)> {
+) -> crate::Result<(Value, String)> {
     let f = Fetcher::new(client, base_url);
     let today = Local::now().date_naive();
     let to = today - Duration::days(1);

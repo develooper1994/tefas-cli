@@ -21,7 +21,7 @@ env:
 
 jobs:
   miri:
-    name: Miri (tefas-parser, tefas-api)
+    name: Miri (tefas parser + api)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -46,7 +46,7 @@ jobs:
         env:
           # Tests read fixture files from disk.
           MIRIFLAGS: -Zmiri-disable-isolation
-        run: cargo miri test --locked -p tefas-parser -p tefas-api --lib
+        run: "cargo miri test --locked -p tefas --no-default-features --lib -- parser:: api::"
 
   asan:
     name: AddressSanitizer + LeakSanitizer
@@ -79,4 +79,4 @@ jobs:
       - name: Unit tests under ASan
         run: >
           cargo test --locked --target x86_64-unknown-linux-gnu
-          -p tefas-parser -p tefas-api -p tefas --no-default-features --lib
+          -p tefas --no-default-features --lib

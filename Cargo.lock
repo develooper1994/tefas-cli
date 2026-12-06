@@ -2496,36 +2496,40 @@ dependencies = [
 
 [[package]]
 name = "tefas"
-version = "0.2.0"
+version = "1.0.0-rc.1"
 dependencies = [
+ "aho-corasick",
  "anyhow",
+ "base64 0.22.1",
+ "bytes",
  "chrono",
  "clap",
+ "criterion",
+ "dirs",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-rustls",
+ "hyper-tls",
+ "hyper-util",
+ "image",
+ "once_cell",
+ "regex",
+ "reqwest",
  "rusqlite",
- "serde_json",
- "tefas-api",
- "tefas-config",
- "tefas-domain",
- "tefas-media",
- "tefas-network",
- "tefas-parser",
- "tefas-usecase",
- "tokio",
-]
-
-[[package]]
-name = "tefas-api"
-version = "0.2.0"
-dependencies = [
- "chrono",
- "clap",
+ "rustls",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "url",
+ "wreq",
 ]
 
 [[package]]
 name = "tefas-cli"
-version = "0.2.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -2541,114 +2545,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "tefas-config"
-version = "0.2.0"
-dependencies = [
- "serde",
- "tefas-http-config",
-]
-
-[[package]]
-name = "tefas-domain"
-version = "0.2.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "tefas-ffi"
-version = "0.2.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "anyhow",
- "clap",
  "serde_json",
  "tefas",
 ]
 
 [[package]]
-name = "tefas-http-client"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "bytes",
- "dirs",
- "http",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-tls",
- "hyper-util",
- "reqwest",
- "rustls",
- "serde_json",
- "tefas-config",
- "tefas-http-config",
- "tokio",
- "tracing",
- "url",
- "wreq",
-]
-
-[[package]]
-name = "tefas-http-config"
-version = "0.2.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "tefas-image-util"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
-]
-
-[[package]]
-name = "tefas-media"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
- "serde_json",
- "tefas-image-util",
-]
-
-[[package]]
-name = "tefas-network"
-version = "0.2.0"
-dependencies = [
- "tefas-http-client",
-]
-
-[[package]]
-name = "tefas-parser"
-version = "0.2.0"
-dependencies = [
- "aho-corasick",
- "criterion",
- "once_cell",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "tefas-tools"
-version = "0.2.0"
+version = "1.0.0-rc.1"
 dependencies = [
  "anyhow",
  "reqwest",
  "tokio",
-]
-
-[[package]]
-name = "tefas-usecase"
-version = "0.2.0"
-dependencies = [
- "tefas-domain",
 ]
 
 [[package]]
@@ -3463,8 +3374,7 @@ dependencies = [
  "flate2",
  "libfuzzer-sys",
  "serde_json",
- "tefas-network",
- "tefas-parser",
+ "tefas",
  "tefas-tools",
  "tokio",
 ]

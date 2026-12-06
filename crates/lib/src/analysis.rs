@@ -22,6 +22,7 @@ pub struct Fetcher<'a> {
 }
 
 impl<'a> Fetcher<'a> {
+    /// Create a fetcher for `client`; trailing slashes of `base_url` are trimmed.
     pub fn new(client: &'a NetworkClient, base_url: &str) -> Self {
         Self {
             client,
@@ -29,16 +30,18 @@ impl<'a> Fetcher<'a> {
         }
     }
 
+    /// The underlying network client.
     pub fn client(&self) -> &NetworkClient {
         self.client
     }
 
+    /// Base URL without a trailing slash.
     pub fn base_url(&self) -> &str {
         &self.base_url
     }
 
     /// Run `op` with its default payload, overriding the fields in `overrides`.
-    pub async fn op(&self, op: Operation, overrides: Value) -> anyhow::Result<Value> {
+    pub async fn op(&self, op: Operation, overrides: Value) -> crate::Result<Value> {
         let mut payload = op.default_payload();
         if let (Some(dst), Value::Object(src)) = (payload.as_object_mut(), overrides) {
             for (k, v) in src {
@@ -57,7 +60,7 @@ impl<'a> Fetcher<'a> {
     }
 
     /// Return table for every fund of `fund_type` (TEFAS and non-TEFAS).
-    pub async fn returns(&self, fund_type: &str) -> anyhow::Result<Vec<Value>> {
+    pub async fn returns(&self, fund_type: &str) -> crate::Result<Vec<Value>> {
         let v = self
             .op(
                 Operation::FonGetiriBazliBilgiGetir,
@@ -68,7 +71,7 @@ impl<'a> Fetcher<'a> {
     }
 
     /// Management fee / expense table for every fund of `fund_type`.
-    pub async fn fees(&self, fund_type: &str) -> anyhow::Result<Vec<Value>> {
+    pub async fn fees(&self, fund_type: &str) -> crate::Result<Vec<Value>> {
         let v = self
             .op(
                 Operation::FonYonetimBazliBilgiGetir,
@@ -83,7 +86,7 @@ impl<'a> Fetcher<'a> {
         &self,
         fund_type: &str,
         date: Option<&str>,
-    ) -> anyhow::Result<Vec<Value>> {
+    ) -> crate::Result<Vec<Value>> {
         let mut o = json!({"fonTipi": fund_type});
         if let Some(d) = date {
             o["basTarih"] = json!(d);
@@ -100,7 +103,7 @@ impl<'a> Fetcher<'a> {
         fund_type: &str,
         date: Option<&str>,
         to: Option<&str>,
-    ) -> anyhow::Result<Vec<Value>> {
+    ) -> crate::Result<Vec<Value>> {
         let mut o = json!({"fonTipi": fund_type});
         if let Some(d) = date {
             o["basTarih"] = json!(d);
@@ -111,7 +114,7 @@ impl<'a> Fetcher<'a> {
     }
 
     /// Daily price history of one fund for the last `months` months.
-    pub async fn price_history(&self, code: &str, months: u32) -> anyhow::Result<Vec<PricePoint>> {
+    pub async fn price_history(&self, code: &str, months: u32) -> crate::Result<Vec<PricePoint>> {
         let v = self
             .op(
                 Operation::FonFiyatBilgiGetir,
@@ -138,7 +141,7 @@ impl<'a> Fetcher<'a> {
         platform: Platform,
         year: i32,
         week: u32,
-    ) -> anyhow::Result<Vec<(String, f64)>> {
+    ) -> crate::Result<Vec<(String, f64)>> {
         let op = match platform {
             Platform::Tefas => Operation::GetFplFonTurBazliIslemHacmi,
             Platform::Befas => Operation::GetBefasFonTurBazliIslemHacmi,
@@ -164,9 +167,12 @@ impl<'a> Fetcher<'a> {
 }
 
 /// One day of a price series.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
+#[non_exhaustive]
 pub struct PricePoint {
+    /// Date of the price, `YYYY-MM-DD`.
     pub date: String,
+    /// Fund unit price in TRY.
     pub price: f64,
 }
 
@@ -190,6 +196,7 @@ pub fn num(v: &Value) -> Option<f64> {
     }
 }
 
+/// Parse a Turkish/English numeric string (`"1,50"`, `"%2.1"`, `"1.234,5"`); `"-"` and empty give `None`.
 pub fn parse_tr_number(s: &str) -> Option<f64> {
     let t: String = s
         .trim()
@@ -220,17 +227,26 @@ fn s(v: &Value, k: &str) -> String {
 
 /// Return periods the returns table provides.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[non_exhaustive]
 pub enum Period {
+    /// One month.
     M1,
+    /// Three months.
     M3,
+    /// Six months.
     M6,
+    /// Year to date.
     Ytd,
+    /// One year.
     Y1,
+    /// Three years.
     Y3,
+    /// Five years.
     Y5,
 }
 
 impl Period {
+    /// All periods, shortest first.
     pub const ALL: [Period; 7] = [
         Period::M1,
         Period::M3,
@@ -254,6 +270,7 @@ impl Period {
         }
     }
 
+    /// Short label such as `1m`, `3m`, `ytd`, `1y`.
     pub fn as_str(self) -> &'static str {
         match self {
             Period::M1 => "1m",
@@ -266,6 +283,7 @@ impl Period {
         }
     }
 
+    /// Parse a period label (`1m`, `3a`, `ytd`, `yilbasi`, `12ay`, ...); `None` if unknown.
     pub fn parse(s: &str) -> Option<Self> {
         match fold(s).replace(' ', "").as_str() {
             "1m" | "1a" | "1ay" => Some(Period::M1),
@@ -282,6 +300,7 @@ impl Period {
 
 /// Structured fund filter. Every field is optional; empty = all funds.
 #[derive(Debug, Clone, Default, PartialEq)]
+#[non_exhaustive]
 pub struct ScreenQuery {
     /// `YAT`, `EMK` or `BYF`; `None` = `YAT`.
     pub fund_type: Option<String>,
@@ -291,18 +310,26 @@ pub struct ScreenQuery {
     pub name: Option<String>,
     /// Founder code (e.g. `AKP`) or name substring.
     pub founder: Option<String>,
+    /// Minimum return per period, %; a fund must meet all of them.
     pub min_return: Vec<(Period, f64)>,
+    /// Maximum return per period, %; a fund must stay within all of them.
     pub max_return: Vec<(Period, f64)>,
     /// Maximum applied yearly management fee, %.
     pub max_fee: Option<f64>,
+    /// Only TEFAS-traded funds when `Some(true)`, only non-TEFAS when `Some(false)`; `None` = either.
     pub tefas: Option<bool>,
+    /// Minimum risk value (1-7).
     pub min_risk: Option<u8>,
+    /// Maximum risk value (1-7).
     pub max_risk: Option<u8>,
+    /// Period to sort by, descending; `None` = server order.
     pub sort: Option<Period>,
+    /// Maximum number of rows to return.
     pub limit: Option<usize>,
 }
 
 impl ScreenQuery {
+    /// Serialize the query to a JSON object.
     pub fn to_json(&self) -> Value {
         let ret = |v: &[(Period, f64)]| -> Value {
             v.iter()
@@ -505,14 +532,22 @@ fn period_in(t: &str) -> Option<Period> {
 }
 
 /// One screened fund.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct FundRow {
+    /// Fund code, e.g. `TLY`.
     pub code: String,
+    /// Fund name.
     pub name: String,
+    /// Fund category (`fonTurAciklama`).
     pub category: String,
+    /// Founder name, if known.
     pub founder: Option<String>,
+    /// Whether the fund is traded on TEFAS, if known.
     pub tefas: Option<bool>,
+    /// Risk value (1-7), if known.
     pub risk: Option<u8>,
+    /// Return per period, %; periods without data are absent.
     pub returns: BTreeMap<Period, f64>,
     /// Applied yearly management fee, %.
     pub fee: Option<f64>,
@@ -521,6 +556,7 @@ pub struct FundRow {
 }
 
 impl FundRow {
+    /// Serialize the row to a JSON object.
     pub fn to_json(&self) -> Value {
         json!({
             "code": self.code,
@@ -537,7 +573,7 @@ impl FundRow {
 }
 
 /// Returns + fees of every fund of `fund_type`, joined by code.
-pub async fn fund_table(f: &Fetcher<'_>, fund_type: &str) -> anyhow::Result<Vec<FundRow>> {
+pub async fn fund_table(f: &Fetcher<'_>, fund_type: &str) -> crate::Result<Vec<FundRow>> {
     let returns = f.returns(fund_type).await?;
     let fees: HashMap<String, Value> = f
         .fees(fund_type)
@@ -620,7 +656,7 @@ pub fn filter_table(table: Vec<FundRow>, q: &ScreenQuery) -> Vec<FundRow> {
 }
 
 /// Fetch the fund table for the query's fund type and filter it.
-pub async fn screen(f: &Fetcher<'_>, q: &ScreenQuery) -> anyhow::Result<Vec<FundRow>> {
+pub async fn screen(f: &Fetcher<'_>, q: &ScreenQuery) -> crate::Result<Vec<FundRow>> {
     let ty = q.fund_type.as_deref().unwrap_or("YAT");
     Ok(filter_table(fund_table(f, ty).await?, q))
 }
@@ -675,6 +711,7 @@ pub const ASSET_LABELS: &[(&str, &str)] = &[
     ("t", "Diğer"),
 ];
 
+/// Turkish label of an asset-allocation code; unknown codes are returned unchanged.
 pub fn asset_label(code: &str) -> String {
     ASSET_LABELS
         .iter()
@@ -723,7 +760,7 @@ pub async fn similar(
     top: usize,
     cheaper_only: bool,
     with: &[String],
-) -> anyhow::Result<Value> {
+) -> crate::Result<Value> {
     let code = code.trim().to_uppercase();
     let mut alloc_rows = Vec::new();
     let mut table = Vec::new();
@@ -738,7 +775,9 @@ pub async fn similar(
         }
     }
     let Some(ty) = target_type else {
-        anyhow::bail!("{code}: no portfolio allocation found (YAT/EMK/BYF)");
+        return Err(crate::Error::NotFound(format!(
+            "{code}: no portfolio allocation found (YAT/EMK/BYF)"
+        )));
     };
     let info: HashMap<&str, &FundRow> = table.iter().map(|r| (r.code.as_str(), r)).collect();
     let allocs: Vec<(String, String, BTreeMap<String, f64>)> = alloc_rows
@@ -839,12 +878,17 @@ pub fn real_return_table(
 // ── Money flows ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+/// Trading platform of the money-flow statistics.
 pub enum Platform {
+    /// TEFAS (investment funds).
     Tefas,
+    /// BEFAS (pension funds).
     Befas,
 }
 
 impl Platform {
+    /// Parse a platform name (`tefas`/`fpl`, `befas`/`bes`); `None` if unknown.
     pub fn parse(s: &str) -> Option<Self> {
         match fold(s).as_str() {
             "tefas" | "fpl" => Some(Self::Tefas),
@@ -852,6 +896,7 @@ impl Platform {
             _ => None,
         }
     }
+    /// Lowercase platform name, `tefas` or `befas`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Tefas => "tefas",
@@ -905,7 +950,7 @@ pub async fn flows(
     f: &Fetcher<'_>,
     platform: Platform,
     week: Option<(i32, u32)>,
-) -> anyhow::Result<Value> {
+) -> crate::Result<Value> {
     let (y, w) = week.unwrap_or_else(|| previous_iso_week(Local::now().date_naive()));
     let (py, pw) = week_before(y, w);
     let cur = f.type_volumes(platform, y, w).await?;
@@ -926,7 +971,7 @@ pub async fn flows(
 // ── Graveyard ───────────────────────────────────────────────────────────────
 
 /// Closed (işleme kapalı) and passive funds grouped by founder and year.
-pub async fn graveyard(client: &NetworkClient, base_url: &str) -> anyhow::Result<Value> {
+pub async fn graveyard(client: &NetworkClient, base_url: &str) -> crate::Result<Value> {
     let lists = fetch_all_platform_lists(client, base_url).await?;
     let mut by_founder: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
     let mut by_year: BTreeMap<String, (usize, usize)> = BTreeMap::new();

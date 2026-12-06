@@ -1,17 +1,10 @@
 [workspace]
 members = [
     "xtask",
-    "crates/core",
-    "crates/domain",
-    "crates/usecase",
-    "crates/network",
-    "crates/api",
-    "crates/parser",
     "crates/lib",
     "crates/ffi",
     "crates/cli",
     "crates/tools",
-    "crates/media",
 ]
 default-members = [
     "crates/cli",
@@ -51,7 +44,7 @@ opt-level = 2
 inherits = "ProfileDebug"
 
 [workspace.package]
-version = "0.2.0"
+version = "1.0.0-rc.1"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT OR Apache-2.0"
@@ -63,6 +56,7 @@ categories = ["command-line-utilities", "web-programming::http-client"]
 [workspace.dependencies]
 aho-corasick = "1.1"
 anyhow = "1"
+thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 chrono = { version = "0.4" }
@@ -92,15 +86,5 @@ libfuzzer-sys = "0.4"
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
 
-http-config = { package = "tefas-http-config", version = "0.2.0", path = "crates/http-config" }
-http-client = { package = "tefas-http-client", version = "0.2.0", path = "crates/http-client", default-features = false }
-image-util = { package = "tefas-image-util", version = "0.2.0", path = "crates/image-util" }
-tefas-config = { version = "0.2.0", path = "crates/core" }
-tefas-domain = { version = "0.2.0", path = "crates/domain" }
-tefas-usecase = { version = "0.2.0", path = "crates/usecase" }
-tefas-network = { version = "0.2.0", path = "crates/network", default-features = false }
-tefas-api = { version = "0.2.0", path = "crates/api", default-features = false }
-tefas-parser = { version = "0.2.0", path = "crates/parser" }
-tefas-media = { version = "0.2.0", path = "crates/media" }
-tefas = { version = "0.2.0", path = "crates/lib", default-features = false }
-tefas-tools = { version = "0.2.0", path = "crates/tools" }
+tefas = { version = "1.0.0-rc.1", path = "crates/lib", default-features = false }
+tefas-tools = { version = "1.0.0-rc.1", path = "crates/tools" }

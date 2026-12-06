@@ -12,10 +12,22 @@ use crate::{NetworkClient, parse_document};
 // ── Fundpage ──────────────────────────────────────────────────────────────────
 
 /// A single fund-page fetch+parse job.
+#[non_exhaustive]
 pub struct FundpageJob {
+    /// Fund code, e.g. `TLY`.
     pub code: String,
     /// If set, raw HTML is written to this path after fetching.
     pub html_save_dest: Option<PathBuf>,
+}
+
+impl FundpageJob {
+    /// Job for one fund code; `html_save_dest` optionally saves the raw page.
+    pub fn new(code: impl Into<String>, html_save_dest: Option<PathBuf>) -> Self {
+        Self {
+            code: code.into(),
+            html_save_dest,
+        }
+    }
 }
 
 /// Fetch and parse fund pages in bounded-parallel fashion.
@@ -28,7 +40,7 @@ pub async fn run_fundpage_batch(
     fetch_concurrency: usize,
     parse_concurrency: usize,
     quiet: bool,
-) -> Vec<(String, anyhow::Result<Value>)> {
+) -> Vec<(String, crate::Result<Value>)> {
     let fetch_window = fetch_concurrency.max(1);
     let fetch_permits = Arc::new(Semaphore::new(fetch_window));
     let parse_workers = parse_concurrency.max(1);
@@ -158,12 +170,14 @@ pub async fn run_fundpage_batch(
                 )
             })
         })
+        .map(|(name, res)| (name, res.map_err(crate::Error::from)))
         .collect()
 }
 
 // ── Query ─────────────────────────────────────────────────────────────────────
 
 /// A single API query job, fully resolved from a CLI `Operation` or `OperationOld`.
+#[non_exhaustive]
 pub struct QueryJob {
     /// Original index used to restore result order.
     pub idx: usize,
@@ -177,6 +191,25 @@ pub struct QueryJob {
     pub default_payload: Value,
 }
 
+impl QueryJob {
+    /// Job for one API call; `idx` is the position in the output.
+    pub fn new(
+        idx: usize,
+        name: impl Into<String>,
+        url: impl Into<String>,
+        referer: &'static str,
+        default_payload: Value,
+    ) -> Self {
+        Self {
+            idx,
+            name: name.into(),
+            url: url.into(),
+            referer,
+            default_payload,
+        }
+    }
+}
+
 /// Execute API query jobs in bounded-parallel fashion.
 ///
 /// Returns `(idx, name, Value)` triples sorted by `idx`.
@@ -187,7 +220,7 @@ pub async fn run_query_batch(
     concurrency: usize,
     set_overrides: Vec<(String, Value)>,
     custom_payload: Option<Value>,
-) -> anyhow::Result<Vec<(usize, String, Value)>> {
+) -> crate::Result<Vec<(usize, String, Value)>> {
     let submit_window = concurrency.max(1);
     let overrides = Arc::new(set_overrides);
     let custom = custom_payload.map(Arc::new);
@@ -237,7 +270,7 @@ pub async fn run_fetch_batch(
     urls: Vec<String>,
     concurrency: usize,
     quiet: bool,
-) -> Vec<(String, anyhow::Result<String>)> {
+) -> Vec<(String, crate::Result<String>)> {
     let submit_window = concurrency.max(1);
     let len = urls.len();
     let mut ordered_results: Vec<Option<(String, anyhow::Result<String>)>> =
@@ -281,11 +314,13 @@ pub async fn run_fetch_batch(
                 )
             })
         })
+        .map(|(name, res)| (name, res.map_err(crate::Error::from)))
         .collect()
 }
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
+/// Insert each `(key, value)` override into `payload` if it is a JSON object; other payloads are left unchanged.
 pub fn apply_set_overrides(payload: &mut Value, overrides: &[(String, Value)]) {
     if let Value::Object(obj) = payload {
         for (k, v) in overrides {
@@ -364,12 +399,10 @@ fn spawn_fetch_task(
 ) {
     let client = client.clone();
     set.spawn(async move {
-        let result = if !quiet {
+        if !quiet {
             eprintln!("Fetching {}...", url);
-            client.fetch_text(&url).await
-        } else {
-            client.fetch_text(&url).await
-        };
+        }
+        let result = client.fetch_text(&url).await.map_err(anyhow::Error::from);
         (idx, url, result)
     });
 }

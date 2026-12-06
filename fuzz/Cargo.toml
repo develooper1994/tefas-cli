@@ -14,8 +14,6 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 serde_json = { version = "1", features = ["preserve_order"] }
-tefas-parser = { path = "../crates/parser" }
-tefas-http-client = { path = "../crates/http-client", default-features = false }
 tefas = { path = "../crates/lib", default-features = false }
 
 [profile.release]

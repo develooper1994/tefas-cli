@@ -8,7 +8,6 @@
 
 use std::path::PathBuf;
 
-use clap::ValueEnum;
 use serde_json::{Value, json};
 use tefas::analysis::{self, Fetcher, Period, Platform, ScreenQuery};
 use tefas::snapshot::{classify, find_operation};
@@ -247,7 +246,7 @@ impl Server {
         let need = |k: &str| arg_str(a, k).ok_or_else(|| anyhow::anyhow!("missing argument `{k}`"));
         Ok(match name {
             "list_operations" => json!({
-                "operations": Operation::value_variants()
+                "operations": Operation::ALL
                     .iter()
                     .copied()
                     .map(crate::serve::describe)
@@ -276,15 +275,12 @@ impl Server {
             }
             "fund_page" => {
                 let code = need("code")?.trim().to_uppercase();
-                let jobs = vec![tefas::FundpageJob {
-                    code,
-                    html_save_dest: None,
-                }];
+                let jobs = vec![tefas::FundpageJob::new(code, None)];
                 let mut r =
                     tefas::run_fundpage_batch(&self.client, &self.base_url, jobs, 1, 1, true).await;
                 match r.pop() {
                     Some((_, Ok(v))) => v,
-                    Some((_, Err(e))) => return Err(e),
+                    Some((_, Err(e))) => return Err(e.into()),
                     None => anyhow::bail!("no result"),
                 }
             }
@@ -366,11 +362,11 @@ impl Server {
                     .ok_or_else(|| anyhow::anyhow!("missing `holdings`"))?
                     .iter()
                     .filter_map(|h| {
-                        Some(tefas::portfolio::Holding {
-                            code: h.get("code")?.as_str()?.trim().to_uppercase(),
-                            quantity: h.get("quantity")?.as_f64()?,
-                            cost: h.get("cost").and_then(Value::as_f64),
-                        })
+                        Some(tefas::portfolio::Holding::new(
+                            h.get("code")?.as_str()?.trim().to_uppercase(),
+                            h.get("quantity")?.as_f64()?,
+                            h.get("cost").and_then(Value::as_f64),
+                        ))
                     })
                     .collect();
                 let drop = a.get("drop").and_then(Value::as_f64).unwrap_or(5.0);

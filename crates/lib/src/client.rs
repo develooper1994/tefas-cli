@@ -1,7 +1,6 @@
 use std::collections::HashSet;
 
 use anyhow::Context;
-use clap::ValueEnum;
 use serde_json::{Map, Value, json};
 
 use crate::{
@@ -22,9 +21,14 @@ pub struct TefasClient {
 }
 
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
+/// Options for running a batch of fund-page jobs.
 pub struct FundpageRunOptions {
+    /// Maximum concurrent network requests; `None` = default.
     pub network_concurrency: Option<usize>,
+    /// Maximum concurrent HTML parse tasks; `None` = default.
     pub parse_concurrency: Option<usize>,
+    /// Suppress progress output.
     pub quiet: bool,
 }
 
@@ -42,12 +46,12 @@ fn default_parse_concurrency() -> usize {
 
 impl TefasClient {
     /// Create a client using default AppConfig values.
-    pub fn from_defaults() -> anyhow::Result<Self> {
+    pub fn from_defaults() -> crate::Result<Self> {
         Self::new(AppConfig::default())
     }
 
     /// Create a client from defaults while overriding only the base URL.
-    pub fn from_base_url(base_url: impl Into<String>) -> anyhow::Result<Self> {
+    pub fn from_base_url(base_url: impl Into<String>) -> crate::Result<Self> {
         let cfg = AppConfig {
             base_url: base_url.into(),
             ..AppConfig::default()
@@ -56,7 +60,7 @@ impl TefasClient {
     }
 
     /// Create a high-level TEFAS client from application config.
-    pub fn new(cfg: AppConfig) -> anyhow::Result<Self> {
+    pub fn new(cfg: AppConfig) -> crate::Result<Self> {
         let client = NetworkClient::new(&cfg)?;
         let base_url = cfg.normalized_base_url().to_string();
         Ok(Self {
@@ -66,16 +70,18 @@ impl TefasClient {
         })
     }
 
+    /// The configuration this client was built with.
     pub fn config(&self) -> &AppConfig {
         &self.cfg
     }
 
+    /// The underlying network client.
     pub fn network_client(&self) -> &NetworkClient {
         &self.client
     }
 
     /// Optional preflight call before running network-heavy workflows.
-    pub async fn preflight(&self) -> anyhow::Result<()> {
+    pub async fn preflight(&self) -> crate::Result<()> {
         self.client.preflight().await
     }
 
@@ -84,7 +90,7 @@ impl TefasClient {
         &self,
         request: FetchBatchRequest,
         quiet: bool,
-    ) -> Vec<(String, anyhow::Result<String>)> {
+    ) -> Vec<(String, crate::Result<String>)> {
         let plan = build_fetch_batch_plan(request);
         run_fetch_batch(&self.client, plan.urls, plan.concurrency, quiet).await
     }
@@ -94,7 +100,7 @@ impl TefasClient {
         &self,
         request: FundpageBatchRequest,
         quiet: bool,
-    ) -> Vec<(String, anyhow::Result<Value>)> {
+    ) -> Vec<(String, crate::Result<Value>)> {
         let jobs = request
             .codes
             .iter()
@@ -122,7 +128,7 @@ impl TefasClient {
         &self,
         codes: Vec<String>,
         options: FundpageRunOptions,
-    ) -> Vec<(String, anyhow::Result<Value>)> {
+    ) -> Vec<(String, crate::Result<Value>)> {
         let jobs = codes
             .iter()
             .map(|code| FundpageJob {
@@ -155,7 +161,7 @@ impl TefasClient {
         operation: Operation,
         set_overrides: Vec<(String, Value)>,
         custom_payload: Option<Value>,
-    ) -> anyhow::Result<Value> {
+    ) -> crate::Result<Value> {
         self.query(vec![operation], vec![], None, set_overrides, custom_payload)
             .await
     }
@@ -166,7 +172,7 @@ impl TefasClient {
         operation: OperationOld,
         set_overrides: Vec<(String, Value)>,
         custom_payload: Option<Value>,
-    ) -> anyhow::Result<Value> {
+    ) -> crate::Result<Value> {
         self.query(vec![], vec![operation], None, set_overrides, custom_payload)
             .await
     }
@@ -179,7 +185,7 @@ impl TefasClient {
         requested_concurrency: Option<usize>,
         set_overrides: Vec<(String, Value)>,
         custom_payload: Option<Value>,
-    ) -> anyhow::Result<Value> {
+    ) -> crate::Result<Value> {
         let operation_names = names
             .into_iter()
             .map(QueryOperationName::new)
@@ -198,7 +204,7 @@ impl TefasClient {
         jobs: Vec<FundpageJob>,
         requested_concurrency: Option<usize>,
         quiet: bool,
-    ) -> Vec<(String, anyhow::Result<Value>)> {
+    ) -> Vec<(String, crate::Result<Value>)> {
         let codes = jobs.iter().map(|job| job.code.clone()).collect::<Vec<_>>();
         let plan =
             build_fundpage_batch_plan(FundpageBatchRequest::new(codes, requested_concurrency));
@@ -223,13 +229,15 @@ impl TefasClient {
         requested_concurrency: Option<usize>,
         set_overrides: Vec<(String, Value)>,
         custom_payload: Option<Value>,
-    ) -> anyhow::Result<Value> {
+    ) -> crate::Result<Value> {
         let operation_names = operations
             .iter()
-            .map(|op| QueryOperationName::new(op.to_possible_value().expect("value").get_name()))
-            .chain(legacy_operations.iter().map(|op| {
-                QueryOperationName::new(op.to_possible_value().expect("value").get_name())
-            }))
+            .map(|op| QueryOperationName::new(op.name()))
+            .chain(
+                legacy_operations
+                    .iter()
+                    .map(|op| QueryOperationName::new(op.name())),
+            )
             .collect::<Vec<_>>();
 
         self.query_by_names(
@@ -248,7 +256,7 @@ impl TefasClient {
         request: QueryBatchRequest,
         set_overrides: Vec<(String, Value)>,
         custom_payload: Option<Value>,
-    ) -> anyhow::Result<Value> {
+    ) -> crate::Result<Value> {
         let plan = build_query_batch_plan(request);
 
         let mut jobs = Vec::with_capacity(plan.operations.len());
@@ -260,11 +268,7 @@ impl TefasClient {
 
             match resolved {
                 AnyOperation::New(op) => {
-                    let name = op
-                        .to_possible_value()
-                        .expect("value")
-                        .get_name()
-                        .to_string();
+                    let name = op.name().to_string();
                     if !seen_names.insert(name.clone()) {
                         continue;
                     }
@@ -281,11 +285,7 @@ impl TefasClient {
                     });
                 }
                 AnyOperation::Old(op) => {
-                    let name = op
-                        .to_possible_value()
-                        .expect("value")
-                        .get_name()
-                        .to_string();
+                    let name = op.name().to_string();
                     if !seen_names.insert(name.clone()) {
                         continue;
                     }
@@ -320,7 +320,7 @@ impl TefasClient {
     }
 
     /// Raw `getLogo` operation response.
-    pub async fn fetch_logos_raw(&self, member_codes: Vec<String>) -> anyhow::Result<Value> {
+    pub async fn fetch_logos_raw(&self, member_codes: Vec<String>) -> crate::Result<Value> {
         let spec = Operation::GetLogo.spec();
         let url = Self::resolve_url(&self.base_url, spec.endpoint);
         let payload = json!({"memberCodes": member_codes});
@@ -337,7 +337,7 @@ impl TefasClient {
         format: ImageOutputFormat,
         quality: u8,
         verbose: bool,
-    ) -> anyhow::Result<ImageConvertStats> {
+    ) -> crate::Result<ImageConvertStats> {
         let raw = self.fetch_logos_raw(member_codes).await?;
         convert_getlogo_to_images(&raw, outdir, format, quality, verbose)
     }
@@ -351,22 +351,8 @@ impl TefasClient {
     }
 
     fn find_operation(name: &str) -> Option<AnyOperation> {
-        for &op in Operation::value_variants() {
-            if let Some(pv) = op.to_possible_value()
-                && pv.matches(name, true)
-            {
-                return Some(AnyOperation::New(op));
-            }
-        }
-
-        for &op in OperationOld::value_variants() {
-            if let Some(pv) = op.to_possible_value()
-                && pv.matches(name, true)
-            {
-                return Some(AnyOperation::Old(op));
-            }
-        }
-
-        None
+        Operation::from_name(name)
+            .map(AnyOperation::New)
+            .or_else(|| OperationOld::from_name(name).map(AnyOperation::Old))
     }
 }

@@ -13,11 +13,10 @@ fn external_consumer_can_use_public_api_surface() {
     let _fund = FundpageBatchRequest::new(vec!["AC5".to_string()], Some(4));
     let _query = QueryBatchRequest::new(vec![QueryOperationName::new("fonBilgiGetir")], Some(4));
 
-    let opts = FundpageRunOptions {
-        network_concurrency: Some(8),
-        parse_concurrency: Some(8),
-        quiet: true,
-    };
+    let mut opts = FundpageRunOptions::default();
+    opts.network_concurrency = Some(8);
+    opts.parse_concurrency = Some(8);
+    opts.quiet = true;
     assert_eq!(opts.network_concurrency, Some(8));
     assert_eq!(opts.parse_concurrency, Some(8));
     assert!(opts.quiet);

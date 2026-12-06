@@ -12,11 +12,10 @@ categories.workspace = true
 readme = "README.md"
 
 [features]
-default = ["tefas-compat", "hyper-backend", "wreq-backend", "archive"]
+default = ["hyper-backend", "wreq-backend", "archive"]
 archive = ["tefas/archive"]
 # Terminal dashboard (`tefas tui`); not built by default.
 tui = ["dep:ratatui"]
-tefas-compat = ["tefas/tefas-compat"]
 native-tls = ["tefas/native-tls"]
 hyper-backend = ["tefas/hyper-backend"]
 wreq-backend = ["tefas/wreq-backend"]
@@ -35,7 +34,7 @@ axum = { workspace = true }
 reqwest = { workspace = true }
 ratatui = { version = "0.29", optional = true }
 chrono = { workspace = true }
-tefas = { workspace = true, default-features = false }
+tefas = { workspace = true, default-features = false, features = ["clap"] }
 
 [dev-dependencies]
 criterion = { workspace = true }

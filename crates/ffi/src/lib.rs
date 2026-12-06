@@ -1,4 +1,3 @@
-use clap::ValueEnum;
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 use tefas::runtime::BlockingClient;
@@ -114,11 +113,7 @@ pub extern "C" fn tefas_query_operation_json_default(
         Err(e) => return set_err(out_err, e.to_string()),
     };
 
-    let op = match Operation::value_variants().iter().copied().find(|op| {
-        op.to_possible_value()
-            .map(|v| v.matches(&op_name, true))
-            .unwrap_or(false)
-    }) {
+    let op = match Operation::from_name(&op_name) {
         Some(op) => op,
         None => return set_err(out_err, format!("unknown operation: {op_name}")),
     };

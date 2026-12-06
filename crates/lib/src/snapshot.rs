@@ -24,7 +24,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;
-use clap::ValueEnum;
 use serde_json::{Value, json};
 
 use crate::{NetworkClient, Operation};
@@ -36,6 +35,7 @@ const STORED_ARRAY_SAMPLE: usize = 5;
 
 /// Outcome of a single endpoint call during record/verify.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EndpointStatus {
     /// Answered with data and (for verify) the same structure as recorded.
     Ok,
@@ -48,6 +48,7 @@ pub enum EndpointStatus {
 }
 
 impl EndpointStatus {
+    /// Lowercase status name: `ok`, `changed`, `empty` or `error`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Ok => "ok",
@@ -60,17 +61,26 @@ impl EndpointStatus {
 
 /// One line of a record/verify report.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct EndpointReport {
+    /// Report name of the endpoint.
     pub name: String,
+    /// Endpoint path or identifier that was called.
     pub endpoint: String,
+    /// Outcome of the check.
     pub status: EndpointStatus,
+    /// Error or explanatory message, if any.
     pub message: Option<String>,
+    /// Response paths that are new compared to the recording.
     pub added_paths: Vec<String>,
+    /// Recorded response paths that are missing now.
     pub removed_paths: Vec<String>,
+    /// Number of response paths in the structure.
     pub path_count: usize,
 }
 
 impl EndpointReport {
+    /// Serialize the report to a JSON object.
     pub fn to_json(&self) -> Value {
         json!({
             "name": self.name,
@@ -86,6 +96,7 @@ impl EndpointReport {
 
 /// Options for [`record`].
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct RecordOptions {
     /// Keep complete arrays in `response.json` instead of the first few items.
     pub full: bool,
@@ -93,6 +104,7 @@ pub struct RecordOptions {
 
 /// Options for [`verify`].
 #[derive(Debug, Clone, Default)]
+#[non_exhaustive]
 pub struct VerifyOptions {
     /// Send today's default payload instead of the recorded one.
     pub fresh_payload: bool,
@@ -193,23 +205,18 @@ pub fn trim_arrays(value: &Value, limit: usize) -> Value {
 
 /// Canonical (CLI) name of an operation, e.g. `fonBilgiGetir`.
 pub fn operation_name(op: Operation) -> String {
-    op.to_possible_value()
-        .map(|v| v.get_name().to_string())
-        .unwrap_or_else(|| format!("{op:?}"))
+    op.name().to_string()
 }
 
 /// Look up a current (non-legacy) operation by name, case-insensitively.
 pub fn find_operation(name: &str) -> Option<Operation> {
-    Operation::value_variants().iter().copied().find(|op| {
-        op.to_possible_value()
-            .is_some_and(|pv| pv.matches(name, true))
-    })
+    Operation::from_name(name)
 }
 
 /// Every operation that targets tefas.gov.tr itself (the third-party
 /// accessibility widget `validate` is skipped).
 pub fn default_operations() -> Vec<Operation> {
-    Operation::value_variants()
+    Operation::ALL
         .iter()
         .copied()
         .filter(|op| *op != Operation::Validate)
@@ -312,7 +319,7 @@ pub async fn record(
     ops: &[Operation],
     dir: &Path,
     opts: &RecordOptions,
-) -> anyhow::Result<Vec<EndpointReport>> {
+) -> crate::Result<Vec<EndpointReport>> {
     fs::create_dir_all(dir).with_context(|| format!("failed to create {}", dir.display()))?;
     let mut reports = Vec::with_capacity(ops.len());
     for &op in ops {
@@ -355,7 +362,7 @@ pub async fn record(
 
 /// List the operations recorded in `dir` (one sub-directory with a
 /// `request.json` per operation), sorted by name.
-pub fn recorded_operations(dir: &Path) -> anyhow::Result<Vec<String>> {
+pub fn recorded_operations(dir: &Path) -> crate::Result<Vec<String>> {
     let mut names = Vec::new();
     for entry in fs::read_dir(dir).with_context(|| format!("failed to read {}", dir.display()))? {
         let entry = entry?;
@@ -401,16 +408,16 @@ pub async fn verify(
     dir: &Path,
     only: &[String],
     opts: &VerifyOptions,
-) -> anyhow::Result<Vec<EndpointReport>> {
+) -> crate::Result<Vec<EndpointReport>> {
     let mut names = recorded_operations(dir)?;
     if !only.is_empty() {
         names.retain(|n| only.iter().any(|o| o.eq_ignore_ascii_case(n)));
     }
     if names.is_empty() {
-        anyhow::bail!(
+        return Err(crate::Error::NotFound(format!(
             "no recorded endpoints found in {} (run `snapshot record` first)",
             dir.display()
-        );
+        )));
     }
 
     let mut reports = Vec::with_capacity(names.len());

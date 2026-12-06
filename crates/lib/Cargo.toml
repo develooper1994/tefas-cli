@@ -16,25 +16,49 @@ name = "tefas"
 path = "src/lib.rs"
 
 [features]
-default = ["tefas-compat", "hyper-backend", "wreq-backend", "archive"]
+default = ["hyper-backend", "wreq-backend", "archive"]
+# Local SQLite archive (`tefas::archive`).
 archive = ["dep:rusqlite"]
-tefas-compat = ["tefas-network/tefas-compat"]
-native-tls = ["tefas-network/native-tls"]
-hyper-backend = ["tefas-network/hyper-backend"]
-wreq-backend = ["tefas-network/wreq-backend"]
+# Derive `clap::ValueEnum` on public enums (used by the CLI).
+clap = ["dep:clap"]
+# HTTP backends.
+hyper-backend = ["dep:hyper", "dep:hyper-util", "dep:hyper-rustls", "dep:http-body-util", "dep:bytes", "dep:rustls"]
+wreq-backend = ["dep:wreq"]
+# reqwest/hyper with OpenSSL (vendored). Cannot be linked together with the
+# BoringSSL used by `wreq-backend`.
+native-tls = ["reqwest/native-tls-vendored", "dep:hyper-tls"]
 
 [dependencies]
+aho-corasick = { workspace = true }
 anyhow = { workspace = true }
-tokio = { workspace = true }
-serde_json = { workspace = true }
+base64 = { workspace = true }
 chrono = { workspace = true, features = ["clock"] }
-clap = { workspace = true }
-tefas-config = { workspace = true }
-tefas-domain = { workspace = true }
-tefas-usecase = { workspace = true }
-tefas-api = { workspace = true }
-# `tefas-compat` is required: the lib builds clients from `AppConfig`.
-tefas-network = { workspace = true, features = ["tefas-compat"] }
-tefas-parser = { workspace = true }
-tefas-media = { workspace = true }
+clap = { workspace = true, optional = true }
+dirs = { workspace = true }
+http = { workspace = true }
+image = { workspace = true }
+once_cell = { workspace = true }
+regex = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+url = { workspace = true }
+wreq = { workspace = true, optional = true }
+hyper = { workspace = true, optional = true }
+hyper-util = { workspace = true, optional = true }
+hyper-rustls = { workspace = true, optional = true }
+hyper-tls = { workspace = true, optional = true }
+http-body-util = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
 rusqlite = { workspace = true, optional = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "parse_document_bench"
+harness = false

@@ -9,17 +9,32 @@ use crate::fundstatus::fund_status;
 
 /// One position: units held and (optionally) the average cost per unit.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct Holding {
+    /// Fund code.
     pub code: String,
+    /// Number of units held.
     pub quantity: f64,
+    /// Average cost per unit, if known.
     pub cost: Option<f64>,
+}
+
+impl Holding {
+    /// A position of `quantity` units of `code`, optionally with its unit cost.
+    pub fn new(code: impl Into<String>, quantity: f64, cost: Option<f64>) -> Self {
+        Self {
+            code: code.into(),
+            quantity,
+            cost,
+        }
+    }
 }
 
 /// Parse a portfolio file. Either JSON (`[{"code":"TLY","quantity":10,
 /// "cost":2.5}]`) or one holding per line: `CODE QUANTITY [COST]`
 /// (separators: space, tab, `,`, `;`, `:` or `=`; `#` starts a comment;
 /// Turkish decimals such as `1.250,5` are accepted).
-pub fn parse_portfolio(text: &str) -> anyhow::Result<Vec<Holding>> {
+pub fn parse_portfolio(text: &str) -> crate::Result<Vec<Holding>> {
     let trimmed = text.trim_start();
     if trimmed.starts_with('[') || trimmed.starts_with('{') {
         let v: Value = serde_json::from_str(trimmed)?;
@@ -149,7 +164,7 @@ pub async fn evaluate(
     holdings: &[Holding],
     drop_pct: f64,
     with_page: bool,
-) -> anyhow::Result<Value> {
+) -> crate::Result<Value> {
     let f = Fetcher::new(client, base_url);
     let codes: Vec<String> = holdings.iter().map(|h| h.code.clone()).collect();
     let statuses = fund_status(client, base_url, &codes, with_page, 4).await?;

@@ -1,4 +1,8 @@
 //! The `tefas` command line tool as a library: [`run_from_args`] runs it.
+//!
+//! This library target exists for the Python bindings. Only the `tefas`
+//! command (flags, exit codes, JSON output) is covered by SemVer; use the
+//! [`tefas`] crate for a stable Rust API.
 
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
@@ -507,27 +511,24 @@ fn build_app_config(global: &GlobalArgs, auto_waf: bool) -> AppConfig {
         }
     }
 
-    AppConfig {
-        timeout_secs: global.timeout,
-        pretty: global.pretty,
-        base_url: global.base_url.clone(),
-        backend,
-        retry: RetryConfig::default(),
-        tls: TlsConfig {
-            backend: match global.tls {
-                BackendTls::Rustls => TlsBackend::Rustls,
-                BackendTls::NativeTls => TlsBackend::NativeTls,
-                BackendTls::Insecure => TlsBackend::Insecure,
-            },
-            timeout_ms: None,
-        },
-        auth: AuthConfig {
-            user_agent: ua,
-            impcurl_impersonate: imp,
-            ..AuthConfig::default()
-        },
-        proxy: global.proxy.clone(),
-    }
+    let mut cfg = AppConfig::default();
+    cfg.timeout_secs = global.timeout;
+    cfg.pretty = global.pretty;
+    cfg.base_url = global.base_url.clone();
+    cfg.backend = backend;
+    cfg.retry = RetryConfig::default();
+    cfg.tls = TlsConfig::default();
+    cfg.tls.backend = match global.tls {
+        BackendTls::Rustls => TlsBackend::Rustls,
+        BackendTls::NativeTls => TlsBackend::NativeTls,
+        BackendTls::Insecure => TlsBackend::Insecure,
+    };
+    cfg.tls.timeout_ms = None;
+    cfg.auth = AuthConfig::default();
+    cfg.auth.user_agent = ua;
+    cfg.auth.impcurl_impersonate = imp;
+    cfg.proxy = global.proxy.clone();
+    cfg
 }
 
 async fn get_client(cfg: &AppConfig) -> anyhow::Result<NetworkClient> {
@@ -541,7 +542,7 @@ async fn get_client(cfg: &AppConfig) -> anyhow::Result<NetworkClient> {
 fn default_request_concurrency(backend: HttpBackend) -> usize {
     match backend {
         HttpBackend::Impcurl => 2,
-        HttpBackend::Wreq | HttpBackend::Reqwest | HttpBackend::Hyper => 4,
+        _ => 4,
     }
 }
 
@@ -725,9 +726,11 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let jobs: Vec<FundpageJob> = codes
                 .iter()
                 .enumerate()
-                .map(|(idx, raw_code)| FundpageJob {
-                    code: raw_code.to_uppercase(),
-                    html_save_dest: html_paths.as_ref().map(|v| v[idx].clone()),
+                .map(|(idx, raw_code)| {
+                    FundpageJob::new(
+                        raw_code.to_uppercase(),
+                        html_paths.as_ref().map(|v| v[idx].clone()),
+                    )
                 })
                 .collect();
 
@@ -823,7 +826,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
 
             if list {
                 if format == OutputFormat::Json {
-                    let ops: Vec<Value> = Operation::value_variants()
+                    let ops: Vec<Value> = Operation::ALL
                         .iter()
                         .map(|op| {
                             let spec = op.spec();
@@ -834,7 +837,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 vec![]
                             };
                             json!({
-                                "name": op.to_possible_value().unwrap().get_name(),
+                                "name": op.name(),
                                 "endpoint": spec.endpoint,
                                 "referer": spec.referer,
                                 "description": op.description(),
@@ -842,7 +845,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                             })
                         })
                         .collect();
-                    let legacy: Vec<Value> = OperationOld::value_variants()
+                    let legacy: Vec<Value> = OperationOld::ALL
                         .iter()
                         .map(|op| {
                             let spec = op.spec();
@@ -853,7 +856,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 vec![]
                             };
                             json!({
-                                "name": op.to_possible_value().unwrap().get_name(),
+                                "name": op.name(),
                                 "endpoint": spec.endpoint,
                                 "referer": spec.referer,
                                 "description": op.description(),
@@ -867,20 +870,12 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     );
                 } else {
                     println!("Operations (new API):");
-                    for op in Operation::value_variants() {
-                        println!(
-                            "  {:<35}  {}",
-                            op.to_possible_value().unwrap().get_name(),
-                            op.description()
-                        );
+                    for op in Operation::ALL {
+                        println!("  {:<35}  {}", op.name(), op.description());
                     }
                     println!("\nLegacy (ASMX):");
-                    for op in OperationOld::value_variants() {
-                        println!(
-                            "  {:<35}  {}",
-                            op.to_possible_value().unwrap().get_name(),
-                            op.description()
-                        );
+                    for op in OperationOld::ALL {
+                        println!("  {:<35}  {}", op.name(), op.description());
                     }
                 }
                 return Ok(());
@@ -905,7 +900,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 json_to_text(
                                     cfg.pretty,
                                     &json!({
-                                        "name": op.to_possible_value().unwrap().get_name(),
+                                        "name": op.name(),
                                         "api": "new",
                                         "endpoint": spec.endpoint,
                                         "referer": spec.referer,
@@ -915,10 +910,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 )?
                             );
                         } else {
-                            println!(
-                                "Name:         {}",
-                                op.to_possible_value().unwrap().get_name()
-                            );
+                            println!("Name:         {}", op.name());
                             println!("API:          new");
                             println!("Endpoint:     {}", spec.endpoint);
                             println!("Referer:      {}", spec.referer);
@@ -940,7 +932,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 json_to_text(
                                     cfg.pretty,
                                     &json!({
-                                        "name": op.to_possible_value().unwrap().get_name(),
+                                        "name": op.name(),
                                         "api": "legacy",
                                         "endpoint": spec.endpoint,
                                         "referer": spec.referer,
@@ -950,10 +942,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                                 )?
                             );
                         } else {
-                            println!(
-                                "Name:         {}",
-                                op.to_possible_value().unwrap().get_name()
-                            );
+                            println!("Name:         {}", op.name());
                             println!("API:          legacy");
                             println!("Endpoint:     {}", spec.endpoint);
                             println!("Referer:      {}", spec.referer);
@@ -968,12 +957,9 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let client = get_client(&cfg).await?;
             let mut operation_names: Vec<QueryOperationName> = operation
                 .iter()
-                .map(|op| QueryOperationName::new(op.to_possible_value().unwrap().get_name()))
+                .map(|op| QueryOperationName::new(op.name()))
                 .collect();
-            operation_names.extend(
-                old.iter()
-                    .map(|op| QueryOperationName::new(op.to_possible_value().unwrap().get_name())),
-            );
+            operation_names.extend(old.iter().map(|op| QueryOperationName::new(op.name())));
             let query_plan = build_query_batch_plan(QueryBatchRequest::new(
                 operation_names,
                 Some(network_concurrency),
@@ -995,7 +981,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let mut job_idx = 0;
 
             for op in operation.into_iter() {
-                let name = op.to_possible_value().unwrap().get_name().to_string();
+                let name = op.name().to_string();
                 if !seen_names.insert(name.clone()) {
                     continue; // Skip duplicate operation
                 }
@@ -1005,30 +991,29 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                 } else {
                     format!("{}{}", base_url, spec.endpoint)
                 };
-                jobs.push(QueryJob {
-                    idx: job_idx,
+                jobs.push(QueryJob::new(
+                    job_idx,
                     name,
                     url,
-                    referer: spec.referer,
-                    default_payload: op
-                        .default_payload_typed()
+                    spec.referer,
+                    op.default_payload_typed()
                         .unwrap_or_else(|| op.default_payload()),
-                });
+                ));
                 job_idx += 1;
             }
             for op in old.into_iter() {
-                let name = op.to_possible_value().unwrap().get_name().to_string();
+                let name = op.name().to_string();
                 if !seen_names.insert(name.clone()) {
                     continue; // Skip duplicate operation
                 }
                 let spec = op.spec();
-                jobs.push(QueryJob {
-                    idx: job_idx,
+                jobs.push(QueryJob::new(
+                    job_idx,
                     name,
-                    url: format!("{}{}", base_url, spec.endpoint),
-                    referer: spec.referer,
-                    default_payload: op.default_payload(),
-                });
+                    format!("{}{}", base_url, spec.endpoint),
+                    spec.referer,
+                    op.default_payload(),
+                ));
                 job_idx += 1;
             }
 
@@ -1101,7 +1086,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     let (url, body) = fetch_results.into_iter().next().unwrap_or_else(|| {
                         (
                             "(none)".to_string(),
-                            Err(anyhow::anyhow!("no URLs provided")),
+                            Err(tefas::Error::InvalidInput("no URLs provided".into())),
                         )
                     });
                     match body {
@@ -1241,7 +1226,8 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     if !cli.global.quiet {
                         eprintln!("Recording {} endpoints into {} ...", ops.len(), dir);
                     }
-                    let opts = tefas::snapshot::RecordOptions { full };
+                    let mut opts = tefas::snapshot::RecordOptions::default();
+                    opts.full = full;
                     let reports =
                         tefas::snapshot::record(&client, &base_url, &ops, Path::new(&dir), &opts)
                             .await?;
@@ -1255,10 +1241,9 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     allow_empty,
                     format,
                 } => {
-                    let opts = tefas::snapshot::VerifyOptions {
-                        fresh_payload,
-                        update,
-                    };
+                    let mut opts = tefas::snapshot::VerifyOptions::default();
+                    opts.fresh_payload = fresh_payload;
+                    opts.update = update;
                     let reports = tefas::snapshot::verify(
                         &client,
                         &base_url,
@@ -1272,7 +1257,8 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     let failed = reports.iter().any(|r| match r.status {
                         S::Ok => false,
                         S::Empty => !allow_empty,
-                        S::Changed | S::Error => true,
+                        // Changed, Error and any future failure state.
+                        _ => true,
                     });
                     if failed {
                         std::process::exit(1);

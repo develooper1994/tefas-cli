@@ -19,7 +19,7 @@ pub async fn fund_status(
     codes: &[String],
     with_page: bool,
     network_concurrency: usize,
-) -> anyhow::Result<Vec<Value>> {
+) -> crate::Result<Vec<Value>> {
     let lists: HashMap<String, PlatformListing> = fetch_all_platform_lists(client, base_url)
         .await?
         .into_iter()
@@ -84,7 +84,7 @@ pub async fn fund_list(
     client: &NetworkClient,
     base_url: &str,
     status: Option<PlatformStatus>,
-) -> anyhow::Result<Vec<Value>> {
+) -> crate::Result<Vec<Value>> {
     let rows = match status {
         Some(s) => fetch_platform_list(client, base_url, s).await?,
         None => fetch_all_platform_lists(client, base_url).await?,
@@ -93,15 +93,22 @@ pub async fn fund_list(
 }
 
 /// Outcome of comparing the live fund registry against a saved one.
+#[non_exhaustive]
 pub struct ChangeReport {
+    /// Capture time of the previous registry (RFC 3339); `None` if there was none.
     pub previous_capture: Option<String>,
+    /// Capture time of the current registry (RFC 3339).
     pub current_capture: String,
+    /// Number of funds in the current registry.
     pub fund_count: usize,
+    /// Differences found; empty on a baseline run.
     pub changes: Vec<FundChange>,
+    /// True if no previous state existed and a baseline was saved.
     pub baseline_created: bool,
 }
 
 impl ChangeReport {
+    /// JSON object with the report fields and the changes.
     pub fn to_json(&self) -> Value {
         json!({
             "previous_capture": self.previous_capture,
@@ -120,7 +127,7 @@ pub async fn fund_changes(
     base_url: &str,
     state: &Path,
     update: bool,
-) -> anyhow::Result<ChangeReport> {
+) -> crate::Result<ChangeReport> {
     let current = fetch_registry(client, base_url).await?;
     let existed = state.exists();
     let previous = if existed {
