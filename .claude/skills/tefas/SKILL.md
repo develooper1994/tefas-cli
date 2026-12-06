@@ -145,6 +145,25 @@ reports `ok | changed | empty | error` per endpoint and exits 1 on changed/error
 on empty unless `--allow-empty`). Use it first when something stops working: a
 `changed` entry shows which response fields appeared/disappeared.
 
+## Related: kap-cli (KAP disclosures)
+
+tefas-cli is the source for fund **prices and data** (price series, returns, size,
+portfolio, platform status). For the KAP side of a fund use
+[kap-cli](https://github.com/develooper1994/kap-cli) (Python, stdlib only):
+disclosures (özel durum, izahname/içtüzük, unvan değişikliği), liquidated funds
+(`tasfiye`), financial reports and expected filings:
+
+```sh
+python kap.py search "TERA PORTFÖY"           # find the fund / founder on KAP
+python -m kapetl find TLY                    # code or name -> KAP fund record
+python -m kapetl news TLY --days 365         # its disclosures
+```
+
+KAP publishes no market prices, so kap-cli points back here for prices. Combine
+them: when `tefas changes` reports `renamed` / `status_changed`, look up the reason
+in the fund's KAP disclosures with kap-cli; when kap-cli shows a disclosure, use
+`tefas query fonFiyatBilgiGetir` / `tefas status` for the price and trading effect.
+
 ## Pitfalls
 
 - **Statistics periods must be real**: `yil`, `hafta` are strings (`"2026"`, `"48"`);

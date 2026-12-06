@@ -142,6 +142,16 @@ cargo run -q -p cli -- changes --no-update            # sonraki: eklenen/kalkan/
   alım/satım durumu fon sayfasındaki metinden (`Fon Alımına Kapalı, Fon Bozumuna Açık` vb.) gelir.
 - `changes` ~2.5 bin fonu 6 istekle yakalar; dosyayı saklayıp düzenli çalıştırınca ad ve durum değişiklikleri görünür.
 
+### İlgili Proje: kap-cli
+
+Fon fiyatı, getiri, büyüklük ve platform durumu bu depodan (TEFAS) gelir. Fonun KAP tarafı —
+bildirimleri (özel durum, izahname/içtüzük değişikliği, unvan değişikliği), tasfiye edilmiş fonlar,
+finansal raporlar ve beklenen bildirimler — için [kap-cli](https://github.com/develooper1994/kap-cli)
+kullanılır (`python kap.py search <fon>`, `python -m kapetl find <fon>`, `python -m kapetl news <fon>`).
+KAP piyasa fiyatı yayımlamadığından kap-cli fiyat için bu depoyu referans gösterir; iki araç birlikte
+fonun hem fiyat/veri hem de bildirim geçmişini verir. Örneğin `tefas changes` bir ad veya durum
+değişikliği bulduğunda gerekçesini kap-cli ile fonun KAP bildirimlerinde arayın.
+
 ### Yapay Zeka Skill'i
 
 [.claude/skills/tefas/SKILL.md](.claude/skills/tefas/SKILL.md) tüm yetenekleri (CLI, operasyonlar,
