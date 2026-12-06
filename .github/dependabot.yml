@@ -1,32 +1,17 @@
 version: 2
 updates:
+  # The Python and fuzz crates have their own Cargo.lock but depend on the
+  # workspace crates, so all three must move together: one grouped PR.
   - package-ecosystem: cargo
-    directory: /
+    directories: ["/", "/crates/python", "/fuzz"]
     cooldown:
       default-days: 7
     schedule:
       interval: weekly
     groups:
-      cargo-minor:
-        update-types: [minor, patch]
-    open-pull-requests-limit: 10
-
-  - package-ecosystem: cargo
-    directory: /crates/python
-    cooldown:
-      default-days: 7
-    schedule:
-      interval: weekly
-    groups:
-      cargo-python-minor:
-        update-types: [minor, patch]
-
-  - package-ecosystem: cargo
-    directory: /fuzz
-    cooldown:
-      default-days: 7
-    schedule:
-      interval: monthly
+      cargo:
+        patterns: ["*"]
+    open-pull-requests-limit: 1
 
   - package-ecosystem: pip
     directory: /crates/python
@@ -34,6 +19,10 @@ updates:
       default-days: 7
     schedule:
       interval: weekly
+    groups:
+      pip:
+        patterns: ["*"]
+    open-pull-requests-limit: 1
 
   - package-ecosystem: github-actions
     directory: /
@@ -44,3 +33,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    open-pull-requests-limit: 1
