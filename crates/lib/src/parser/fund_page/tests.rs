@@ -1,6 +1,52 @@
 use super::*;
 
 #[test]
+fn chart_series_supply_allocation_and_price_history() {
+    let chart = r#"
+        Highcharts.chart("fund", {
+            xAxis: [{"categories":["2026-11-30","2026-12-01"]}],
+            series: [
+                {"name":"Fiyat","data":[12.5,13.0]},
+                {"type":"pie","data":[["Hisse",75],["Tahvil",25]]}
+            ]
+        });
+    "#;
+    let text = format!(
+        r#"<h3>Fon Varlık Dağılımı</h3><table><tr><td>Nakit</td><td>100</td></tr></table>{chart}"#
+    );
+    let (allocation, history) = extract_chart_outputs(&text, chart);
+
+    assert_eq!(
+        allocation,
+        vec![
+            json!({"name":"Hisse","value":75}),
+            json!({"name":"Tahvil","value":25}),
+        ]
+    );
+    assert_eq!(
+        history,
+        vec![
+            json!({"date":"2026-11-30","price":12.5}),
+            json!({"date":"2026-12-01","price":13.0}),
+        ]
+    );
+}
+
+#[test]
+fn chart_uses_html_allocation_when_chart_has_no_allocation() {
+    let html = r#"
+        <h3>Fon Varlık Dağılımı</h3>
+        <table><tr><td>Nakit</td><td>100</td></tr></table>
+        <script>Highcharts.chart("fund", {});</script>
+    "#;
+    let chart_scope = html.split_once("<script>").unwrap().1;
+    let (allocation, history) = extract_chart_outputs(html, chart_scope);
+
+    assert_eq!(allocation, vec![json!({"name":"Nakit","value":100.0})]);
+    assert!(history.is_empty());
+}
+
+#[test]
 fn extract_next_f_string_payloads_decodes_json_literals() {
     let html = r#"
     <script>

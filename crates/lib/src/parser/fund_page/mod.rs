@@ -1895,6 +1895,191 @@ fn capture_return_metrics<F>(
     }
 }
 
+// Parse allocation and price history together so they share the same series
+// discovery and preserve the existing fallback order.
+fn extract_chart_outputs(text: &str, chart_scope: &str) -> (Vec<Value>, Vec<Value>) {
+    let mut allocation: Vec<Value> = Vec::new();
+    let mut blocks = find_series_blocks(chart_scope);
+    if blocks.is_empty() {
+        for m in SERIES_INIT_RE.find_iter(chart_scope) {
+            let br = m.end() - 1;
+            if let Some((slice, _end)) = parse_balanced(chart_scope, br, '[', ']') {
+                blocks.push(slice.to_owned());
+                break;
+            }
+        }
+    }
+
+    'outer_alloc: for b in &blocks {
+        if let Some(parsed) = try_parse(b) {
+            if let Value::Array(arr) = &parsed {
+                // look for pie series
+                for obj in arr {
+                    if let Value::Object(map) = obj {
+                        let name = map
+                            .get("name")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .to_lowercase();
+                        let typ = map.get("type").and_then(|v| v.as_str()).unwrap_or("");
+                        if typ == "pie"
+                            || name.contains("varl")
+                            || name.contains("dağılım")
+                            || name.contains("dagilim")
+                        {
+                            allocation = normalize_data(map.get("data").unwrap_or(&Value::Null));
+                            break 'outer_alloc;
+                        }
+                    }
+                }
+                // try candidate heuristic
+                let mut candidates: Vec<Value> = Vec::new();
+                for obj in arr {
+                    if let Value::Object(map) = obj
+                        && let Some(data_block) = map.get("data")
+                        && let Value::Array(darr) = data_block
+                        && darr.len() == 1
+                    {
+                        let first = &darr[0];
+                        let value_opt = match first {
+                            Value::Number(_) => Some(first.clone()),
+                            Value::Array(a) if !a.is_empty() && a[1].is_number() => {
+                                Some(a[1].clone())
+                            }
+                            Value::Array(a) if !a.is_empty() && a[0].is_number() => {
+                                Some(a[0].clone())
+                            }
+                            _ => None,
+                        };
+                        if let Some(val) = value_opt {
+                            let name = map.get("name").cloned().unwrap_or(Value::Null);
+                            candidates.push(json!({"name": name, "value": val}));
+                        }
+                    }
+                }
+                if candidates.len() >= 3 && (candidates.len() as f64) >= (arr.len() as f64 / 2.0) {
+                    allocation = candidates;
+                    break;
+                }
+            } else if let Value::Object(map) = &parsed {
+                let name = map
+                    .get("name")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_lowercase();
+                let typ = map.get("type").and_then(|v| v.as_str()).unwrap_or("");
+                if typ == "pie"
+                    || name.contains("varl")
+                    || name.contains("dağılım")
+                    || name.contains("dagilim")
+                {
+                    allocation = normalize_data(map.get("data").unwrap_or(&Value::Null));
+                    break;
+                }
+            }
+        }
+    }
+
+    // Allocation fallback: try to parse highcharts config objects
+    if allocation.is_empty()
+        && let Some(hc_conf) = (|| {
+            let candidates = ["new Highcharts.Chart", "Highcharts.chart"];
+            for kw in &candidates {
+                let mut idx = 0usize;
+                while let Some(pos) = chart_scope[idx..].find(kw) {
+                    let pos = idx + pos;
+                    let par = chart_scope[pos..].find('(');
+                    if let Some(par) = par {
+                        let par = pos + par;
+                        if let Some((slice, _end)) = parse_balanced(chart_scope, par, '(', ')') {
+                            let args_text = &slice[1..slice.len() - 1];
+                            let args = split_top_level_args(args_text);
+                            for astr in args {
+                                if astr.starts_with('{') {
+                                    if let Some(v) = try_parse(astr) {
+                                        return Some(v);
+                                    }
+                                } else {
+                                    // try to parse series: [...] inside
+                                    if let Some(m2) = SERIES_INIT_RE.find(astr) {
+                                        let br = m2.end() - 1;
+                                        if let Some((slice2, _)) =
+                                            parse_balanced(astr, br, '[', ']')
+                                            && let Some(v2) = try_parse(slice2)
+                                        {
+                                            return Some(json!({"series": v2}));
+                                        }
+                                    }
+                                }
+                            }
+                            idx = pos + 1;
+                            continue;
+                        }
+                    }
+                    break;
+                }
+            }
+            None
+        })()
+    {
+        let alloc_try = extract_allocation_from_highcharts_config(&hc_conf);
+        if !alloc_try.is_empty() {
+            allocation = alloc_try;
+        }
+    }
+
+    // Allocation fallback: try parsing HTML tables (modern TEFAS layout)
+    if allocation.is_empty() {
+        let tbl_alloc = extract_allocation_from_table(text);
+        if !tbl_alloc.is_empty() {
+            allocation = tbl_alloc;
+        }
+    }
+
+    // Price history extraction
+    let mut history: Vec<Value> = Vec::new();
+    let mut dates: Vec<Value> = Vec::new();
+    let mut price_data: Vec<Value> = Vec::new();
+    let x_blocks = find_xaxis_blocks(chart_scope);
+    for b in &x_blocks {
+        if let Some(parsed) = try_parse(b)
+            && let Value::Array(arr) = &parsed
+            && !arr.is_empty()
+            && let Some(Value::Object(first)) = arr.first()
+            && let Some(categories) = first.get("categories").and_then(Value::as_array)
+        {
+            dates = categories.clone();
+            break;
+        }
+    }
+    for b in &blocks {
+        if let Some(parsed) = try_parse(b)
+            && let Value::Array(arr) = parsed
+        {
+            for obj in arr {
+                if let Value::Object(map) = obj
+                    && map.get("name").and_then(|v| v.as_str()) == Some("Fiyat")
+                    && let Some(data) = map.get("data")
+                    && let Value::Array(darr) = data
+                {
+                    price_data = darr.clone();
+                    break;
+                }
+            }
+            if !price_data.is_empty() {
+                break;
+            }
+        }
+    }
+    if !dates.is_empty() && !price_data.is_empty() {
+        for (d, p) in dates.iter().zip(price_data.iter()) {
+            history.push(json!({"date": d, "price": p}));
+        }
+    }
+
+    (allocation, history)
+}
+
 /// Parses the page text into `(grouped, meta)` JSON values.
 pub fn parse_html_text(text: &str) -> (Value, Value) {
     let doc = FundDocument::classify(text);
@@ -2215,187 +2400,7 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
         res.insert("kap_bilgi_adresi".to_string(), Value::String(link));
     }
 
-    // Focus expensive chart scans on the script-heavy suffix when available.
-    let chart_scope = doc.chart_scope;
-
-    let mut allocation: Vec<Value> = Vec::new();
-    let mut blocks = find_series_blocks(chart_scope);
-    if blocks.is_empty() {
-        for m in SERIES_INIT_RE.find_iter(chart_scope) {
-            let br = m.end() - 1;
-            if let Some((slice, _end)) = parse_balanced(chart_scope, br, '[', ']') {
-                blocks.push(slice.to_owned());
-                break;
-            }
-        }
-    }
-
-    'outer_alloc: for b in &blocks {
-        if let Some(parsed) = try_parse(b) {
-            if let Value::Array(arr) = &parsed {
-                // look for pie series
-                for obj in arr {
-                    if let Value::Object(map) = obj {
-                        let name = map
-                            .get("name")
-                            .and_then(|v| v.as_str())
-                            .unwrap_or("")
-                            .to_lowercase();
-                        let typ = map.get("type").and_then(|v| v.as_str()).unwrap_or("");
-                        if typ == "pie"
-                            || name.contains("varl")
-                            || name.contains("dağılım")
-                            || name.contains("dagilim")
-                        {
-                            allocation = normalize_data(map.get("data").unwrap_or(&Value::Null));
-                            break 'outer_alloc;
-                        }
-                    }
-                }
-                // try candidate heuristic
-                let mut candidates: Vec<Value> = Vec::new();
-                for obj in arr {
-                    if let Value::Object(map) = obj
-                        && let Some(data_block) = map.get("data")
-                        && let Value::Array(darr) = data_block
-                        && darr.len() == 1
-                    {
-                        let first = &darr[0];
-                        let value_opt = match first {
-                            Value::Number(_) => Some(first.clone()),
-                            Value::Array(a) if !a.is_empty() && a[1].is_number() => {
-                                Some(a[1].clone())
-                            }
-                            Value::Array(a) if !a.is_empty() && a[0].is_number() => {
-                                Some(a[0].clone())
-                            }
-                            _ => None,
-                        };
-                        if let Some(val) = value_opt {
-                            let name = map.get("name").cloned().unwrap_or(Value::Null);
-                            candidates.push(json!({"name": name, "value": val}));
-                        }
-                    }
-                }
-                if candidates.len() >= 3 && (candidates.len() as f64) >= (arr.len() as f64 / 2.0) {
-                    allocation = candidates;
-                    break;
-                }
-            } else if let Value::Object(map) = &parsed {
-                let name = map
-                    .get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .to_lowercase();
-                let typ = map.get("type").and_then(|v| v.as_str()).unwrap_or("");
-                if typ == "pie"
-                    || name.contains("varl")
-                    || name.contains("dağılım")
-                    || name.contains("dagilim")
-                {
-                    allocation = normalize_data(map.get("data").unwrap_or(&Value::Null));
-                    break;
-                }
-            }
-        }
-    }
-
-    // Allocation fallback: try to parse highcharts config objects
-    if allocation.is_empty()
-        && let Some(hc_conf) = (|| {
-            let candidates = ["new Highcharts.Chart", "Highcharts.chart"];
-            for kw in &candidates {
-                let mut idx = 0usize;
-                while let Some(pos) = chart_scope[idx..].find(kw) {
-                    let pos = idx + pos;
-                    let par = chart_scope[pos..].find('(');
-                    if let Some(par) = par {
-                        let par = pos + par;
-                        if let Some((slice, _end)) = parse_balanced(chart_scope, par, '(', ')') {
-                            let args_text = &slice[1..slice.len() - 1];
-                            let args = split_top_level_args(args_text);
-                            for astr in args {
-                                if astr.starts_with('{') {
-                                    if let Some(v) = try_parse(astr) {
-                                        return Some(v);
-                                    }
-                                } else {
-                                    // try to parse series: [...] inside
-                                    if let Some(m2) = SERIES_INIT_RE.find(astr) {
-                                        let br = m2.end() - 1;
-                                        if let Some((slice2, _)) =
-                                            parse_balanced(astr, br, '[', ']')
-                                            && let Some(v2) = try_parse(slice2)
-                                        {
-                                            return Some(json!({"series": v2}));
-                                        }
-                                    }
-                                }
-                            }
-                            idx = pos + 1;
-                            continue;
-                        }
-                    }
-                    break;
-                }
-            }
-            None
-        })()
-    {
-        let alloc_try = extract_allocation_from_highcharts_config(&hc_conf);
-        if !alloc_try.is_empty() {
-            allocation = alloc_try;
-        }
-    }
-
-    // Allocation fallback: try parsing HTML tables (modern TEFAS layout)
-    if allocation.is_empty() {
-        let tbl_alloc = extract_allocation_from_table(text);
-        if !tbl_alloc.is_empty() {
-            allocation = tbl_alloc;
-        }
-    }
-
-    // Price history extraction
-    let mut history: Vec<Value> = Vec::new();
-    let mut dates: Vec<Value> = Vec::new();
-    let mut price_data: Vec<Value> = Vec::new();
-    let x_blocks = find_xaxis_blocks(chart_scope);
-    for b in &x_blocks {
-        if let Some(parsed) = try_parse(b)
-            && let Value::Array(arr) = &parsed
-            && !arr.is_empty()
-            && let Some(Value::Object(first)) = arr.first()
-            && let Some(categories) = first.get("categories").and_then(Value::as_array)
-        {
-            dates = categories.clone();
-            break;
-        }
-    }
-    for b in &blocks {
-        if let Some(parsed) = try_parse(b)
-            && let Value::Array(arr) = parsed
-        {
-            for obj in arr {
-                if let Value::Object(map) = obj
-                    && map.get("name").and_then(|v| v.as_str()) == Some("Fiyat")
-                    && let Some(data) = map.get("data")
-                    && let Value::Array(darr) = data
-                {
-                    price_data = darr.clone();
-                    break;
-                }
-            }
-            if !price_data.is_empty() {
-                break;
-            }
-        }
-    }
-    if !dates.is_empty() && !price_data.is_empty() {
-        for (d, p) in dates.iter().zip(price_data.iter()) {
-            history.push(json!({"date": d, "price": p}));
-        }
-    }
+    let (allocation, history) = extract_chart_outputs(text, doc.chart_scope);
 
     // flat copy
     let mut flat_res = Map::new();
