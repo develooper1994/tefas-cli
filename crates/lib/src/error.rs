@@ -65,11 +65,12 @@ impl Error {
     }
 
     /// `true` for errors that may succeed when retried later (network
-    /// failures, bot protection, 429 and 5xx responses).
+    /// failures, bot protection, 408, 429 and 5xx responses). Agrees with the
+    /// client's own retry policy.
     pub fn is_transient(&self) -> bool {
         match self {
             Self::Network(_) | Self::Blocked { .. } => true,
-            Self::Http { status, .. } => *status == 429 || *status >= 500,
+            Self::Http { status, .. } => *status == 408 || *status == 429 || *status >= 500,
             _ => false,
         }
     }
@@ -143,5 +144,19 @@ mod tests {
         assert!(matches!(other, Error::Other(_)));
         assert_eq!(other.to_string(), "outer");
         assert!(!other.is_transient());
+    }
+
+    #[test]
+    fn transient_matches_the_retry_policy() {
+        let http = |status| Error::Http {
+            status,
+            url: "u".into(),
+        };
+        for status in [408, 429, 500, 503] {
+            assert!(http(status).is_transient(), "{status}");
+        }
+        for status in [400, 403, 404] {
+            assert!(!http(status).is_transient(), "{status}");
+        }
     }
 }
