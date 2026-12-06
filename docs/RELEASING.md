@@ -2,8 +2,8 @@
 
 ## Kurallar
 
-- **Tek sürüm numarası.** Rust crate'leri (crates.io), Python paketi (PyPI:
-  `tefas-cli`) ve tarayıcı eklentisi aynı sürümü taşır. Kaynak, kök
+- **Tek sürüm numarası.** Rust crate'leri (crates.io), Python paketi
+  (`tefas-cli`, wheel'leri GitHub release'inde) ve tarayıcı eklentisi aynı sürümü taşır. Kaynak, kök
   `Cargo.toml` içindeki `[workspace.package] version` alanıdır. Bir crate
   değişmemiş olsa bile tüm crate'ler birlikte (lockstep) yayımlanır.
 - **[Semantic Versioning](https://semver.org/lang/tr/).** `MAJOR.MINOR.PATCH`,
@@ -54,14 +54,19 @@ Python sürümü PEP 440'a maturin tarafından çevrilir (`0.3.0-rc.1` →
 4. `release.yml` etiketle başlar:
    - etiketin sürümle ve CHANGELOG'la uyumunu denetler,
    - 5 platform için `tefas` binary'si, Python wheel'leri (abi3) ve sdist üretir,
-   - GitHub release'i (CHANGELOG notları + `SHA256SUMS.txt`) oluşturur;
-     ön sürüm etiketleri "pre-release" olarak işaretlenir,
-   - crates'leri bağımlılık sırasıyla crates.io'ya,
-   - wheel'leri ve sdist'i PyPI'a (trusted publishing) yükler.
+   - GitHub release'i (binary'ler, wheel'ler, sdist, CHANGELOG notları ve
+     `SHA256SUMS.txt`) oluşturur; ön sürüm etiketleri "pre-release" olarak
+     işaretlenir,
+   - crates'leri bağımlılık sırasıyla crates.io'ya yükler.
+
+   PyPI bu sürecin parçası değildir. Python kullanıcıları wheel'i GitHub
+   release'inden kurar (bkz. [README](../README.md#kurulum)). PyPI'a yüklemek
+   gerekirse ayrı ve elle çalışan `pypi.yml` workflow'u, etiketi verilen
+   release'in wheel'lerini ve sdist'ini yükler (aşağıdaki kurulum gerekir).
 
 Bir yayın işi (örneğin eksik secret yüzünden) başarısız olursa, sorunu
 giderdikten sonra aynı çalıştırmada **Re-run failed jobs** yeterlidir; etiketi
-silip yeniden atmayın. crates.io ve PyPI'a yüklenen bir sürüm geri alınamaz
+silip yeniden atmayın. crates.io'ya yüklenen bir sürüm geri alınamaz
 (yalnızca yank edilebilir), düzeltme için yeni bir PATCH sürümü çıkarın.
 
 ## İndirilen sürümü doğrulama
@@ -87,9 +92,9 @@ uygulamasını destekler. [GitHub artifact attestation belgeleri](https://docs.g
 - **crates.io:** API token'ı (`publish-new` + `publish-update`) üretin, repo
   ayarlarında `crates-io` environment'ı oluşturun ve token'ı
   `CARGO_REGISTRY_TOKEN` secret'ı olarak ekleyin.
-- **PyPI:** pypi.org → *Publishing* → *Add a new pending publisher*:
-  proje `tefas-cli`, sahip `develooper1994`, repo `tefas-cli`, workflow
-  `release.yml`, environment `pypi`. Repo ayarlarında `pypi` environment'ını
-  oluşturun.
-- İsteğe bağlı: iki environment için de "required reviewers" ekleyerek her
+- **PyPI (isteğe bağlı, yalnızca `pypi.yml` için):** pypi.org → *Publishing* →
+  *Add a new pending publisher*: proje `tefas-cli`, sahip `develooper1994`,
+  repo `tefas-cli`, workflow `pypi.yml`, environment `pypi`. Bu yapılmadan
+  `pypi.yml` çalıştırılmaz; etiketli yayın bundan etkilenmez.
+- İsteğe bağlı: environment'lar için "required reviewers" ekleyerek her
   yayını elle onaylayabilirsiniz.
