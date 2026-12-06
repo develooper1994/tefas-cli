@@ -213,8 +213,16 @@ components:
         last_run:
           type: object
           nullable: true
-          enum: [null]
-          description: Currently null. Legacy timestamps and ingest receipts do not establish a verified last run.
+          description: Last completed canonical scoped price ingestion, or null when no verified completion is recorded. Not proof of freshness or coverage.
+          required: [outcome, at_utc]
+          properties:
+            outcome:
+              type: string
+              enum: [current, updated]
+            at_utc:
+              type: string
+              format: date-time
+              description: Completion time in UTC with second precision and trailing Z.
     Problem:
       type: object
       required: [type, title, status, code]
