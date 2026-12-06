@@ -1,5 +1,11 @@
+pub mod analysis;
+#[cfg(feature = "archive")]
+pub mod archive;
 pub mod client;
 pub mod executors;
+pub mod fundstatus;
+pub mod portfolio;
+pub mod report;
 pub mod runtime;
 pub mod snapshot;
 pub mod status;

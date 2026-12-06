@@ -291,7 +291,7 @@ fn run_remote_pipeline(workspace_root: &Path, opts: &RemotePipelineOpts) -> Resu
     }
 
     let remote_profile_bin = format!(
-        "{}/target/perf-bin/{}/tefas-cli",
+        "{}/target/perf-bin/{}/tefas",
         opts.remote_repo, opts.profile_name
     );
     run_checked(
@@ -405,7 +405,7 @@ fn run_remote_samply(workspace_root: &Path, opts: &RemoteSamplyOpts) -> Result<(
     }
 
     let remote_bin = format!(
-        "{}/target/perf-bin/{}/tefas-cli",
+        "{}/target/perf-bin/{}/tefas",
         opts.remote_repo, opts.profile_name
     );
     run_checked(
@@ -542,7 +542,7 @@ fn run_pgo(workspace_root: &Path, args: Vec<String>) -> Result<()> {
             let fixture = workspace_root.join("datasets/fundpage/html/ADE.html");
             let workload_output = pgo_data_dir.join("parse_output.json");
             run_checked(
-                Command::new(workspace_root.join("target/release/tefas-cli"))
+                Command::new(workspace_root.join("target/release/tefas"))
                     .arg("parse")
                     .arg(&fixture)
                     .arg("--output")
@@ -589,7 +589,7 @@ fn run_pgo(workspace_root: &Path, args: Vec<String>) -> Result<()> {
                     .current_dir(workspace_root),
                 "cargo build (PGO use)",
             )?;
-            println!("PGO-optimized binary built at ./target/release/tefas-cli");
+            println!("PGO-optimized binary built at ./target/release/tefas");
         }
         "clean" => {
             if pgo_data_dir.exists() {
@@ -1056,7 +1056,7 @@ fn run_fundpage_smoke_once(
             .arg("run")
             .arg("-q")
             .arg("-p")
-            .arg("cli")
+            .arg("tefas-cli")
             .arg("--");
         c
     };
@@ -1103,7 +1103,7 @@ fn run_parse_smoke_once(
             .arg("run")
             .arg("-q")
             .arg("-p")
-            .arg("cli")
+            .arg("tefas-cli")
             .arg("--");
         c
     };
@@ -1152,7 +1152,7 @@ fn run_fundpage_once(
             .arg("run")
             .arg("-q")
             .arg("-p")
-            .arg("cli")
+            .arg("tefas-cli")
             .arg("--");
         c
     };
@@ -1432,7 +1432,7 @@ fn run_ffi_header(workspace_root: &Path) -> Result<()> {
 
 fn run_fuzz(workspace_root: &Path, args: Vec<String>) -> Result<()> {
     let mut dry_run = false;
-    let mut binary = workspace_root.join("target/release/tefas-cli");
+    let mut binary = workspace_root.join("target/release/tefas");
     let mut i = 0usize;
     while i < args.len() {
         match args[i].as_str() {
@@ -1573,7 +1573,7 @@ fn run_and_check_crash(cmd: &[String]) -> Result<bool> {
 
 fn run_test_manual(workspace_root: &Path, args: Vec<String>) -> Result<()> {
     let case = args.first().map(String::as_str).unwrap_or("fpl-toplam");
-    let cli = workspace_root.join("target/debug/tefas-cli");
+    let cli = workspace_root.join("target/debug/tefas");
     if !cli.exists() {
         bail!(
             "Binary not found at {} — run 'cargo build -p tefas-cli' first",
@@ -1841,7 +1841,7 @@ fn run_concurrency_sweep(workspace_root: &Path, args: Vec<String>) -> Result<()>
             "build local tefas-cli",
         )?;
     }
-    let remote_bin = format!("{}/target/perf-bin/{}/tefas-cli", remote_repo, profile_name);
+    let remote_bin = format!("{}/target/perf-bin/{}/tefas", remote_repo, profile_name);
     run_checked(
         Command::new("ssh").arg(&remote_alias).arg(format!(
             "mkdir -p {}",

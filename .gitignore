@@ -18,3 +18,12 @@ Thumbs.db
 # Python artifacts (bindings)
 __pycache__/
 *.py[cod]
+
+# maturin develop output
+*.so
+*.pyd
+/crates/python/target/
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/

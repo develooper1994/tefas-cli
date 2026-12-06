@@ -1,7 +1,15 @@
 [package]
-name = "media"
-version = "0.1.0"
-edition = "2024"
+name = "tefas-media"
+description = "Fund logo conversion helpers for the tefas crates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
 
 [lib]
 name = "tefas_media"

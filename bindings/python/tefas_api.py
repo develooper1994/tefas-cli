@@ -6,7 +6,9 @@ Start the server first:
 
 Then, from any Python code (scripts, notebooks, AI agents):
 
-    from tefas_api import TefasAPI
+    from tefas_cli.http import TefasAPI     # pip install tefas-cli
+    # or, without installing: put bindings/python on sys.path and
+    # `from tefas_api import TefasAPI` (single stdlib-only file)
 
     api = TefasAPI()
     api.operations()                                   # names + default payloads
@@ -95,6 +97,29 @@ class TefasAPI:
     def changes(self, update: bool = True) -> dict:
         """Diff against the server's saved registry (first call creates it)."""
         return self._request("GET", "/changes" + ("" if update else "?update=false"))
+
+    def _get(self, path: str, **params: Any) -> Any:
+        q = {k: str(v).lower() if isinstance(v, bool) else v for k, v in params.items() if v is not None}
+        return self._request("GET", path + ("?" + urllib.parse.urlencode(q) if q else ""))
+
+    def screen(self, q: str | None = None, **filters: Any) -> dict:
+        """Fund screener: Turkish sentence plus type, max_fee, tefas, limit."""
+        return self._get("/screen", q=q, **filters)
+
+    def similar(self, code: str, top: int = 10, cheaper: bool = False) -> dict:
+        return self._get(f"/similar/{urllib.parse.quote(code)}", top=top, cheaper=cheaper)
+
+    def real_return(self, cpi: float, period: str = "1y", type: str = "YAT", top: int = 25) -> dict:
+        return self._get("/real-return", cpi=cpi, period=period, type=type, top=top)
+
+    def flows(self, platform: str = "tefas", year: int | None = None, week: int | None = None) -> dict:
+        return self._get("/flows", platform=platform, year=year, week=week)
+
+    def graveyard(self) -> dict:
+        return self._get("/graveyard")
+
+    def history(self, code: str, months: int = 12) -> dict:
+        return self._get(f"/history/{urllib.parse.quote(code)}", months=months)
 
 
 if __name__ == "__main__":

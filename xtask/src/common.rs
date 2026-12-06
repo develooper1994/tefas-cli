@@ -34,7 +34,7 @@ pub fn resolve_local_profile_bin(workspace_root: &Path, profile_name: &str) -> P
     let candidate = workspace_root
         .join("target")
         .join(profile_name)
-        .join("tefas-cli");
+        .join("tefas");
     if candidate.exists() {
         return candidate;
     }
@@ -44,16 +44,13 @@ pub fn resolve_local_profile_bin(workspace_root: &Path, profile_name: &str) -> P
             let alt = workspace_root
                 .join("target")
                 .join("profileProfileDebug")
-                .join("tefas-cli");
+                .join("tefas");
             if alt.exists() {
                 return alt;
             }
         }
         "profileRelease" => {
-            let alt = workspace_root
-                .join("target")
-                .join("release")
-                .join("tefas-cli");
+            let alt = workspace_root.join("target").join("release").join("tefas");
             if alt.exists() {
                 return alt;
             }

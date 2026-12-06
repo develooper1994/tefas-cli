@@ -1,14 +1,23 @@
 [package]
-name = "lib"
-version = "0.1.0"
-edition = "2024"
+name = "tefas"
+description = "Client library for Turkish investment fund data from tefas.gov.tr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
 
 [lib]
 name = "tefas"
 path = "src/lib.rs"
 
 [features]
-default = ["tefas-compat", "hyper-backend", "wreq-backend"]
+default = ["tefas-compat", "hyper-backend", "wreq-backend", "archive"]
+archive = ["dep:rusqlite"]
 tefas-compat = ["tefas-network/tefas-compat"]
 native-tls = ["tefas-network/native-tls"]
 hyper-backend = ["tefas-network/hyper-backend"]
@@ -24,6 +33,8 @@ tefas-config = { workspace = true }
 tefas-domain = { workspace = true }
 tefas-usecase = { workspace = true }
 tefas-api = { workspace = true }
-tefas-network = { workspace = true }
+# `tefas-compat` is required: the lib builds clients from `AppConfig`.
+tefas-network = { workspace = true, features = ["tefas-compat"] }
 tefas-parser = { workspace = true }
 tefas-media = { workspace = true }
+rusqlite = { workspace = true, optional = true }

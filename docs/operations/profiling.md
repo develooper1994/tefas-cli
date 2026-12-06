@@ -137,7 +137,7 @@ measure() {
   vals=""
   for i in 1 2 3; do
     t=$(/usr/bin/time -f "%e" \
-      cargo run -q -p cli -- --parse-concurrency "$c" parse $files --output "/tmp/tefas-parse-$c-$i.json" \
+      cargo run -q -p tefas-cli -- --parse-concurrency "$c" parse $files --output "/tmp/tefas-parse-$c-$i.json" \
       2>&1 >/dev/null | tail -n 1)
     vals+="$t\n"
   done
@@ -182,7 +182,7 @@ measure() {
   net="$1"
   parse="$2"
   /usr/bin/time -f "%e" \
-    cargo run -q -p cli -- \
+    cargo run -q -p tefas-cli -- \
       --network-concurrency "$net" \
       --parse-concurrency "$parse" \
       fundpage AC5 TLY AFT \

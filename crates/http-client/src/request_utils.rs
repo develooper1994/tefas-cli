@@ -27,7 +27,9 @@ pub(crate) fn dump_http_request(method: &Method, url: &str, headers: &HeaderMap)
     }
 }
 
-pub(crate) fn looks_like_waf_challenge(text: &str) -> bool {
+/// Heuristic: does this response body look like the F5/TSPD WAF challenge page
+/// rather than real content?
+pub fn looks_like_waf_challenge(text: &str) -> bool {
     // Since late 2026 tefas.gov.tr injects the F5 bot-defense (TSPD) script
     // into normal pages too, so its markers only mean "challenge" when the
     // page carries no real Next.js content.

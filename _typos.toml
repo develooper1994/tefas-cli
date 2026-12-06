@@ -1,0 +1,40 @@
+# typos (https://github.com/crate-ci/typos) configuration.
+# Docs and user-facing strings are Turkish, so common Turkish words that look
+# like English misspellings are allowed; fund codes are 3-letter uppercase.
+[files]
+extend-exclude = [
+    "datasets/",
+    "fuzz/seeds/",
+    "*.lock",
+    "LICENSE-*",
+]
+
+[default]
+extend-ignore-re = [
+    # TEFAS fund codes and other short uppercase identifiers (TEY, ANF, ...)
+    "\\b[A-Z0-9]{2,5}\\b",
+]
+
+[default.extend-words]
+performans = "performans"
+alis = "alis"
+buton = "buton"
+standart = "standart"
+sistem = "sistem"
+nam = "nam"
+iz = "iz"
+adres = "adres"
+grup = "grup"
+paket = "paket"
+paralel = "paralel"
+rquest = "rquest"
+tema = "tema"
+blok = "blok"
+makro = "makro"
+nin = "nin"
+siz = "siz"
+matris = "matris"
+lokal = "lokal"
+ine = "ine"
+alikes = "alikes"
+ratatui = "ratatui"

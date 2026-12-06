@@ -85,3 +85,18 @@ fn fund_code_token_filter_rejects_i18n_labels() {
     assert!(!super::looks_like_fund_code("\\\"Fon Kodu\\\""));
     assert!(!super::looks_like_fund_code("null"));
 }
+
+/// Regression (fuzz): the 8000-byte "Fon Bilgisi" window must not split a
+/// multi-byte character.
+#[test]
+fn info_scope_window_respects_char_boundaries() {
+    for pad in 0..4 {
+        let mut html = String::from("<h3>Fon Bilgisi</h3>");
+        html.push_str(&"a".repeat(pad));
+        while html.len() < 9000 {
+            html.push('ı');
+        }
+        let _ = parse_document(&html);
+        let _ = parse_document_typed(&html);
+    }
+}
