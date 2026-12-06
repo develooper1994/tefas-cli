@@ -56,8 +56,10 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: cargo xtask version check
-        run: cargo xtask version check
+      # Not the `cargo xtask` alias: plain `cargo run` would silently repair a
+      # stale Cargo.lock before the check sees it.
+      - name: Version check
+        run: cargo run --locked -p xtask --bin xtask -- version check
 
       - name: xtask unit tests
         run: cargo test -p xtask --bin xtask --locked

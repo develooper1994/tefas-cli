@@ -60,20 +60,20 @@ jobs:
           TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         run: |
           if [ -n "$TAG" ]; then
-            cargo xtask version check --tag "$TAG"
+            cargo run --locked -q -p xtask --bin xtask -- version check --tag "$TAG"
           else
-            cargo xtask version check
+            cargo run --locked -q -p xtask --bin xtask -- version check
           fi
 
       - name: Release metadata
         id: meta
         run: |
-          version=$(cargo xtask version show)
+          version=$(cargo run --locked -q -p xtask --bin xtask -- version show)
           case "$version" in *-*) pre=true ;; *) pre=false ;; esac
           echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
           {
             echo "notes<<TEFAS_NOTES_EOF"
-            cargo xtask version notes "$version" || echo "See CHANGELOG.md."
+            cargo run --locked -q -p xtask --bin xtask -- version notes "$version" || echo "See CHANGELOG.md."
             echo "TEFAS_NOTES_EOF"
           } >> "$GITHUB_OUTPUT"
 
