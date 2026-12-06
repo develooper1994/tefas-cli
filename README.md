@@ -32,7 +32,7 @@ BoringSSL) `cmake` ve `clang` ister (Windows'ta ayrıca NASM).
 | `hyper-backend` | açık | hyper + rustls istemcisi |
 | `archive` | açık | SQLite arşivi (`archive`, `graveyard --db`, `timeline --db`) |
 | `tui` | **kapalı** | `tefas tui` terminal paneli (ratatui) |
-| `native-tls` | kapalı | Sistem TLS kütüphanesi |
+| `native-tls` | kapalı | Sistem TLS kütüphanesi (OpenSSL vendored; `wreq-backend` ile aynı binary'de linklenemez, `--no-default-features` ile kullanın) |
 
 ---
 

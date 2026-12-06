@@ -47,7 +47,10 @@ fn parse_cookie_file_netscape_format() {
 
 #[test]
 fn build_reqwest_rustls_succeeds() {
-    let cfg = AppConfig::with_defaults(); // backend = Reqwest, tls = Rustls
+    let cfg = AppConfig {
+        backend: HttpBackend::Reqwest,
+        ..AppConfig::with_defaults() // tls = Rustls
+    };
     assert!(NetworkClient::new(&cfg).is_ok());
 }
 
@@ -380,6 +383,7 @@ fn proxy_field_in_appconfig() {
 fn build_reqwest_with_proxy_succeeds() {
     let cfg = AppConfig {
         proxy: Some("http://127.0.0.1:8080".to_string()),
+        backend: HttpBackend::Reqwest,
         ..AppConfig::with_defaults()
     };
     assert!(NetworkClient::new(&cfg).is_ok());
@@ -391,6 +395,7 @@ fn build_reqwest_with_invalid_proxy_fails() {
     // reqwest validates the proxy scheme: an empty string has no scheme and is rejected.
     let cfg = AppConfig {
         proxy: Some(String::new()),
+        backend: HttpBackend::Reqwest,
         ..AppConfig::with_defaults()
     };
     assert!(NetworkClient::new(&cfg).is_err());
@@ -399,7 +404,10 @@ fn build_reqwest_with_invalid_proxy_fails() {
 /// `proxy: None` (the default) builds the client without errors.
 #[test]
 fn build_reqwest_without_proxy_succeeds() {
-    let cfg = AppConfig::with_defaults();
+    let cfg = AppConfig {
+        backend: HttpBackend::Reqwest,
+        ..AppConfig::with_defaults()
+    };
     assert!(cfg.proxy.is_none());
     assert!(NetworkClient::new(&cfg).is_ok());
 }

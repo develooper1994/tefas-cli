@@ -131,9 +131,18 @@ jobs:
           TEFAS_STRICT_DATASET_PARITY: "1"
         run: cargo test --workspace --locked
 
-      - name: Run tests (all features)
+      # `native-tls` (vendored OpenSSL) cannot be linked together with the
+      # default wreq/BoringSSL backend (duplicate symbols), so it is covered by
+      # clippy --all-features and the native-tls test step below instead.
+      - name: Run tests (tui feature)
         if: runner.os == 'Linux'
-        run: cargo test --workspace --all-features --locked
+        run: cargo test --workspace --features tefas-cli/tui --locked
+
+      - name: Run tests (native-tls without wreq)
+        if: runner.os == 'Linux'
+        run: >
+          cargo test --locked -p tefas-http-client -p tefas
+          --no-default-features --features native-tls,hyper-backend,tefas-compat --lib
 
   msrv:
     name: MSRV (1.98)
