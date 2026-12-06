@@ -200,18 +200,18 @@ pub async fn run(client: NetworkClient, base: String, a: TuiArgs) -> anyhow::Res
                 }
                 frame.render_widget(Paragraph::new("↑/↓ seç · r yenile · q çık"), rows[2]);
             })?;
-            if event::poll(Duration::from_millis(250))? {
-                if let Event::Key(k) = event::read()? {
-                    if k.kind != KeyEventKind::Press {
-                        continue;
-                    }
-                    match k.code {
-                        KeyCode::Char('q') | KeyCode::Esc => break,
-                        KeyCode::Down | KeyCode::Char('j') => state.select_next(),
-                        KeyCode::Up | KeyCode::Char('k') => state.select_previous(),
-                        KeyCode::Char('r') => funds = load(&client, &base, &codes, a.months).await,
-                        _ => {}
-                    }
+            if event::poll(Duration::from_millis(250))?
+                && let Event::Key(k) = event::read()?
+            {
+                if k.kind != KeyEventKind::Press {
+                    continue;
+                }
+                match k.code {
+                    KeyCode::Char('q') | KeyCode::Esc => break,
+                    KeyCode::Down | KeyCode::Char('j') => state.select_next(),
+                    KeyCode::Up | KeyCode::Char('k') => state.select_previous(),
+                    KeyCode::Char('r') => funds = load(&client, &base, &codes, a.months).await,
+                    _ => {}
                 }
             }
         }

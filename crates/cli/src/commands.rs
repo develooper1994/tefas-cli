@@ -673,20 +673,20 @@ pub async fn watch(global: &GlobalArgs, a: WatchArgs) -> anyhow::Result<()> {
         return Ok(());
     }
     let mut errors = Vec::new();
-    if a.telegram {
-        if let Err(e) = crate::notify::telegram(&text).await {
-            errors.push(format!("telegram: {e:#}"));
-        }
+    if a.telegram
+        && let Err(e) = crate::notify::telegram(&text).await
+    {
+        errors.push(format!("telegram: {e:#}"));
     }
-    if let Some(url) = &a.webhook {
-        if let Err(e) = crate::notify::webhook(url, &text).await {
-            errors.push(format!("webhook: {e:#}"));
-        }
+    if let Some(url) = &a.webhook
+        && let Err(e) = crate::notify::webhook(url, &text).await
+    {
+        errors.push(format!("webhook: {e:#}"));
     }
-    if a.github_issue {
-        if let Err(e) = crate::notify::github_issue(&title, &text).await {
-            errors.push(format!("github: {e:#}"));
-        }
+    if a.github_issue
+        && let Err(e) = crate::notify::github_issue(&title, &text).await
+    {
+        errors.push(format!("github: {e:#}"));
     }
     if !errors.is_empty() {
         anyhow::bail!("notification failed: {}", errors.join("; "));

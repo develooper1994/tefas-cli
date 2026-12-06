@@ -2,22 +2,16 @@ use anyhow::Context;
 use std::process::Command;
 
 pub(crate) fn have_cmd(cmd: &str) -> bool {
-    #[cfg(target_os = "windows")]
-    {
-        return Command::new("where")
-            .arg(cmd)
-            .output()
-            .map(|o| o.status.success())
-            .unwrap_or(false);
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        Command::new("which")
-            .arg(cmd)
-            .output()
-            .map(|o| o.status.success())
-            .unwrap_or(false)
-    }
+    let finder = if cfg!(target_os = "windows") {
+        "where"
+    } else {
+        "which"
+    };
+    Command::new(finder)
+        .arg(cmd)
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
 }
 
 pub(crate) fn run_command(cmd_str: &str, dry_run: bool) -> anyhow::Result<()> {

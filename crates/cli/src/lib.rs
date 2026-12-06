@@ -1119,8 +1119,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     }
                 }
                 FetchOutputPlan::PerUrl(plan) => {
-                    for ((url, body), (_, dest)) in fetch_results.into_iter().zip(plan.into_iter())
-                    {
+                    for ((url, body), (_, dest)) in fetch_results.into_iter().zip(plan) {
                         match body {
                             Ok(text) => {
                                 if let Some(p) = dest.parent()

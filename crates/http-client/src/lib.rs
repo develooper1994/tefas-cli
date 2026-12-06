@@ -19,7 +19,7 @@
 //! # Usage
 //!
 //! ```no_run
-//! use http_client::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
+//! use tefas_http_client::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
 //! use http_config::{HttpBackend, RetryConfig, TlsConfig, TlsBackend};
 //!
 //! # #[tokio::main]
@@ -1002,7 +1002,7 @@ impl NetworkClient {
     ///
     /// # Example
     /// ```no_run
-    /// # use http_client::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
+    /// # use tefas_http_client::{NetworkAuthConfig, NetworkClient, NetworkClientConfig};
     /// # use http_config::{HttpBackend, RetryConfig, TlsConfig};
     /// # #[tokio::main]
     /// # async fn main() -> anyhow::Result<()> {

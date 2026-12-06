@@ -386,10 +386,10 @@ pub fn parse_natural(text: &str) -> ScreenQuery {
         q.min_risk = Some(5);
     }
     for (i, w) in words(&t).iter().enumerate() {
-        if matches!(w.as_str(), "ilk" | "en iyi" | "top") || (w == "iyi" && i > 0) {
-            if let Some(n) = words(&t).get(i + 1).and_then(|n| n.parse::<usize>().ok()) {
-                q.limit = Some(n);
-            }
+        if (matches!(w.as_str(), "ilk" | "en iyi" | "top") || (w == "iyi" && i > 0))
+            && let Some(n) = words(&t).get(i + 1).and_then(|n| n.parse::<usize>().ok())
+        {
+            q.limit = Some(n);
         }
     }
 
@@ -469,10 +469,10 @@ fn percent_in(t: &str) -> Option<f64> {
         parse_tr_number(&chars[begin..j].iter().collect::<String>())
     };
     for (i, c) in chars.iter().enumerate() {
-        if *c == '%' {
-            if let Some(n) = read_num(i + 1) {
-                return Some(n);
-            }
+        if *c == '%'
+            && let Some(n) = read_num(i + 1)
+        {
+            return Some(n);
         }
     }
     if let Some(i) = t.find("yuzde") {
