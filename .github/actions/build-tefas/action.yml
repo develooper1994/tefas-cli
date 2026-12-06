@@ -1,5 +1,5 @@
 name: Build tefas
-description: Install stable Rust, restore the cargo cache and build the release `tefas` binary (target/release/tefas).
+description: Install stable Rust, restore the cargo cache and build the release `tefas` binary (installed as /usr/local/bin/tefas; Linux runners).
 runs:
   using: composite
   steps:
@@ -17,4 +17,4 @@ runs:
       shell: bash
       run: |
         cargo build --release --locked -p tefas-cli
-        echo "$GITHUB_WORKSPACE/target/release" >> "$GITHUB_PATH"
+        sudo install -m 0755 target/release/tefas /usr/local/bin/tefas
