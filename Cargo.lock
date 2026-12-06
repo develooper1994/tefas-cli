@@ -3109,7 +3109,7 @@ dependencies = [
 
 [[package]]
 name = "tefas"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -3142,7 +3142,7 @@ dependencies = [
 
 [[package]]
 name = "tefas-cli"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "anyhow",
  "axum",
@@ -3159,7 +3159,7 @@ dependencies = [
 
 [[package]]
 name = "tefas-ffi"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -3168,7 +3168,7 @@ dependencies = [
 
 [[package]]
 name = "tefas-tools"
-version = "1.0.0-rc.1"
+version = "1.0.0-rc.2"
 dependencies = [
  "anyhow",
  "reqwest",

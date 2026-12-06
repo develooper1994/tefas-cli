@@ -125,6 +125,9 @@ jobs:
 
   test:
     name: Test (${{ matrix.os }})
+    env:
+      # Keep backtraces usable without generating full variable debug info.
+      CARGO_PROFILE_TEST_DEBUG: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -154,15 +157,21 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Parser parity gate
-        env:
-          TEFAS_STRICT_DATASET_PARITY: "1"
-        run: cargo test -p tefas --test compare_datasets --locked
-
+      # The workspace test already runs compare_datasets on every OS.
+      # Keep strict parity there to avoid building and testing the parser twice.
       - name: Run tests
         env:
           TEFAS_STRICT_DATASET_PARITY: "1"
         run: cargo test --workspace --locked
+
+      # Exercise the checked-in dataset benchmarks once, without timing
+      # thresholds or a separate build matrix. These are offline parser tests.
+      - name: Benchmark smoke (offline)
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: |
+          cargo test --locked -p tefas --no-default-features --bench parse_document_bench -- --test
+          cargo test --locked -p tefas-cli --no-default-features --bench fundpage_pipeline_bench -- --test
 
       # `native-tls` (vendored OpenSSL) cannot be linked together with the
       # default wreq/BoringSSL backend (duplicate symbols), so it is covered by
@@ -348,6 +357,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Validate workflow syntax and expressions
+        run: |
+          archive="$RUNNER_TEMP/actionlint_1.7.12_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck='' -pyflakes=''
 
       - name: Install shellcheck
         run: |

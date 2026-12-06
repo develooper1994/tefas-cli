@@ -64,6 +64,24 @@ giderdikten sonra aynı çalıştırmada **Re-run failed jobs** yeterlidir; etik
 silip yeniden atmayın. crates.io ve PyPI'a yüklenen bir sürüm geri alınamaz
 (yalnızca yank edilebilir), düzeltme için yeni bir PATCH sürümü çıkarın.
 
+## İndirilen sürümü doğrulama
+
+GitHub sürüm sayfasındaki bütün paketler ve `SHA256SUMS.txt` için yayın
+işi bir GitHub artifact attestation üretir. Dosyaları aynı dizine indirdikten
+sonra önce sağlama toplamlarını, ardından paketinizin imzalı kökenini doğrulayın
+(örnekteki sürümü indirdiğiniz etiketle değiştirin):
+
+```bash
+sha256sum --check SHA256SUMS.txt
+gh attestation verify tefas-v1.0.0-rc.1-x86_64-unknown-linux-gnu.tar.gz \
+  --repo develooper1994/tefas-cli \
+  --signer-workflow develooper1994/tefas-cli/.github/workflows/release.yml \
+  --source-ref refs/tags/v1.0.0-rc.1
+```
+
+Bu doğrulama adımı [NIST SSDF PS.2.1](https://csrc.nist.gov/pubs/sp/800/218/final)
+uygulamasını destekler. [GitHub artifact attestation belgeleri](https://docs.github.com/en/actions/concepts/security/artifact-attestations).
+
 ## İlk yayından önce bir kez
 
 - **crates.io:** API token'ı (`publish-new` + `publish-update`) üretin, repo

@@ -10,6 +10,8 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ## [Unreleased]
 
+## [1.0.0-rc.2] - 2026-12-06
+
 ### Changed
 
 - TLS now always verifies server certificates. Legacy insecure settings are rejected; remove them or choose a verified TLS backend.
