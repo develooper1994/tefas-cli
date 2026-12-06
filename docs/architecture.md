@@ -119,9 +119,16 @@ cargo xtask tefas fuzz --dry-run
 
 Fikir listesi ve durumları için: [IDEAS.md](IDEAS.md)
 
-- **WAF bypass** — kaynak edinme bekliyor (#1, #15–#20)
-- **Parser fixture parity** — gerçek fon-analiz HTML fixture'ı bekliyor (#3, #6)
-- **Low-level HTTP** — araştırma tamamlandı, opsiyonel uygulama (#14 → [operations/low_level_http.md](operations/low_level_http.md))
+- **WAF (F5 bot koruması)** — varsayılan `wreq` backend'i tarayıcı TLS/HTTP2 parmak
+  izini taklit ederek korumayı geçiyor (canlı kontrol: 2026-12-05). Engellenirse
+  sırasıyla: `-n` ile eşzamanlılığı düşürmek, `--persona desktop-windows`,
+  `--backend impcurl` (`curl-impersonate` gerekir, `TEFAS_AUTO_WAF=1` ile otomatik).
+  Risk, sitenin korumayı sıkılaştırmasıdır; `site-watch` iş akışı (`snapshot verify`)
+  her gece bunu fark eder ve issue açar.
+- **Parser fixture parity** — `compare_datasets` için gerçek fon sayfası HTML'leri ve
+  beklenen `*_parsed.json` çıktıları repoda yok; test şu an fixture bulamayınca atlanıyor.
+- **Low-level HTTP** — araştırma tamamlandı, uygulama opsiyonel
+  ([operations/low_level_http.md](operations/low_level_http.md)).
 
 ## Parser Tasarım Notları
 

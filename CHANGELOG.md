@@ -52,7 +52,9 @@ a new major version: [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md).
 - Python: type stubs for `tefas_cli._native`; classifier
   `Development Status :: 5 - Production/Stable`.
 
-## [0.2.0] - 2026-12-06
+## 0.2.0 - 2026-12-06
+
+Etiketlenmedi ve yayımlanmadı; değişiklikleri 1.0.0-rc.1 ile yayımlanır.
 
 ### Added
 
@@ -124,7 +126,9 @@ a new major version: [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md).
 - `tefas-parser`: the 8000-byte "Fon Bilgisi" window could end inside a
   multi-byte character and panic (found by the new fuzzer).
 
-## [0.1.0] - 2026-05-09
+## 0.1.0 - 2026-05-09
+
+Etiketlenmedi ve yayımlanmadı.
 
 ### Added
 
@@ -137,5 +141,4 @@ a new major version: [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md).
 - Library docs expanded with endpoint workflow guidance and smoke-friendly usage notes.
 
 [Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.1...HEAD
-[1.0.0-rc.1]: https://github.com/develooper1994/tefas-cli/compare/v0.2.0...v1.0.0-rc.1
-[0.2.0]: https://github.com/develooper1994/tefas-cli/releases/tag/v0.2.0
+[1.0.0-rc.1]: https://github.com/develooper1994/tefas-cli/releases/tag/v1.0.0-rc.1
