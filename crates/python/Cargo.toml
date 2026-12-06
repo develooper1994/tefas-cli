@@ -1,0 +1,29 @@
+[package]
+name = "tefas-python"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "Python bindings (tefas-cli on PyPI) for the tefas crates"
+repository = "https://github.com/develooper1994/tefas-cli"
+publish = false
+
+# Built by maturin (see pyproject.toml); kept out of the main workspace so
+# `cargo test --workspace` does not need a Python toolchain.
+[workspace]
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.25", features = ["abi3-py39"] }
+tefas-cli = { path = "../cli" }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+anyhow = "1"
+
+[profile.release]
+opt-level = 2
+codegen-units = 1
+strip = true

@@ -1,7 +1,15 @@
 [package]
-name = "http-client"
-version = "0.1.0"
-edition = "2024"
+name = "tefas-http-client"
+description = "HTTP client with WAF handling and multiple backends used by tefas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
 
 [dependencies]
 anyhow = { workspace = true }

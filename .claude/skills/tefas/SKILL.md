@@ -6,8 +6,8 @@ description: Get Turkish investment/pension fund data from tefas.gov.tr with the
 # TEFAS data with tefas-cli
 
 The repo is a Rust workspace. The binary is `tefas` when installed
-(`cargo install --path crates/cli`); in a dev checkout run
-`cargo run -q -p cli -- <args>` or the built `target/debug/cli(.exe)`.
+(`cargo install tefas-cli`, `pip install tefas-cli`, or `cargo install --path crates/cli`); in a dev checkout run
+`cargo run -q -p tefas-cli -- <args>` or the built `target/debug/tefas(.exe)`.
 Below, `tefas` means whichever of these you use.
 
 Pick the interface that fits:
@@ -187,4 +187,4 @@ in the fund's KAP disclosures with kap-cli; when kap-cli shows a disclosure, use
   payload, description). Add a variant there, then `snapshot record <op>`.
 - Status/registry logic: `crates/lib/src/status.rs`; CLI wiring
   `crates/cli/src/fundstatus.rs`; HTTP routes `crates/cli/src/serve.rs`.
-- Tests: `cargo test -p parser -p http-client -p api -p lib -p cli`.
+- Tests: `cargo test -p tefas-parser -p tefas-http-client -p tefas-api -p tefas -p tefas-cli`.

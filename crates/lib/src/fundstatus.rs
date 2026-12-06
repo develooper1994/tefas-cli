@@ -4,12 +4,12 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use serde_json::{Value, json};
-use tefas::status::{
+use crate::status::{
     FundChange, FundRegistry, PlatformListing, PlatformStatus, diff_registries,
     fetch_all_platform_lists, fetch_platform_list, fetch_registry, parse_trading_text,
 };
-use tefas::{FundpageJob, NetworkClient, run_fundpage_batch};
+use crate::{FundpageJob, NetworkClient, run_fundpage_batch};
+use serde_json::{Value, json};
 
 /// Status of each fund code: platform list entry plus (optionally) the
 /// buy/sell state read from the fund's detail page.

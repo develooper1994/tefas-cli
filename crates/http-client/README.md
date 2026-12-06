@@ -30,5 +30,5 @@ http-client = { path = "crates/http-client", default-features = false, features 
 
 ```bash
 cd shared
-cargo check -p http-client
+cargo check -p tefas-http-client
 ```

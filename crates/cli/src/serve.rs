@@ -42,7 +42,7 @@ fn error(status: StatusCode, message: impl Into<String>) -> Response {
     (status, Json(json!({"error": message.into()}))).into_response()
 }
 
-fn describe(op: Operation) -> Value {
+pub(crate) fn describe(op: Operation) -> Value {
     let spec = op.spec();
     json!({
         "name": operation_name(op),
@@ -131,7 +131,14 @@ async fn index() -> Json<Value> {
             {"method": "GET", "path": "/fund/{code}", "doc": "parsed fund detail page, e.g. /fund/TLY"},
             {"method": "GET", "path": "/status/{codes}", "doc": "platform status + buy/sell state, comma separated codes, e.g. /status/TLY,AAL (?page=false skips the detail page)"},
             {"method": "GET", "path": "/funds", "doc": "platform fund list, ?status=aktif|kapali|pasif|all"},
-            {"method": "GET", "path": "/changes", "doc": "added/removed/renamed/status-changed funds vs the saved registry (datasets/fund-registry.json); ?update=false keeps the saved registry"}
+            {"method": "GET", "path": "/changes", "doc": "added/removed/renamed/status-changed funds vs the saved registry (datasets/fund-registry.json); ?update=false keeps the saved registry"},
+            {"method": "GET", "path": "/screen", "doc": "fund screener: ?q=<Turkish sentence> plus optional type, max_fee, tefas, limit"},
+            {"method": "GET", "path": "/similar/{code}", "doc": "most similar portfolios; ?top=10&cheaper=true"},
+            {"method": "GET", "path": "/real-return", "doc": "?cpi=31.5&period=1y&type=YAT&codes=A,B&top=25"},
+            {"method": "GET", "path": "/flows", "doc": "weekly volume by fund type; ?platform=tefas|befas&year=&week="},
+            {"method": "GET", "path": "/graveyard", "doc": "closed/passive funds by founder and year"},
+            {"method": "GET", "path": "/history/{code}", "doc": "daily prices; ?months=12"},
+            {"method": "GET", "path": "/mcp-tools", "doc": "the MCP tool list (tefas mcp)"}
         ],
         "examples": [
             "GET /query/fonUnvanAra?aramaMetni=tera",
@@ -253,7 +260,7 @@ async fn fund_status(
         .get("page")
         .map(|v| v != "false" && v != "0")
         .unwrap_or(true);
-    match crate::fundstatus::fund_status(&state.client, &state.base_url, &codes, with_page, 4).await
+    match tefas::fundstatus::fund_status(&state.client, &state.base_url, &codes, with_page, 4).await
     {
         Ok(rows) => Json(Value::Array(rows)).into_response(),
         Err(e) => error(StatusCode::BAD_GATEWAY, format!("{e:#}")),
@@ -276,7 +283,7 @@ async fn fund_list(
             }
         },
     };
-    match crate::fundstatus::fund_list(&state.client, &state.base_url, filter).await {
+    match tefas::fundstatus::fund_list(&state.client, &state.base_url, filter).await {
         Ok(rows) => Json(Value::Array(rows)).into_response(),
         Err(e) => error(StatusCode::BAD_GATEWAY, format!("{e:#}")),
     }
@@ -291,10 +298,145 @@ async fn fund_changes(
         .map(|v| v != "false" && v != "0")
         .unwrap_or(true);
     let path = std::path::Path::new(REGISTRY_PATH);
-    match crate::fundstatus::fund_changes(&state.client, &state.base_url, path, update).await {
+    match tefas::fundstatus::fund_changes(&state.client, &state.base_url, path, update).await {
         Ok(report) => Json(report.to_json()).into_response(),
         Err(e) => error(StatusCode::BAD_GATEWAY, format!("{e:#}")),
     }
+}
+
+fn qbool(q: &HashMap<String, String>, k: &str, default: bool) -> bool {
+    q.get(k)
+        .map(|v| !matches!(v.as_str(), "false" | "0" | "no" | "hayir"))
+        .unwrap_or(default)
+}
+
+fn qnum<T: std::str::FromStr>(q: &HashMap<String, String>, k: &str) -> Option<T> {
+    q.get(k).and_then(|v| v.trim().parse().ok())
+}
+
+fn json_or_502(r: anyhow::Result<Value>) -> Response {
+    match r {
+        Ok(v) => Json(v).into_response(),
+        Err(e) => error(StatusCode::BAD_GATEWAY, format!("{e:#}")),
+    }
+}
+
+fn valid_code(code: &str) -> Option<String> {
+    let c = code.trim().to_uppercase();
+    (!c.is_empty() && c.len() <= 8 && c.chars().all(|ch| ch.is_ascii_alphanumeric())).then_some(c)
+}
+
+async fn screen(State(state): State<Shared>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let mut query = q
+        .get("q")
+        .map(|t| tefas::analysis::parse_natural(t))
+        .unwrap_or_default();
+    if let Some(t) = q.get("type") {
+        query.fund_type = Some(t.to_uppercase());
+    }
+    if let Some(x) = q
+        .get("max_fee")
+        .and_then(|v| tefas::analysis::parse_tr_number(v))
+    {
+        query.max_fee = Some(x);
+    }
+    if q.contains_key("tefas") {
+        query.tefas = Some(qbool(&q, "tefas", true));
+    }
+    query.limit = qnum(&q, "limit").or(query.limit).or(Some(50));
+    let f = tefas::analysis::Fetcher::new(&state.client, &state.base_url);
+    json_or_502(
+        tefas::analysis::screen(&f, &query)
+            .await
+            .map(|rows| json!({"query": query.to_json(), "count": rows.len(), "funds": rows.iter().map(|r| r.to_json()).collect::<Vec<_>>()})),
+    )
+}
+
+async fn similar(
+    State(state): State<Shared>,
+    Path(code): Path<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let Some(code) = valid_code(&code) else {
+        return error(StatusCode::BAD_REQUEST, "invalid fund code");
+    };
+    let f = tefas::analysis::Fetcher::new(&state.client, &state.base_url);
+    let top = qnum(&q, "top").unwrap_or(10usize).min(100);
+    json_or_502(tefas::analysis::similar(&f, &code, top, qbool(&q, "cheaper", false), &[]).await)
+}
+
+async fn real_return(
+    State(state): State<Shared>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let Some(cpi) = q
+        .get("cpi")
+        .and_then(|v| tefas::analysis::parse_tr_number(v))
+    else {
+        return error(StatusCode::BAD_REQUEST, "cpi (inflation %) is required");
+    };
+    let Some(period) =
+        tefas::analysis::Period::parse(q.get("period").map(String::as_str).unwrap_or("1y"))
+    else {
+        return error(StatusCode::BAD_REQUEST, "period: 1m 3m 6m ytd 1y 3y 5y");
+    };
+    let ty = q
+        .get("type")
+        .cloned()
+        .unwrap_or_else(|| "YAT".into())
+        .to_uppercase();
+    let codes: Vec<String> = q
+        .get("codes")
+        .map(|c| c.split(',').filter_map(valid_code).collect())
+        .unwrap_or_default();
+    let f = tefas::analysis::Fetcher::new(&state.client, &state.base_url);
+    json_or_502(
+        async {
+            let table = tefas::analysis::fund_table(&f, &ty).await?;
+            let mut rows = tefas::analysis::real_return_table(&table, period, cpi, &codes);
+            if codes.is_empty() {
+                rows.truncate(qnum(&q, "top").unwrap_or(25));
+            }
+            Ok(json!({"period": period.as_str(), "cpi": cpi, "rows": rows}))
+        }
+        .await,
+    )
+}
+
+async fn flows(State(state): State<Shared>, Query(q): Query<HashMap<String, String>>) -> Response {
+    let Some(platform) =
+        tefas::analysis::Platform::parse(q.get("platform").map(String::as_str).unwrap_or("tefas"))
+    else {
+        return error(StatusCode::BAD_REQUEST, "platform: tefas|befas");
+    };
+    let week = qnum::<i32>(&q, "year").zip(qnum::<u32>(&q, "week"));
+    let f = tefas::analysis::Fetcher::new(&state.client, &state.base_url);
+    json_or_502(tefas::analysis::flows(&f, platform, week).await)
+}
+
+async fn graveyard(State(state): State<Shared>) -> Response {
+    json_or_502(tefas::analysis::graveyard(&state.client, &state.base_url).await)
+}
+
+async fn history(
+    State(state): State<Shared>,
+    Path(code): Path<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Response {
+    let Some(code) = valid_code(&code) else {
+        return error(StatusCode::BAD_REQUEST, "invalid fund code");
+    };
+    let months = qnum(&q, "months").unwrap_or(12u32).clamp(1, 120);
+    let f = tefas::analysis::Fetcher::new(&state.client, &state.base_url);
+    json_or_502(
+        f.price_history(&code, months)
+            .await
+            .map(|p| json!({"code": code, "prices": p.iter().map(|x| json!({"date": x.date, "price": x.price})).collect::<Vec<_>>()})),
+    )
+}
+
+async fn mcp_tools() -> Json<Value> {
+    Json(json!({"tools": crate::mcp::tools()}))
 }
 
 /// Registry used by `/changes` (fixed; the HTTP API never writes elsewhere).
@@ -315,6 +457,13 @@ pub fn router(client: NetworkClient, cfg: &AppConfig) -> Router {
         .route("/status/{codes}", get(fund_status))
         .route("/funds", get(fund_list))
         .route("/changes", get(fund_changes))
+        .route("/screen", get(screen))
+        .route("/similar/{code}", get(similar))
+        .route("/real-return", get(real_return))
+        .route("/flows", get(flows))
+        .route("/graveyard", get(graveyard))
+        .route("/history/{code}", get(history))
+        .route("/mcp-tools", get(mcp_tools))
         .with_state(state)
 }
 

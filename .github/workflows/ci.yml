@@ -29,7 +29,7 @@ jobs:
       - name: Fail on stale CLI package commands in docs
         run: |
           if rg -n "cargo run -q -p tefas-cli --" README.md docs; then
-            echo "Found stale docs commands. Use '-p cli' for normal CLI usage."
+            echo "Found stale docs commands. Use '-p tefas-cli' for normal CLI usage."
             exit 1
           fi
 
@@ -91,7 +91,7 @@ jobs:
       - name: Parser parity gate
         env:
           TEFAS_STRICT_DATASET_PARITY: "1"
-        run: cargo test -p parser --test compare_datasets --locked
+        run: cargo test -p tefas-parser --test compare_datasets --locked
 
       - name: Run tests
         env:

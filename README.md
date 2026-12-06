@@ -13,10 +13,10 @@ Sonuçlar JSON veya okunabilir text olarak çıktılanır.
 
 ```bash
 # Günlük kullanım (xtask yok)
-cargo run -q -p cli -- fundpage AC5 TLY AFT --network-concurrency 1 --parse-concurrency 8 --output result.json --save-html ./html-out
+cargo run -q -p tefas-cli -- fundpage AC5 TLY AFT --network-concurrency 1 --parse-concurrency 8 --output result.json --save-html ./html-out
 
 # Release binary ile kullanım
-cargo build --release -p cli
+cargo build --release -p tefas-cli
 ./target/release/cli fundpage AC5 TLY AFT --network-concurrency 1 --parse-concurrency 8 --output result.json --save-html ./html-out
 
 # Çıktı doğrulama: WAF rejection yakala
@@ -25,37 +25,37 @@ grep -R "Request Rejected" ./html-out/*.html
 
 ```bash
 # Fon sayfalarını paralel çek ve parse et
-cargo run -q -p cli -- fundpage AC5 TLY AFT
+cargo run -q -p tefas-cli -- fundpage AC5 TLY AFT
 
 # Ham HTML'leri bir klasöre yedekle
-cargo run -q -p cli -- fundpage AC5 TLY --save-html ./backups
+cargo run -q -p tefas-cli -- fundpage AC5 TLY --save-html ./backups
 
 # Takasbank API operasyonlarını listele
-cargo run -q -p cli -- query --list
+cargo run -q -p tefas-cli -- query --list
 
 # Belirli bir operasyonun giriş alanlarını gör
-cargo run -q -p cli -- query --info fonBilgiGetir
+cargo run -q -p tefas-cli -- query --info fonBilgiGetir
 
 # Birden fazla operasyon (sonuçlar tek JSON'da birleşir)
-cargo run -q -p cli -- query fonBilgiGetir getBanners
+cargo run -q -p tefas-cli -- query fonBilgiGetir getBanners
 
 # Payload alanı override
-cargo run -q -p cli -- query fonBilgiGetir --set fonKodu=AC5
+cargo run -q -p tefas-cli -- query fonBilgiGetir --set fonKodu=AC5
 
 # Endpoint çağrılarında paralellik (bounded async)
-cargo run -q -p cli -- query fonBilgiGetir getBanners fonGetiriBazliBilgiGetir --network-concurrency 8
+cargo run -q -p tefas-cli -- query fonBilgiGetir getBanners fonGetiriBazliBilgiGetir --network-concurrency 8
 
 # Birden fazla URL'yi paralel çek
-cargo run -q -p cli -- fetch https://www.tefas.gov.tr https://www.takasbank.com.tr --output ./html_dump
+cargo run -q -p tefas-cli -- fetch https://www.tefas.gov.tr https://www.takasbank.com.tr --output ./html_dump
 
 # Fetch hattında paralellik (bounded async)
-cargo run -q -p cli -- fetch https://www.tefas.gov.tr https://www.takasbank.com.tr https://www.takasbank.com.tr/tr/veri --network-concurrency 8 --output ./html_dump
+cargo run -q -p tefas-cli -- fetch https://www.tefas.gov.tr https://www.takasbank.com.tr https://www.takasbank.com.tr/tr/veri --network-concurrency 8 --output ./html_dump
 
 # Yerel HTML dosyalarını parse et
-cargo run -q -p cli -- parse tefas_fetched.html other_fund.html
+cargo run -q -p tefas-cli -- parse tefas_fetched.html other_fund.html
 
 # Logo PNG olarak kaydet
-cargo run -q -p cli -- logo AC5 TLY --format png
+cargo run -q -p tefas-cli -- logo AC5 TLY --format png
 ```
 
 Daha fazla örnek: [docs/operations/quickstart.md](docs/operations/quickstart.md)
@@ -72,17 +72,17 @@ karşılaştırır.
 #   request.json  (gönderilen endpoint + payload)
 #   response.json (yanıt; diziler ilk 5 elemana kısaltılır, --full ile tamamı)
 #   paths.json    (yanıtın yapısal imzası: resultList[].fonKodu ...)
-cargo run -q -p cli -- snapshot record
+cargo run -q -p tefas-cli -- snapshot record
 
 # Kaydedilen istekleri tekrar gönder, yapıyı karşılaştır.
 # Alan kaybolursa CHANGED, boş/null dönerse EMPTY, hata varsa ERROR → çıkış kodu 1
-cargo run -q -p cli -- snapshot verify
+cargo run -q -p tefas-cli -- snapshot verify
 
 # Bugünün varsayılan payload'larıyla sına ve kaydı güncelle
-cargo run -q -p cli -- snapshot verify --fresh-payload --update
+cargo run -q -p tefas-cli -- snapshot verify --fresh-payload --update
 
 # CI için JSON rapor
-cargo run -q -p cli -- snapshot verify --format json
+cargo run -q -p tefas-cli -- snapshot verify --format json
 ```
 
 ### Yerel HTTP API (`serve`) — script'ler ve yapay zeka ajanları için
@@ -91,7 +91,7 @@ CLI dışında kod yazarak (ör. "code act" yapan bir AI ajanı) veri çekmek i�
 tüm operasyonlar yerel bir JSON API olarak sunulur:
 
 ```bash
-cargo run -q -p cli -- serve            # http://127.0.0.1:8787
+cargo run -q -p tefas-cli -- serve            # http://127.0.0.1:8787
 ```
 
 | İstek | Açıklama |
@@ -129,13 +129,13 @@ api.status("TLY")      # platform_status, since, trading.buy_open / sell_open
 durumlar yapılandırılmış olarak çıkarılır:
 
 ```bash
-cargo run -q -p cli -- status TLY AAL
+cargo run -q -p tefas-cli -- status TLY AAL
 # TLY  TERA PORTFÖY BİRİNCİ SERBEST FON
 #   platform : İŞLEME KAPALI (since 2025-07-04)
 #   trading  : alım kapalı, satım kapalı  [Fon Alımına Kapalı, Fon Bozumuna Kapalı]
-cargo run -q -p cli -- funds --status kapali          # işleme kapalı fonlar
-cargo run -q -p cli -- changes                        # ilk çalıştırma: datasets/fund-registry.json oluşturur
-cargo run -q -p cli -- changes --no-update            # sonraki: eklenen/kalkan/adı-durumu-kurucusu değişen fonlar
+cargo run -q -p tefas-cli -- funds --status kapali          # işleme kapalı fonlar
+cargo run -q -p tefas-cli -- changes                        # ilk çalıştırma: datasets/fund-registry.json oluşturur
+cargo run -q -p tefas-cli -- changes --no-update            # sonraki: eklenen/kalkan/adı-durumu-kurucusu değişen fonlar
 ```
 
 - Platform durumu ve tarihi `getFplFonList` (durum 1 aktif, 2 işleme kapalı, 0 pasif) listelerinden,
@@ -257,7 +257,7 @@ cargo check --workspace   # default features
 Hyper + NativeTLS profili sistem TLS kütüphanelerini gerektirir:
 
 ```bash
-cargo run -q -p cli --features native-tls -- \
+cargo run -q -p tefas-cli --features native-tls -- \
   --backend hyper --tls nativetls query fonBilgiGetir
 ```
 
@@ -269,14 +269,14 @@ cargo run -q -p cli --features native-tls -- \
 Farklı OS/cihaz tarayıcısı kimliklerini taklit etmek için persona preset'leri:
 
 ```bash
-cargo run -q -p cli -- \
+cargo run -q -p tefas-cli -- \
   --backend impcurl --persona ios query fonBilgiGetir
 ```
 
 Manuel hedef:
 
 ```bash
-cargo run -q -p cli -- \
+cargo run -q -p tefas-cli -- \
   --backend impcurl --impersonate chrome136 query fonBilgiGetir
 ```
 
@@ -300,12 +300,12 @@ cargo xtask tefas load-smoke --fund-count 30 --network 24 --parse 16 --runs 1 --
 ## Yardım
 
 ```bash
-cargo run -q -p cli -- --help
-cargo run -q -p cli -- fundpage --help
-cargo run -q -p cli -- query --help
-cargo run -q -p cli -- fetch --help
-cargo run -q -p cli -- parse --help
-cargo run -q -p cli -- logo --help
+cargo run -q -p tefas-cli -- --help
+cargo run -q -p tefas-cli -- fundpage --help
+cargo run -q -p tefas-cli -- query --help
+cargo run -q -p tefas-cli -- fetch --help
+cargo run -q -p tefas-cli -- parse --help
+cargo run -q -p tefas-cli -- logo --help
 ```
 
 Profiling ve handoff notlari: [docs/operations/profiling.md](docs/operations/profiling.md)

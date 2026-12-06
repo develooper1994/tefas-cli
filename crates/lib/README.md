@@ -59,10 +59,10 @@ async fn main() -> anyhow::Result<()> {
 
 ## Example matrix
 
-- Fundpage (offline fixture parse): `cargo run -q -p lib --example offline_parse_fixture`
-- Query (bounded async parallel): `cargo run -q -p lib --example query_parallel_usage`
-- Fetch (bounded async parallel): `cargo run -q -p lib --example fetch_parallel_usage`
-- Combined endpoint workflow: `cargo run -q -p lib --example endpoint_parallel_usage`
+- Fundpage (offline fixture parse): `cargo run -q -p tefas --example offline_parse_fixture`
+- Query (bounded async parallel): `cargo run -q -p tefas --example query_parallel_usage`
+- Fetch (bounded async parallel): `cargo run -q -p tefas --example fetch_parallel_usage`
+- Combined endpoint workflow: `cargo run -q -p tefas --example endpoint_parallel_usage`
 
 ## Versioning and releases
 
@@ -119,7 +119,7 @@ async fn main() -> anyhow::Result<()> {
 This repository includes an offline library example that parses a local fixture.
 
 ```bash
-cargo run -q -p lib --example offline_parse_fixture
+cargo run -q -p tefas --example offline_parse_fixture
 ```
 
 Expected output contains `code=AC5` when fixture parsing succeeds.
@@ -127,5 +127,5 @@ Expected output contains `code=AC5` when fixture parsing succeeds.
 The same flow is covered by test:
 
 ```bash
-cargo test -p lib library_example_parses_local_fixture -- --nocapture
+cargo test -p tefas library_example_parses_local_fixture -- --nocapture
 ```
