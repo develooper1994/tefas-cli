@@ -22,7 +22,7 @@ pub use crate::api::{Operation, OperationOld, normalize_fund_summary_list};
 pub use crate::config::{
     AppConfig, AuthConfig, DEFAULT_USER_AGENT, HttpBackend, RetryConfig, TlsBackend, TlsConfig,
 };
-pub use crate::domain::{DomainError, FundIdentity, FundProfile, FundReturns, QueryOperationName};
+pub use crate::domain::QueryOperationName;
 pub use crate::http::{NetworkClient, extract_hidden_fields, form_urlencode};
 pub use crate::media::{ImageConvertStats, ImageOutputFormat, convert_getlogo_to_images};
 pub use crate::parser::fund_page::parse_document;
