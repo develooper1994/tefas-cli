@@ -223,15 +223,29 @@ enum Commands {
     },
 
     /// Fund platform status: active / closed to trading / passive, since when,
-    /// and (from the fund page) whether buying and selling are open
+    /// and (from the fund page) whether buying and selling are open; use --local for archive status
     Status {
         /// Fund codes (e.g. TLY AAL)
-        #[arg(required = true)]
+        #[cfg_attr(
+            feature = "archive",
+            arg(required_unless_present = "local", conflicts_with = "local")
+        )]
+        #[cfg_attr(not(feature = "archive"), arg(required = true))]
         codes: Vec<String>,
         /// Skip the fund detail page (no buy/sell state, faster)
         #[arg(long)]
+        #[cfg_attr(feature = "archive", arg(conflicts_with = "local"))]
         no_page: bool,
+        /// Inspect the local archive instead of querying live fund status
+        #[cfg(feature = "archive")]
+        #[arg(long)]
+        local: bool,
+        /// Existing SQLite archive for --local (default: TEFAS_DB or tefas.sqlite)
+        #[cfg(feature = "archive")]
+        #[arg(long, requires = "local", conflicts_with = "codes")]
+        db: Option<std::path::PathBuf>,
         #[arg(long, value_enum, default_value_t = OutputFormat::Humanize)]
+        #[cfg_attr(feature = "archive", arg(default_value_if("local", "true", "json")))]
         format: OutputFormat,
     },
 
@@ -1298,7 +1312,19 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             codes,
             no_page,
             format,
+            #[cfg(feature = "archive")]
+            local,
+            #[cfg(feature = "archive")]
+            db,
         } => {
+            #[cfg(feature = "archive")]
+            if local {
+                anyhow::ensure!(
+                    format == OutputFormat::Json,
+                    "invalid_query: --local supports only --format json"
+                );
+                return local::status_cli(&cli.global, db);
+            }
             let cfg = build_app_config(&cli.global, true);
             let client = get_client(&cfg).await?;
             let conc = effective_network_concurrency(

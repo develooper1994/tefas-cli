@@ -82,7 +82,34 @@ async fn cli_and_offline_http_share_the_price_contract() -> anyhow::Result<()> {
     );
     assert!(!db.exists());
 
+    let status_endpoint = url("/v1/status");
+    let missing = http.get(&status_endpoint).send().await?;
+    assert_eq!(missing.status(), 503);
+    assert_eq!(
+        missing.headers()["content-type"],
+        "application/problem+json"
+    );
+    assert_eq!(
+        serde_json::from_str::<Value>(&missing.text().await?)?["code"],
+        "archive_missing"
+    );
+    assert!(!db.exists());
+
     let mut archive = Archive::open(&db)?;
+    let expected_status = json!({
+        "api_version":"v1", "dataset":"prices", "source":"local",
+        "coverage_days":null, "last_run":null,
+    });
+    let empty_status = http
+        .get(&status_endpoint)
+        .send()
+        .await?
+        .error_for_status()?;
+    assert_eq!(
+        serde_json::from_str::<Value>(&empty_status.text().await?)?,
+        expected_status
+    );
+
     archive.record_daily(
         &[
             json!({"fonKodu":"TLY","tarih":"2026-02-02","fiyat":2.0}),
@@ -169,7 +196,38 @@ async fn cli_and_offline_http_share_the_price_contract() -> anyhow::Result<()> {
         "row_limit"
     );
 
-    for route in ["/v1/capabilities", endpoint] {
+    let archived_status = http
+        .get(&status_endpoint)
+        .send()
+        .await?
+        .error_for_status()?;
+    assert_eq!(
+        serde_json::from_str::<Value>(&archived_status.text().await?)?,
+        expected_status
+    );
+    let cli_status = start()
+        .args(["status", "--local", "--format", "json", "--db"])
+        .arg(&db)
+        .output()?;
+    assert!(
+        cli_status.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cli_status.stderr)
+    );
+    assert_eq!(
+        serde_json::from_slice::<Value>(&cli_status.stdout)?,
+        expected_status
+    );
+    let corrupt = scratch.0.join("bad.sqlite");
+    std::fs::write(&corrupt, b"not sqlite data")?;
+    let corrupt_status = start()
+        .args(["status", "--local", "--db"])
+        .arg(&corrupt)
+        .output()?;
+    assert!(!corrupt_status.status.success());
+    assert!(String::from_utf8_lossy(&corrupt_status.stderr).contains("archive_error"));
+
+    for route in ["/v1/capabilities", "/v1/status", endpoint] {
         let head = http.head(url(route)).send().await?;
         assert_eq!(head.status(), 405);
         assert_eq!(head.headers()["allow"], "GET");
