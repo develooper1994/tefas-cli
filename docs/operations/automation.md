@@ -68,6 +68,26 @@ HTTP 400; an absent archive returns 503; a result exceeding 1,000 rows returns
 no upstream client is initialized. SQLite may create or use WAL coordination
 files alongside an existing archive. This mode does not expose the live routes.
 
+## Explicitly collect prices into the archive
+
+These commands contact TEFAS and write validated price rows to the archive.
+Ordinary queries and the local HTTP API never use these commands implicitly.
+
+```sh
+tefas update prices --db ./tefas.sqlite
+tefas backfill prices --from 2026-07-01 --to 2026-07-31 --db ./tefas.sqlite
+```
+
+Update targets the previous weekday in Istanbul (UTC+03:00), which is not
+necessarily a trading day.
+Backfill uses inclusive dates (at most 3,660 calendar days), requesting each
+fund family in windows of at most 14 days. Only price cells are written; use
+legacy `archive update` for its original allocations and fund registry capture.
+A completed run reports `updated` even on an unchanged replay, when
+`changed_rows` is zero. The receipt never claims verified coverage:
+`newly_covered_days` is `null`. Partial or failed runs still emit a JSON
+receipt but exit with status 1. Already committed valid batches are retained.
+
 ## Inspect the local archive status
 
 ```sh

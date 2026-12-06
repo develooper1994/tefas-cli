@@ -331,6 +331,20 @@ enum Commands {
         port: Option<u16>,
     },
 
+    /// Explicitly update the most recent market day in the local archive
+    #[cfg(feature = "archive")]
+    Update {
+        #[command(subcommand)]
+        dataset: ingest::Update,
+    },
+
+    /// Explicitly collect historical data into the local archive
+    #[cfg(feature = "archive")]
+    Backfill {
+        #[command(subcommand)]
+        dataset: ingest::Backfill,
+    },
+
     /// Generate shell completion scripts
     Completion {
         /// Shell type: bash, zsh, fish, powershell, elvish
@@ -1485,6 +1499,10 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             let catalog = serve::capabilities();
             println!("{}", json_to_text(cli.global.pretty, &catalog)?);
         }
+        #[cfg(feature = "archive")]
+        Commands::Update { dataset } => return ingest::update(&cli.global, dataset).await,
+        #[cfg(feature = "archive")]
+        Commands::Backfill { dataset } => return ingest::backfill(&cli.global, dataset).await,
         Commands::Completion { shell } => {
             clap_complete::generate(shell, &mut Cli::command(), "tefas", &mut io::stdout());
         }
@@ -1495,6 +1513,8 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
 
 use tefas::fundstatus;
 mod commands;
+#[cfg(feature = "archive")]
+mod ingest;
 #[cfg(feature = "archive")]
 mod local;
 pub mod mcp;

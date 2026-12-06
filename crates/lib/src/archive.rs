@@ -148,6 +148,32 @@ impl Archive {
         .map_err(crate::Error::from)
     }
 
+    /// Commit a validated batch of price cells and count only inserted or changed cells.
+    /// Existing size, shares, investor and fund metadata are left untouched.
+    pub fn commit_price_cells(
+        &mut self,
+        rows: &[(String, NaiveDate, f64)],
+    ) -> crate::Result<usize> {
+        (|| -> anyhow::Result<usize> {
+            let tx = self.conn.transaction()?;
+            let mut changed = 0;
+            {
+                let mut st = tx.prepare(
+                    "INSERT INTO prices(code,date,price) VALUES(?1,?2,?3)
+                     ON CONFLICT(code,date) DO UPDATE SET price=excluded.price
+                     WHERE prices.price IS NOT excluded.price",
+                )?;
+                for (code, date, price) in rows {
+                    anyhow::ensure!(price.is_finite() && *price > 0.0, "invalid price");
+                    changed += st.execute(params![code, date.to_string(), price])?;
+                }
+            }
+            tx.commit()?;
+            Ok(changed)
+        })()
+        .map_err(crate::Error::from)
+    }
+
     /// Store `dagilimSiraliGetirDosya` rows.
     pub fn record_allocations(&mut self, rows: &[Value]) -> crate::Result<usize> {
         (|| -> anyhow::Result<usize> {
@@ -691,6 +717,50 @@ mod tests {
                 .bounded_price_series("AAA", first, last + Duration::days(1))
                 .unwrap()
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn price_commit_counts_real_changes_and_rolls_back_a_faulty_batch() {
+        let day = NaiveDate::from_ymd_opt(2026, 6, 1).unwrap();
+        let mut archive = Archive::in_memory().unwrap();
+        archive
+            .record_daily(
+                &[json!({"fonKodu":"AAA","tarih":"2026-06-01","fiyat":1,"tedPaySayisi":50})],
+                "YAT",
+            )
+            .unwrap();
+        assert_eq!(
+            archive
+                .commit_price_cells(&[("AAA".into(), day, 1.0)])
+                .unwrap(),
+            0
+        );
+        assert!(
+            archive
+                .commit_price_cells(&[("AAA".into(), day, 2.0), ("BBB".into(), day, f64::INFINITY)])
+                .is_err()
+        );
+        assert_eq!(
+            archive
+                .query_json("SELECT price, shares FROM prices", 10)
+                .unwrap(),
+            [json!({"price":1.0,"shares":50.0})]
+        );
+        assert_eq!(
+            archive
+                .commit_price_cells(&[("AAA".into(), day, 2.0), ("BBB".into(), day, 1.0)])
+                .unwrap(),
+            2
+        );
+        assert_eq!(
+            archive
+                .query_json("SELECT price, shares FROM prices ORDER BY code", 10)
+                .unwrap(),
+            [
+                json!({"price":2.0,"shares":50.0}),
+                json!({"price":1.0,"shares":null})
+            ]
         );
     }
 
