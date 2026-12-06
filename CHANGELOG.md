@@ -45,6 +45,9 @@ a new major version: [crates/lib/SEMVER_POLICY.md](crates/lib/SEMVER_POLICY.md).
 - Every public item is documented (`#![warn(missing_docs)]`); library code
   has no `unwrap`, `panic!` or `todo!` outside tests (enforced by clippy).
 - README examples are compiled as doctests.
+- `Default` for the input types `ImageRecord`, `PricePoint`, `FundRow` and
+  `KapEvent`, plus `ImageRecord::new`; an integration test builds them from
+  outside the crate.
 - CI: `cargo semver-checks` against the latest release tag; docs check fails on
   references to the removed crates.
 - SemVer policy covering the Rust library, the `tefas` command, the Python

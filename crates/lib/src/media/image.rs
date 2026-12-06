@@ -25,7 +25,7 @@ pub struct ImageConvertStats {
     pub errors: usize,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 /// A named base64-encoded image to be converted to a file.
 pub struct ImageRecord {
@@ -33,6 +33,16 @@ pub struct ImageRecord {
     pub name: String,
     /// Base64 image data, optionally a `data:` URI.
     pub base64_payload: String,
+}
+
+impl ImageRecord {
+    /// Creates a record from an output name and base64 image data.
+    pub fn new(name: impl Into<String>, base64_payload: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            base64_payload: base64_payload.into(),
+        }
+    }
 }
 
 /// Makes `input` safe as a file name: keeps ASCII alphanumerics, `.`, `_`, `-`,

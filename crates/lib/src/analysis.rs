@@ -167,7 +167,7 @@ impl<'a> Fetcher<'a> {
 }
 
 /// One day of a price series.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 #[non_exhaustive]
 pub struct PricePoint {
     /// Date of the price, `YYYY-MM-DD`.
@@ -532,7 +532,7 @@ fn period_in(t: &str) -> Option<Period> {
 }
 
 /// One screened fund.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 #[non_exhaustive]
 pub struct FundRow {
     /// Fund code, e.g. `TLY`.
