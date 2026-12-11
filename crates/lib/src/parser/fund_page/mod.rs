@@ -22,7 +22,7 @@ pub(crate) fn extract_title(html: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
-fn prune_grouped_output(mut grouped: serde_json::Value) -> serde_json::Value {
+fn prune_grouped_output(mut grouped: Value) -> Value {
     use serde_json::Value;
 
     let Some(root) = grouped.as_object_mut() else {
@@ -70,17 +70,14 @@ fn prune_grouped_output(mut grouped: serde_json::Value) -> serde_json::Value {
     grouped
 }
 
-fn normalize_parse_output(
-    grouped: serde_json::Value,
-    meta: serde_json::Value,
-) -> (serde_json::Value, serde_json::Value) {
+fn normalize_parse_output(grouped: Value, meta: Value) -> (Value, Value) {
     (prune_grouped_output(grouped), meta)
 }
 
 /// Parses a fund detail page into `(grouped, meta)` JSON values, normalized and pruned.
 ///
 /// Empty input yields empty `indicator`, `profile` and `return` groups.
-pub fn parse_document(content: &str) -> (serde_json::Value, serde_json::Value) {
+pub fn parse_document(content: &str) -> (Value, Value) {
     if content.trim().is_empty() {
         return (
             serde_json::json!({"indicator": {}, "profile": {}, "return": {}}),
@@ -91,6 +88,7 @@ pub fn parse_document(content: &str) -> (serde_json::Value, serde_json::Value) {
     normalize_parse_output(grouped, meta)
 }
 
+use crate::parser::trunc_i64;
 use aho_corasick::AhoCorasick;
 use once_cell::sync::Lazy;
 use regex::Regex;
@@ -1040,7 +1038,7 @@ fn extract_rsc_fast_fields_from_payloads(payloads: &[String]) -> Map<String, Val
             {
                 out.insert(
                     "fon_risk_degeri".to_string(),
-                    Value::Number((v as i64).into()),
+                    Value::Number(trunc_i64(v).into()),
                 );
             }
         }
@@ -1234,8 +1232,8 @@ fn enrich_rsc_profile_from_payloads(payloads: &[String], out: &mut Map<String, V
                 _ => None,
             };
             if let Some(v) = v {
-                let n = v.trunc() as i64;
-                out.insert(format!("{}_raw", base), Value::String(n.to_string()));
+                let n = trunc_i64(v);
+                out.insert(format!("{base}_raw"), Value::String(n.to_string()));
                 out.insert(base.to_string(), Value::Number(n.into()));
             }
         };
@@ -1267,9 +1265,9 @@ fn enrich_rsc_profile_from_payloads(payloads: &[String], out: &mut Map<String, V
                 .parse_number_token(kategori_derece_tok)
                 .or_else(|| view.parse_number_token(fund_category_degree_tok))
         {
-            let rank = degree.trunc() as i64;
+            let rank = trunc_i64(degree);
             let raw = if let Some(total) = view.parse_number_token(kategori_fon_say_tok) {
-                format!("{}/{}", rank, format_tr_thousands(total.trunc() as i64))
+                format!("{}/{}", rank, format_tr_thousands(trunc_i64(total)))
             } else {
                 rank.to_string()
             };
@@ -1522,9 +1520,9 @@ fn extract_fund_name(text: &str) -> Value {
     if text.contains("MainContent_FormViewMainIndicators_LabelFund")
         && let Some(m) = FUND_NAME_ID_RE.captures(text)
     {
-        Value::String(clean_whitespace(m.get(1).map(|x| x.as_str())).to_string())
+        Value::String(clean_whitespace(m.get(1).map(|x| x.as_str())))
     } else if let Some(h6) = H6_RE.captures(text) {
-        Value::String(clean_whitespace(h6.get(1).map(|x| x.as_str())).to_string())
+        Value::String(clean_whitespace(h6.get(1).map(|x| x.as_str())))
     } else if let Some(title) = extract_title(text) {
         let code = title.split(" - ").next().map(|s| s.trim()).unwrap_or("");
         if !code.is_empty() {
@@ -2143,14 +2141,14 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
     let mut apply_profile_value = |k: &str, right: &str, ah: Option<&str>| {
         let decoded = decode_html_entities(right);
         if k != "fon_risk_degeri" && k != "pazar_payi_raw_pct" {
-            res.insert(format!("{}_raw", k), Value::String(decoded.clone()));
+            res.insert(format!("{k}_raw"), Value::String(decoded.clone()));
         }
         match k {
             "fon_alis_valoru" | "fon_satis_valoru" => {
                 if let Some(n) = parse_i64_from_digits(right) {
                     res.insert(k.to_string(), Value::Number(n.into()));
                 } else if let Some(v) = parse_number_tr(Some(right)) {
-                    let n = v.trunc() as i64;
+                    let n = trunc_i64(v);
                     res.insert(k.to_string(), Value::Number(n.into()));
                 } else {
                     res.insert(k.to_string(), Value::Null);
@@ -2177,7 +2175,7 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
                 }
             }
             "kategori" => {
-                res.insert(k.to_string(), Value::String(decoded.clone()));
+                res.insert(k.to_string(), Value::String(decoded));
             }
             "son_1yillik_kategori_derecesi" => {
                 let first_digits: String =
@@ -2436,7 +2434,7 @@ pub fn parse_html_text(text: &str) -> (Value, Value) {
     ];
     let mut fund_profile = Map::new();
     for base in profile_base_keys {
-        let raw_key = format!("{}_raw", base);
+        let raw_key = format!("{base}_raw");
         if let Some(v) = res.remove(&raw_key) {
             fund_profile.insert(raw_key, v);
         }

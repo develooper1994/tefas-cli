@@ -112,8 +112,7 @@ fn operation_payload_contract_matches_captured_input_keys() {
         let payload = op.default_payload();
         assert!(
             payload.is_object(),
-            "default payload for {:?} should be a JSON object",
-            op
+            "default payload for {op:?} should be a JSON object"
         );
     }
 
@@ -135,13 +134,11 @@ fn operation_payload_contract_matches_captured_input_keys() {
         let payload = op.default_payload();
         let obj = payload
             .as_object()
-            .unwrap_or_else(|| panic!("default payload should be object for {:?}", op));
+            .unwrap_or_else(|| panic!("default payload should be object for {op:?}"));
         for key in keys {
             assert!(
                 obj.contains_key(key),
-                "default payload for {:?} is missing expected key '{}'",
-                op,
-                key
+                "default payload for {op:?} is missing expected key '{key}'"
             );
         }
     }
@@ -181,8 +178,7 @@ fn endpoint_response_contract_has_expected_shape_and_keys() {
 
         assert!(
             output_json.is_array() || output_json.is_object(),
-            "response contract for {} must be object or array",
-            name
+            "response contract for {name} must be object or array"
         );
 
         let keys_path = base_dir.join("keys.txt");
@@ -196,9 +192,7 @@ fn endpoint_response_contract_has_expected_shape_and_keys() {
             for expected in expected_keys {
                 assert!(
                     contains_key_recursive(&output_json, &expected),
-                    "response contract for {} missing expected key '{}'",
-                    name,
-                    expected
+                    "response contract for {name} missing expected key '{expected}'"
                 );
             }
         }

@@ -208,7 +208,7 @@ impl NetworkClient {
     }
 
     fn looks_like_waf_challenge(text: &str) -> bool {
-        request_utils::looks_like_waf_challenge(text)
+        looks_like_waf_challenge(text)
     }
 
     fn compute_sec_fetch_site(url: &str, referer: Option<&str>) -> &'static str {
@@ -349,7 +349,7 @@ impl NetworkClient {
                 let name = cols.nth(5);
                 let value = cols.next();
                 if let (Some(name), Some(value)) = (name, value) {
-                    cookies.push(format!("{}={}", name, value));
+                    cookies.push(format!("{name}={value}"));
                     continue;
                 }
             }
@@ -357,7 +357,7 @@ impl NetworkClient {
                 let name = name.trim();
                 let value = value.trim();
                 if !name.is_empty() {
-                    cookies.push(format!("{}={}", name, value));
+                    cookies.push(format!("{name}={value}"));
                 }
             }
         }
@@ -490,18 +490,15 @@ impl NetworkClient {
             Self::dump_http_request(&method, url, &headers);
         }
 
-        let wreq_method = wreq::Method::from_bytes(method.as_str().as_bytes())
+        let wreq_method = Method::from_bytes(method.as_str().as_bytes())
             .context("invalid HTTP method for wreq")?;
         let mut req = client.request(wreq_method, url).headers(headers);
         if let Some(data) = body {
             req = req
+                .header(CONTENT_TYPE, "application/json; charset=UTF-8")
+                .header(ORIGIN, self.inner.cfg.normalized_base_url())
                 .header(
-                    wreq::header::CONTENT_TYPE,
-                    "application/json; charset=UTF-8",
-                )
-                .header(wreq::header::ORIGIN, self.inner.cfg.normalized_base_url())
-                .header(
-                    wreq::header::HeaderName::from_static("x-requested-with"),
+                    HeaderName::from_static("x-requested-with"),
                     "XMLHttpRequest",
                 )
                 .body(data);
@@ -558,11 +555,11 @@ impl NetworkClient {
                 "-H".to_string(),
                 "Content-Type: application/json; charset=UTF-8".to_string(),
                 "-H".to_string(),
-                format!("Origin: {}", origin),
+                format!("Origin: {origin}"),
                 "-H".to_string(),
                 "X-Requested-With: XMLHttpRequest".to_string(),
                 "-H".to_string(),
-                format!("Referer: {}", post_referer),
+                format!("Referer: {post_referer}"),
                 "-d".to_string(),
                 json_body,
                 url.to_string(),
@@ -638,9 +635,7 @@ impl NetworkClient {
             Ok(text)
         } else {
             Err(anyhow::anyhow!(
-                "postback: non-success status {} for {}",
-                status,
-                url
+                "postback: non-success status {status} for {url}"
             ))
         }
     }
@@ -659,9 +654,9 @@ impl NetworkClient {
             .collect();
         let mut req = client.post(url);
         for (name, value) in headers {
-            let wreq_name = wreq::header::HeaderName::from_bytes(name.as_ref())
+            let wreq_name = HeaderName::from_bytes(name.as_ref())
                 .context("postback: invalid header name for wreq")?;
-            let wreq_value = wreq::header::HeaderValue::from_bytes(value.as_bytes())
+            let wreq_value = HeaderValue::from_bytes(value.as_bytes())
                 .context("postback: invalid header value for wreq")?;
             req = req.header(wreq_name, wreq_value);
         }
@@ -681,9 +676,7 @@ impl NetworkClient {
             Ok(text)
         } else {
             Err(anyhow::anyhow!(
-                "postback: non-success status {} for {}",
-                status,
-                url
+                "postback: non-success status {status} for {url}"
             ))
         }
     }

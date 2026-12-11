@@ -115,7 +115,7 @@ pub async fn run(client: NetworkClient, base: String, a: TuiArgs) -> anyhow::Res
                         Constraint::Length(1),
                     ])
                     .split(area);
-                let table_rows: Vec<Row> = funds
+                let table_rows: Vec<Row<'_>> = funds
                     .iter()
                     .map(|f| {
                         Row::new(vec![
@@ -162,7 +162,13 @@ pub async fn run(client: NetworkClient, base: String, a: TuiArgs) -> anyhow::Res
                     let data: Vec<u64> = f
                         .prices
                         .iter()
-                        .map(|p| ((p.price - min) * 1_000_000.0 / min.max(1e-9)) as u64 + 1)
+                        .map(|p| {
+                            // Relative height for the sparkline; >= 0 since `min` is
+                            // the minimum, and float-to-int `as` saturates.
+                            #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                            let h = ((p.price - min) * 1_000_000.0 / min.max(1e-9)) as u64;
+                            h.saturating_add(1)
+                        })
                         .collect();
                     frame.render_widget(
                         Sparkline::default()

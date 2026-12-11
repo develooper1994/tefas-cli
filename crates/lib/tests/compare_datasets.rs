@@ -19,9 +19,9 @@ fn compare_json(expected: &Value, actual: &Value) -> Result<(), String> {
         (Value::Object(eo), Value::Object(ao)) => {
             for (k, ev) in eo.iter() {
                 if let Some(av) = ao.get(k) {
-                    compare_json(ev, av).map_err(|s| format!("{} -> {}", k, s))?;
+                    compare_json(ev, av).map_err(|s| format!("{k} -> {s}"))?;
                 } else {
-                    return Err(format!("missing key '{}' in actual", k));
+                    return Err(format!("missing key '{k}' in actual"));
                 }
             }
             Ok(())
@@ -35,7 +35,7 @@ fn compare_json(expected: &Value, actual: &Value) -> Result<(), String> {
                 ));
             }
             for (i, (ev, av)) in ea.iter().zip(aa.iter()).enumerate() {
-                compare_json(ev, av).map_err(|s| format!("[{}] {}", i, s))?;
+                compare_json(ev, av).map_err(|s| format!("[{i}] {s}"))?;
             }
             Ok(())
         }
@@ -45,25 +45,25 @@ fn compare_json(expected: &Value, actual: &Value) -> Result<(), String> {
             if nearly_equal(ef, af) {
                 Ok(())
             } else {
-                Err(format!("number mismatch {} != {}", ef, af))
+                Err(format!("number mismatch {ef} != {af}"))
             }
         }
         (Value::String(es), Value::String(asv)) => {
             if es.trim() == asv.trim() {
                 Ok(())
             } else {
-                Err(format!("string mismatch '{}' != '{}'", es, asv))
+                Err(format!("string mismatch '{es}' != '{asv}'"))
             }
         }
         (Value::Bool(eb), Value::Bool(ab)) => {
             if eb == ab {
                 Ok(())
             } else {
-                Err(format!("bool mismatch {} != {}", eb, ab))
+                Err(format!("bool mismatch {eb} != {ab}"))
             }
         }
         (Value::Null, Value::Null) => Ok(()),
-        (e, a) => Err(format!("type mismatch {:?} vs {:?}", e, a)),
+        (e, a) => Err(format!("type mismatch {e:?} vs {a:?}")),
     }
 }
 
@@ -125,14 +125,10 @@ fn resolve_dataset_root(candidates: &[PathBuf], label: &str) -> Option<PathBuf> 
         .collect::<Vec<_>>()
         .join(", ");
     if strict_dataset_mode() {
-        panic!(
-            "{}: strict modda dataset dizini bulunamadi. Kontrol edilen yollar: {}",
-            label, checked
-        );
+        panic!("{label}: strict modda dataset dizini bulunamadi. Kontrol edilen yollar: {checked}");
     }
     eprintln!(
-        "{}: skip - dataset dizini bulunamadi. Kontrol edilen yollar: {} (strict icin CI=true veya TEFAS_STRICT_DATASET_PARITY=1 kullan)",
-        label, checked
+        "{label}: skip - dataset dizini bulunamadi. Kontrol edilen yollar: {checked} (strict icin CI=true veya TEFAS_STRICT_DATASET_PARITY=1 kullan)"
     );
     None
 }
@@ -252,13 +248,11 @@ fn compare_datasets() {
             .join(", ");
             if strict_dataset_mode() {
                 panic!(
-                    "compare_datasets: strict modda dataset fixture dizini bulunamadi. Kontrol edilen yollar: {}",
-                    checked
+                    "compare_datasets: strict modda dataset fixture dizini bulunamadi. Kontrol edilen yollar: {checked}"
                 );
             }
             eprintln!(
-                "compare_datasets: skip - dataset fixture dizini bulunamadi. Kontrol edilen yollar: {} (strict icin CI=true veya TEFAS_STRICT_DATASET_PARITY=1 kullan)",
-                checked
+                "compare_datasets: skip - dataset fixture dizini bulunamadi. Kontrol edilen yollar: {checked} (strict icin CI=true veya TEFAS_STRICT_DATASET_PARITY=1 kullan)"
             );
             return;
         }
@@ -278,8 +272,7 @@ fn compare_datasets() {
             e
         )
     }) {
-        let entry =
-            entry.unwrap_or_else(|e| panic!("compare_datasets: dir entry okunamadi: {}", e));
+        let entry = entry.unwrap_or_else(|e| panic!("compare_datasets: dir entry okunamadi: {e}"));
         let path = entry.path();
         if path.extension().and_then(|s| s.to_str()) == Some("html") {
             html_file_count += 1;
@@ -332,10 +325,10 @@ fn compare_datasets() {
                     eprintln!("DIFF: {} -> {}", path.display(), e);
                     // print expected vs actual for debugging
                     if let Ok(s) = serde_json::to_string_pretty(&expected_v) {
-                        eprintln!("EXPECTED:\n{}", s)
+                        eprintln!("EXPECTED:\n{s}")
                     }
                     if let Ok(s) = serde_json::to_string_pretty(&grouped) {
-                        eprintln!("ACTUAL:\n{}", s)
+                        eprintln!("ACTUAL:\n{s}")
                     }
                     failures.push(format!("{}: {}", path.display(), e));
                 }
@@ -443,10 +436,7 @@ fn test_profile_parity() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let fixture_dir = manifest.join("tests/datasets/raw");
     if !fixture_dir.exists() {
-        eprintln!(
-            "test_profile_parity: skipping — no fixtures at {:?}",
-            fixture_dir
-        );
+        eprintln!("test_profile_parity: skipping — no fixtures at {fixture_dir:?}");
     }
     // TODO: iterate fixture_dir and compare parse_document output against
     //       expected *_profile.json counterparts when fixtures are available.

@@ -696,7 +696,7 @@ fn write_or_stdout(path: Option<&str>, content: &str) -> anyhow::Result<()> {
             ensure_parent_dir(p)?;
             fs::write(p, content)?;
         }
-        None => println!("{}", content),
+        None => println!("{content}"),
     }
     Ok(())
 }
@@ -802,7 +802,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     }
                     Err(e) => {
                         if !cli.global.quiet {
-                            eprintln!("Error fetching {}: {}", code, e);
+                            eprintln!("Error fetching {code}: {e}");
                         }
                     }
                 }
@@ -939,7 +939,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
             if let Some(ref name) = info {
                 match find_operation(name) {
                     None => {
-                        anyhow::bail!("unknown operation '{}'; use --list to see all names", name)
+                        anyhow::bail!("unknown operation '{name}'; use --list to see all names")
                     }
                     Some(AnyOperation::New(op)) => {
                         let spec = op.spec();
@@ -1027,7 +1027,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                 .as_ref()
                 .map(|s| serde_json::from_str::<Value>(s))
                 .transpose()?;
-            let base_url = cfg.normalized_base_url().to_string();
+            let base_url = cfg.normalized_base_url().clone();
 
             // Build jobs with deduplication: same operation names are not queried multiple times
             let mut jobs: Vec<QueryJob> = Vec::with_capacity(operation.len() + old.len());
@@ -1148,12 +1148,12 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                         Ok(text) => {
                             fs::write("tefas_fetched.html", text)?;
                             if !cli.global.quiet {
-                                println!("Fetched {} → tefas_fetched.html", url);
+                                println!("Fetched {url} → tefas_fetched.html");
                             }
                         }
                         Err(e) => {
                             if !cli.global.quiet {
-                                eprintln!("Error fetching {}: {}", url, e);
+                                eprintln!("Error fetching {url}: {e}");
                             }
                         }
                     }
@@ -1174,7 +1174,7 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                             }
                             Err(e) => {
                                 if !cli.global.quiet {
-                                    eprintln!("Error fetching {}: {}", url, e);
+                                    eprintln!("Error fetching {url}: {e}");
                                 }
                             }
                         }
@@ -1309,14 +1309,23 @@ async fn run(cli: Cli) -> anyhow::Result<()> {
                     .await?;
                     print_snapshot_report(&reports, format, cfg.pretty)?;
                     use tefas::snapshot::EndpointStatus as S;
-                    let failed = reports.iter().any(|r| match r.status {
-                        S::Ok => false,
-                        S::Empty => !allow_empty,
-                        // Changed, Error and any future failure state.
-                        _ => true,
-                    });
-                    if failed {
-                        std::process::exit(1);
+                    let failed = reports
+                        .iter()
+                        .filter(|r| match r.status {
+                            S::Ok => false,
+                            S::Empty => !allow_empty,
+                            // Changed, Error and any future failure state.
+                            _ => true,
+                        })
+                        .count();
+                    // An error, not `process::exit`: this also runs inside the
+                    // Python package, where exiting would kill the interpreter.
+                    // The binary still exits with status 1.
+                    if failed > 0 {
+                        anyhow::bail!(
+                            "snapshot verify: {failed} of {} endpoint(s) changed or failed",
+                            reports.len()
+                        );
                     }
                 }
             }

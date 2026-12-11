@@ -42,3 +42,6 @@ criterion = { workspace = true }
 [[bench]]
 name = "fundpage_pipeline_bench"
 harness = false
+
+[lints]
+workspace = true

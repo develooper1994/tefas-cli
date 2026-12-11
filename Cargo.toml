@@ -43,6 +43,38 @@ opt-level = 2
 [profile.profileDebug]
 inherits = "ProfileDebug"
 
+# Shared lint policy; every crate opts in with `[lints] workspace = true`.
+# CI runs clippy with `-D warnings`, so each of these fails the build.
+# Rationale per lint: docs/quality.md.
+[workspace.lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+unsafe_op_in_unsafe_fn = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+# Leftover debugging / unfinished code.
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+# Library code must return errors, not end the process.
+exit = "warn"
+# Silent numeric bugs: truncating, wrapping or sign-dropping `as` casts.
+cast_possible_truncation = "warn"
+cast_possible_wrap = "warn"
+cast_sign_loss = "warn"
+lossy_float_literal = "warn"
+float_cmp = "warn"
+# `.HTML` is not `.html`.
+case_sensitive_file_extension_comparisons = "warn"
+# Every `unsafe` block states why it is sound.
+undocumented_unsafe_blocks = "warn"
+mem_forget = "warn"
+# Needless copies.
+redundant_clone = "warn"
+implicit_clone = "warn"
+# Readability (auto-fixable with `cargo clippy --fix`).
+uninlined_format_args = "warn"
+
 [workspace.package]
 version = "1.0.0-rc.2"
 edition = "2024"

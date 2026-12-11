@@ -124,12 +124,12 @@ fn parse_balanced_handles_multibyte_prefix_and_nested_strings() {
 
 #[test]
 fn fund_code_token_filter_rejects_i18n_labels() {
-    assert!(super::looks_like_fund_code("\"AAL\""));
-    assert!(super::looks_like_fund_code("\\\"TLY\\\""));
-    assert!(super::looks_like_fund_code("\"AC5\""));
-    assert!(!super::looks_like_fund_code("\"Fon Kodu\""));
-    assert!(!super::looks_like_fund_code("\\\"Fon Kodu\\\""));
-    assert!(!super::looks_like_fund_code("null"));
+    assert!(looks_like_fund_code("\"AAL\""));
+    assert!(looks_like_fund_code("\\\"TLY\\\""));
+    assert!(looks_like_fund_code("\"AC5\""));
+    assert!(!looks_like_fund_code("\"Fon Kodu\""));
+    assert!(!looks_like_fund_code("\\\"Fon Kodu\\\""));
+    assert!(!looks_like_fund_code("null"));
 }
 
 /// Regression (fuzz): the 8000-byte "Fon Bilgisi" window must not split a

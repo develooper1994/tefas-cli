@@ -1,6 +1,15 @@
 /// Parser for the TEFAS fund detail page.
 pub mod fund_page;
 
+/// Whole part of `v` as `i64`. Saturates at the `i64` bounds and maps NaN to
+/// 0 (Rust's float-to-int `as` semantics), which is what every caller wants
+/// for numbers scraped from a page or API.
+pub(crate) fn trunc_i64(v: f64) -> i64 {
+    #[expect(clippy::cast_possible_truncation, reason = "saturating by design")]
+    let n = v.trunc() as i64;
+    n
+}
+
 pub use fund_page::{FundPageMeta, FundPageOutput, parse_document_typed};
 
 use serde_json::Value;
@@ -27,7 +36,7 @@ impl TefasPage for FundPage {
     type Output = (Value, Value);
 
     fn url(base_url: &str, code: &str) -> String {
-        format!("{}/tr/fon-analiz-sayfasi?fonkod={}", base_url, code)
+        format!("{base_url}/tr/fon-analiz-sayfasi?fonkod={code}")
     }
 
     fn validate(html: &str) -> bool {

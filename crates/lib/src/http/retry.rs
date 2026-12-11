@@ -48,18 +48,15 @@ pub(super) fn failure_hint(url: &str, status: Option<u16>, waf_challenge: bool) 
     let class = classify_failure(status, waf_challenge);
     match class {
         "waf_challenge" => format!(
-            "request blocked by WAF challenge for {} (e.g. Request Rejected/TSPD). Try lower network concurrency, stronger impersonation profile, and higher retry backoff",
-            url
+            "request blocked by WAF challenge for {url} (e.g. Request Rejected/TSPD). Try lower network concurrency, stronger impersonation profile, and higher retry backoff"
         ),
         "rate_limited" => format!(
-            "request rate-limited for {} (HTTP 429). Try lower network concurrency and increase retry backoff",
-            url
+            "request rate-limited for {url} (HTTP 429). Try lower network concurrency and increase retry backoff"
         ),
         "timeout" => format!(
-            "request timed out for {} (HTTP 408). Retry with higher timeout or lower concurrency",
-            url
+            "request timed out for {url} (HTTP 408). Retry with higher timeout or lower concurrency"
         ),
-        "server_error" => format!("server-side transient error for {} (HTTP 5xx)", url),
+        "server_error" => format!("server-side transient error for {url} (HTTP 5xx)"),
         "blocked_or_unauthorized" => format!(
             "request rejected or unauthorized for {} (HTTP {}). Check auth headers, referer, and WAF constraints",
             url,
@@ -70,7 +67,7 @@ pub(super) fn failure_hint(url: &str, status: Option<u16>, waf_challenge: bool) 
             url,
             status.unwrap_or_default()
         ),
-        _ => format!("request failed for {}", url),
+        _ => format!("request failed for {url}"),
     }
 }
 

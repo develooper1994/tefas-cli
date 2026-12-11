@@ -1,6 +1,6 @@
 use super::*;
 use crate::routing::url_to_filename;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[test]
 fn tls_values_only_allow_verified_backends() {
@@ -600,7 +600,15 @@ fn test_url_to_filename_empty_path_fallback() {
 fn test_url_to_filename_sanitizes_special_chars() {
     let name = url_to_filename("https://example.com/foo:bar", 0);
     assert!(!name.contains(':'));
-    assert!(name.ends_with(".html"));
+    assert_eq!(Path::new(&name).extension(), Some("html".as_ref()));
+}
+
+#[test]
+fn test_url_to_filename_keeps_uppercase_html_extension() {
+    assert_eq!(
+        url_to_filename("https://example.com/PAGE.HTML", 0),
+        "PAGE.HTML"
+    );
 }
 
 // ── resolve_fetch_outputs ───────────────────────────────────────────────
@@ -698,8 +706,7 @@ fn test_find_operation_resolves_all_new_operation_variants() {
         let name = op.name().to_string();
         assert!(
             matches!(find_operation(&name), Some(AnyOperation::New(found)) if found == op),
-            "expected new operation to resolve: {}",
-            name
+            "expected new operation to resolve: {name}"
         );
     }
 }
@@ -710,8 +717,7 @@ fn test_find_operation_resolves_all_legacy_operation_variants() {
         let name = op.name().to_string();
         assert!(
             matches!(find_operation(&name), Some(AnyOperation::Old(found)) if found == op),
-            "expected legacy operation to resolve: {}",
-            name
+            "expected legacy operation to resolve: {name}"
         );
     }
 }

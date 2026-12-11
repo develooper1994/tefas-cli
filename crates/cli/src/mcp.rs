@@ -207,17 +207,17 @@ pub fn screen_query(a: &Value) -> anyhow::Result<ScreenQuery> {
     if let Some(x) = a.get("tefas").and_then(Value::as_bool) {
         q.tefas = Some(x);
     }
-    if let Some(x) = a.get("min_risk").and_then(Value::as_u64) {
-        q.min_risk = Some(x as u8);
+    if let Some(r) = risk_arg(a, "min_risk")? {
+        q.min_risk = Some(r);
     }
-    if let Some(x) = a.get("max_risk").and_then(Value::as_u64) {
-        q.max_risk = Some(x as u8);
+    if let Some(r) = risk_arg(a, "max_risk")? {
+        q.max_risk = Some(r);
     }
     if let Some(p) = arg_str(a, "sort") {
         q.sort = Period::parse(p);
     }
-    if let Some(n) = a.get("limit").and_then(Value::as_u64) {
-        q.limit = Some(n as usize);
+    if a.get("limit").is_some() {
+        q.limit = Some(count(a, "limit", 50));
     }
     if q.limit.is_none() {
         q.limit = Some(50);
@@ -231,8 +231,30 @@ fn registry_path() -> PathBuf {
         .unwrap_or_else(|_| PathBuf::from("datasets/fund-registry.json"))
 }
 
-fn uint(a: &Value, k: &str, default: u64) -> u64 {
-    a.get(k).and_then(Value::as_u64).unwrap_or(default)
+/// A count argument (`top`, `limit`): non-negative, saturates at `usize::MAX`.
+fn count(a: &Value, k: &str, default: usize) -> usize {
+    a.get(k)
+        .and_then(Value::as_u64)
+        .map_or(default, |n| usize::try_from(n).unwrap_or(usize::MAX))
+}
+
+/// An integer argument that must fit `T`; out-of-range values are an error,
+/// never silently truncated.
+fn int_arg<T: TryFrom<i64>>(a: &Value, k: &str) -> anyhow::Result<Option<T>> {
+    match a.get(k).and_then(Value::as_i64) {
+        None => Ok(None),
+        Some(n) => T::try_from(n)
+            .map(Some)
+            .map_err(|_| anyhow::anyhow!("`{k}` is out of range: {n}")),
+    }
+}
+
+/// Fund risk level (`riskDegeri`), 1..=7.
+fn risk_arg(a: &Value, k: &str) -> anyhow::Result<Option<u8>> {
+    match int_arg::<u8>(a, k)? {
+        Some(r) if !(1..=7).contains(&r) => anyhow::bail!("`{k}` must be 1-7, got {r}"),
+        r => Ok(r),
+    }
 }
 
 impl Server {
@@ -320,8 +342,7 @@ impl Server {
             }
             "similar_funds" => {
                 let cheaper = a.get("cheaper").and_then(Value::as_bool).unwrap_or(false);
-                analysis::similar(&f, need("code")?, uint(a, "top", 10) as usize, cheaper, &[])
-                    .await?
+                analysis::similar(&f, need("code")?, count(a, "top", 10), cheaper, &[]).await?
             }
             "real_returns" => {
                 let cpi = a
@@ -335,24 +356,22 @@ impl Server {
                 let table = analysis::fund_table(&f, &ty).await?;
                 let mut rows = analysis::real_return_table(&table, period, cpi, &codes);
                 if codes.is_empty() {
-                    rows.truncate(uint(a, "top", 25) as usize);
+                    rows.truncate(count(a, "top", 25));
                 }
                 json!({"period": period.as_str(), "cpi": cpi, "note": "TEFAS returns are net of fund expenses.", "rows": rows})
             }
             "money_flows" => {
                 let platform = Platform::parse(arg_str(a, "platform").unwrap_or("tefas"))
                     .ok_or_else(|| anyhow::anyhow!("platform: tefas|befas"))?;
-                let week = a
-                    .get("year")
-                    .and_then(Value::as_i64)
-                    .zip(a.get("week").and_then(Value::as_u64))
-                    .map(|(y, w)| (y as i32, w as u32));
+                let week = int_arg::<i32>(a, "year")?.zip(int_arg::<u32>(a, "week")?);
                 analysis::flows(&f, platform, week).await?
             }
             "graveyard" => analysis::graveyard(&self.client, &self.base_url).await?,
             "price_history" => {
                 let code = need("code")?.trim().to_uppercase();
-                let p = f.price_history(&code, uint(a, "months", 12) as u32).await?;
+                let p = f
+                    .price_history(&code, int_arg::<u32>(a, "months")?.unwrap_or(12))
+                    .await?;
                 json!({"code": code, "prices": p.iter().map(|x| json!({"date": x.date, "price": x.price})).collect::<Vec<_>>()})
             }
             "portfolio_check" => {
@@ -382,7 +401,7 @@ impl Server {
                     reg.as_deref(),
                     false,
                     &[],
-                    uint(a, "top", 10) as usize,
+                    count(a, "top", 10),
                 )
                 .await?;
                 json!({"markdown": md, "data": data})
@@ -396,7 +415,7 @@ impl Server {
     fn archive_query(&self, a: &Value) -> anyhow::Result<Value> {
         let db = std::env::var("TEFAS_DB").unwrap_or_else(|_| "tefas.sqlite".into());
         let sql = arg_str(a, "sql").ok_or_else(|| anyhow::anyhow!("missing argument `sql`"))?;
-        let limit = uint(a, "limit", 500).min(10_000) as usize;
+        let limit = count(a, "limit", 500).min(10_000);
         let ar = tefas::archive::Archive::open_read_only(std::path::Path::new(&db))?;
         Ok(json!({"rows": ar.query_json(sql, limit)?}))
     }
@@ -561,5 +580,28 @@ mod tests {
         assert_eq!(q.min_return, vec![(Period::Y1, 50.0)]);
         assert_eq!(q.limit, Some(50));
         assert!(screen_query(&json!({"min_return": {"9y": 1}})).is_err());
+    }
+
+    #[test]
+    fn out_of_range_integers_are_rejected_not_truncated() {
+        // 300 as u8 used to become 44 and silently filter on risk 44.
+        let q = screen_query(&json!({"min_risk": 2, "max_risk": 6, "limit": 7})).unwrap();
+        assert_eq!(
+            (q.min_risk, q.max_risk, q.limit),
+            (Some(2), Some(6), Some(7))
+        );
+        for bad in [
+            json!({"max_risk": 300}),
+            json!({"min_risk": 0}),
+            json!({"max_risk": -1}),
+        ] {
+            assert!(screen_query(&bad).is_err(), "{bad}");
+        }
+        assert!(int_arg::<u32>(&json!({"months": -3}), "months").is_err());
+        assert_eq!(
+            int_arg::<u32>(&json!({"months": 6}), "months").unwrap(),
+            Some(6)
+        );
+        assert_eq!(int_arg::<u32>(&json!({}), "months").unwrap(), None);
     }
 }

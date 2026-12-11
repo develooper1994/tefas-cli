@@ -112,7 +112,9 @@ fn validate(value: Value, from: NaiveDate, to: NaiveDate) -> Option<Cells> {
         if !(from..=to).contains(&date)
             || cells
                 .insert((code.to_ascii_uppercase(), date), price)
-                .is_some_and(|old| old != price)
+                // Exact match on purpose: the same row parsed twice gives the
+                // same bits; any difference is a conflicting duplicate.
+                .is_some_and(|old| old.to_bits() != price.to_bits())
         {
             return None;
         }
@@ -194,7 +196,7 @@ async fn collect(
             };
             if rows.iter().any(|(code, date, price)| {
                 seen.get(&(code.clone(), *date))
-                    .is_some_and(|last| last != price)
+                    .is_some_and(|last: &f64| last.to_bits() != price.to_bits())
             }) {
                 failed += 1;
                 continue;
