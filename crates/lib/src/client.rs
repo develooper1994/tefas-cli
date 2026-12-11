@@ -361,13 +361,24 @@ impl TefasClient {
 mod tests {
     use super::TefasClient;
 
+    // The default backend is wreq: without that feature the constructor must
+    // fail with a clear message instead of building a client.
     #[test]
     fn from_base_url_overrides_only_the_base_url() {
-        let client = TefasClient::from_base_url("http://127.0.0.1:9").expect("client");
-        assert_eq!(client.config().base_url, "http://127.0.0.1:9");
-        let defaults = crate::config::AppConfig::default();
-        assert_ne!(defaults.base_url, "http://127.0.0.1:9");
-        assert_eq!(client.config().timeout_secs, defaults.timeout_secs);
+        let built = TefasClient::from_base_url("http://127.0.0.1:9");
+        if cfg!(feature = "wreq-backend") {
+            let client = built.expect("client");
+            assert_eq!(client.config().base_url, "http://127.0.0.1:9");
+            let defaults = crate::config::AppConfig::default();
+            assert_ne!(defaults.base_url, "http://127.0.0.1:9");
+            assert_eq!(client.config().timeout_secs, defaults.timeout_secs);
+        } else {
+            let err = built
+                .err()
+                .expect("no wreq backend compiled in")
+                .to_string();
+            assert!(err.contains("wreq-backend"), "{err}");
+        }
     }
 
     #[test]
