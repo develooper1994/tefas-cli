@@ -18,6 +18,8 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
   (`pip install --no-index --pre --find-links <release assets URL> tefas-cli`).
   PyPI upload is a separate, manual workflow (`pypi.yml`).
 - Dependabot opens one grouped PR for all three Cargo lock files.
+- CI installs Rust with `rustup` directly instead of the
+  `dtolnay/rust-toolchain` action.
 - Development moves to the `dev` branch; `main` receives releases only.
   Dependabot PRs target `dev` (docs/RELEASING.md, "Dal modeli").
 - `tefas-ffi`: the exported functions are `unsafe extern "C"` with
