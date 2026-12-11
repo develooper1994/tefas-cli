@@ -465,8 +465,10 @@ jobs:
       # a `#[cfg(feature = ...)]` that silently needs another feature fails
       # here instead of for a user. `check` does not link, so native-tls is
       # fine even though it cannot be linked together with wreq-backend.
+      # No --locked: --no-dev-deps drops dev-dependencies from the manifests
+      # for the run, which changes the lock file; cargo-hack restores both.
       - name: Check each feature
-        run: cargo hack check --each-feature --no-dev-deps --locked -p tefas -p tefas-cli
+        run: cargo hack check --each-feature --no-dev-deps -p tefas -p tefas-cli
 
   coverage:
     name: Coverage (cargo-llvm-cov)
