@@ -1939,7 +1939,7 @@ checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
 
 [[package]]
 name = "tefas"
-version = "1.0.0-rc.2"
+version = "1.0.0"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -1970,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "tefas-cli"
-version = "1.0.0-rc.2"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1985,7 +1985,7 @@ dependencies = [
 
 [[package]]
 name = "tefas-python"
-version = "1.0.0-rc.2"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "pyo3",
