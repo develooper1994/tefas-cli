@@ -10,18 +10,43 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+### Added
+
+- `tefas capabilities` and `GET /v1/capabilities` (`tefas serve`): static,
+  versioned automation discovery that needs no network access
+  ([docs/operations/automation.md](docs/operations/automation.md)).
+- Local, read-only price queries over the SQLite archive:
+  `tefas query prices` and `GET /v1/datasets/prices`
+  (`tefas serve --local --port PORT`). The CLI and HTTP share one service.
+- Local archive status: `tefas status --local --format json` and
+  `GET /v1/status`, which report only what the archive can prove.
+- Price ingestion with receipts: `tefas update prices` (previous Istanbul
+  weekday) and `tefas backfill prices --from YYYY-MM-DD --to YYYY-MM-DD`.
+  A fully processed run records its completion together with the last batch;
+  partial and failed runs keep the previous evidence.
+- OpenAPI 3.0.3 description of the local v1 API
+  ([docs/openapi.yml](docs/openapi.yml)) and a Python standard-library
+  example comparing CLI and HTTP results.
+
 ### Changed
 
 - Release: the tag release (`release.yml`) publishes only to crates.io and
   attaches the Python wheels and sdist to the GitHub release; it no longer
   uploads to PyPI. Install the Python package from the release wheels
-  (`pip install --no-index --pre --find-links <release assets URL> tefas-cli`).
+  (`pip install --no-index --find-links <release assets URL> tefas-cli`).
   PyPI upload is a separate, manual workflow (`pypi.yml`).
 - Dependabot opens one grouped PR for all three Cargo lock files.
 - CI installs Rust with `rustup` directly instead of the
   `dtolnay/rust-toolchain` action.
 - Development moves to the `dev` branch; `main` receives releases only.
   Dependabot PRs target `dev` (docs/RELEASING.md, "Dal modeli").
+- Archive: `archive update` records the fund registry (platform status,
+  category, founder) on its UTC observation day instead of the market-data
+  date; the run report gains `registry_observed_date`.
+- Fund page parser: chart allocation and price-history parsing are isolated
+  (no change in output).
 - `tefas-ffi`: the exported functions are `unsafe extern "C"` with
   documented safety contracts. The C ABI and header do not change; Rust code
   that calls them directly needs an `unsafe` block.
@@ -184,5 +209,7 @@ Etiketlenmedi ve yayımlanmadı.
 
 - Library docs expanded with endpoint workflow guidance and smoke-friendly usage notes.
 
-[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/develooper1994/tefas-cli/compare/v1.0.0-rc.2...v1.0.0
+[1.0.0-rc.2]: https://github.com/develooper1994/tefas-cli/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/develooper1994/tefas-cli/releases/tag/v1.0.0-rc.1

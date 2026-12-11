@@ -39,8 +39,8 @@ cargo install tefas-cli --features tui
 
 # Python: Python API + aynı `tefas` komutu; wheel'ler (Linux/macOS/Windows) GitHub
 # Releases'te, PyPI'da değil
-TAG=v1.0.0-rc.2   # Releases sayfasındaki sürüm
-pip install --no-index --pre --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
+TAG=v1.0.0   # Releases sayfasındaki sürüm
+pip install --no-index --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
 ```
 
 Hazır binary'ler (Linux x86_64/aarch64, macOS arm64/x86_64, Windows x86_64) her `v*`
