@@ -29,6 +29,8 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
 
 ### Fixed
 
+- Security: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  RUSTSEC-2026-0659); serde 1.0.229 was yanked, now 1.0.230.
 - Dependency requirements now name the versions CI tests with. Before,
   `chrono = "0.4"` allowed 0.4.0, which has no `clock` feature, so a fresh
   resolution with old versions did not build.
