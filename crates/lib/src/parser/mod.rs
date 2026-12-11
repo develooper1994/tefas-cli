@@ -47,3 +47,26 @@ impl TefasPage for FundPage {
         fund_page::parse_document(html)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{FundPage, TefasPage, trunc_i64};
+
+    #[test]
+    fn trunc_i64_truncates_toward_zero_and_saturates() {
+        assert_eq!(trunc_i64(3.9), 3);
+        assert_eq!(trunc_i64(-3.9), -3);
+        assert_eq!(trunc_i64(1_234_567.0), 1_234_567);
+        assert_eq!(trunc_i64(f64::NAN), 0);
+        assert_eq!(trunc_i64(1e30), i64::MAX);
+        assert_eq!(trunc_i64(-1e30), i64::MIN);
+    }
+
+    #[test]
+    fn fund_page_url() {
+        assert_eq!(
+            FundPage::url("https://www.tefas.gov.tr", "AAK"),
+            "https://www.tefas.gov.tr/tr/fon-analiz-sayfasi?fonkod=AAK"
+        );
+    }
+}

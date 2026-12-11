@@ -840,7 +840,11 @@ mod dates {
 
     /// Year and zero-padded month of the previous calendar month.
     pub fn previous_month() -> (String, String) {
-        let (y, m) = months_ago_numeric(1);
+        previous_month_of(today())
+    }
+
+    pub(crate) fn previous_month_of(day: NaiveDate) -> (String, String) {
+        let (y, m) = months_ago_of(day, 1);
         (y.to_string(), format!("{m:02}"))
     }
 
