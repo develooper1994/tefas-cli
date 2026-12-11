@@ -76,7 +76,7 @@ implicit_clone = "warn"
 uninlined_format_args = "warn"
 
 [workspace.package]
-version = "1.0.0-rc.2"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT OR Apache-2.0"
@@ -118,5 +118,5 @@ libfuzzer-sys = "0.4.13"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 
-tefas = { version = "1.0.0-rc.2", path = "crates/lib", default-features = false }
-tefas-tools = { version = "1.0.0-rc.2", path = "crates/tools" }
+tefas = { version = "1.0.0", path = "crates/lib", default-features = false }
+tefas-tools = { version = "1.0.0", path = "crates/tools" }

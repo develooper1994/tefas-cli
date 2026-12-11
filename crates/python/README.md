@@ -7,8 +7,8 @@ real returns, money flows, a local archive and an MCP server.
 
 ```bash
 # Wheels are attached to each GitHub release (not on PyPI).
-TAG=v1.0.0-rc.2                  # a tag from the Releases page
-pip install --no-index --pre --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
+TAG=v1.0.0                       # a tag from the Releases page
+pip install --no-index --find-links "https://github.com/develooper1994/tefas-cli/releases/expanded_assets/$TAG" tefas-cli
 pip install pandas               # optional, for to_frame()
 ```
 

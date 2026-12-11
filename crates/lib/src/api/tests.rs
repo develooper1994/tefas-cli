@@ -233,6 +233,25 @@ fn date_helpers_pick_completed_periods() {
 }
 
 #[test]
+fn previous_month_is_zero_padded_and_rolls_over_the_year() {
+    use chrono::NaiveDate;
+    let d = |y, m, dd| NaiveDate::from_ymd_opt(y, m, dd).unwrap();
+    let pm = crate::api::dates::previous_month_of;
+    assert_eq!(pm(d(2026, 3, 31)), ("2026".to_string(), "02".to_string()));
+    assert_eq!(pm(d(2026, 1, 1)), ("2025".to_string(), "12".to_string()));
+    assert_eq!(pm(d(2026, 11, 15)), ("2026".to_string(), "10".to_string()));
+
+    // The public wrapper reads today's date: check only its shape.
+    let (y, m) = crate::api::dates::previous_month();
+    assert!(y.parse::<i32>().is_ok_and(|y| y > 2000), "year {y:?}");
+    assert_eq!(m.len(), 2, "month {m:?}");
+    assert!(
+        m.parse::<u32>().is_ok_and(|m| (1..=12).contains(&m)),
+        "month {m:?}"
+    );
+}
+
+#[test]
 fn new_frontend_operations_are_registered() {
     let expected = [
         (Operation::FonTurGetir, "/api/funds/fonTurGetir"),
