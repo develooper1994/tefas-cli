@@ -356,3 +356,30 @@ impl TefasClient {
             .or_else(|| OperationOld::from_name(name).map(AnyOperation::Old))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::TefasClient;
+
+    #[test]
+    fn from_base_url_overrides_only_the_base_url() {
+        let client = TefasClient::from_base_url("http://127.0.0.1:9").expect("client");
+        assert_eq!(client.config().base_url, "http://127.0.0.1:9");
+        let defaults = crate::config::AppConfig::default();
+        assert_ne!(defaults.base_url, "http://127.0.0.1:9");
+        assert_eq!(client.config().timeout_secs, defaults.timeout_secs);
+    }
+
+    #[test]
+    fn resolve_url_joins_relative_endpoints_and_keeps_absolute_ones() {
+        let base = "https://www.tefas.gov.tr";
+        assert_eq!(
+            TefasClient::resolve_url(base, "/api/funds/fonTurGetir"),
+            "https://www.tefas.gov.tr/api/funds/fonTurGetir"
+        );
+        assert_eq!(
+            TefasClient::resolve_url(base, "https://example.invalid/x"),
+            "https://example.invalid/x"
+        );
+    }
+}

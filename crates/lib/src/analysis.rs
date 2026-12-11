@@ -1074,6 +1074,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn risk_level_rounds_inside_1_to_7_and_rejects_the_rest() {
+        assert_eq!(risk_level(1.0), Some(1));
+        assert_eq!(risk_level(7.0), Some(7));
+        assert_eq!(risk_level(3.4), Some(3));
+        assert_eq!(risk_level(3.6), Some(4));
+        for x in [0.0, 0.99, 7.01, 8.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(risk_level(x), None, "{x}");
+        }
+    }
+
+    #[test]
     fn natural_language_screen_is_parsed() {
         let q = parse_natural(
             "Son 1 yılda %50'den fazla getirmiş, yönetim ücreti %2'nin altında, TEFAS'ta işlem gören hisse fonları, en iyi 10",
