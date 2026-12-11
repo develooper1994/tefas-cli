@@ -117,15 +117,13 @@ where
         if status.is_redirection() {
             if redirects >= MAX_REDIRECTS {
                 return Err(anyhow::anyhow!(
-                    "too many redirects (>{}) for {}",
-                    MAX_REDIRECTS,
-                    url
+                    "too many redirects (>{MAX_REDIRECTS}) for {url}"
                 ));
             }
             let location = response
                 .headers()
                 .get(LOCATION)
-                .ok_or_else(|| anyhow::anyhow!("redirect {} has no Location header", status))?
+                .ok_or_else(|| anyhow::anyhow!("redirect {status} has no Location header"))?
                 .to_str()
                 .context("Location header is not valid UTF-8")?
                 .to_string();
@@ -145,9 +143,9 @@ where
                     scheme,
                     authority,
                     if location.starts_with('/') {
-                        location.clone()
+                        location
                     } else {
-                        format!("/{}", location)
+                        format!("/{location}")
                     }
                 )
             };

@@ -433,8 +433,8 @@ fn run_remote_samply(workspace_root: &Path, opts: &RemoteSamplyOpts) -> Result<(
         "{}/target/perf-artifacts/samply/{}_{}",
         opts.remote_repo, opts.workload, ts
     );
-    let remote_profile = format!("{}/profile.json.gz", remote_out_dir);
-    let remote_meta = format!("{}/run_meta.txt", remote_out_dir);
+    let remote_profile = format!("{remote_out_dir}/profile.json.gz");
+    let remote_meta = format!("{remote_out_dir}/run_meta.txt");
 
     let remote_cmd_for_workload = match opts.workload.as_str() {
         "parse" => format!(
@@ -925,8 +925,7 @@ fn run_load_smoke(workspace_root: &Path, args: Vec<String>) -> Result<()> {
         let rejected = count_request_rejected_files(&html_inputs)?;
         if rejected > 0 && !allow_rejected {
             bail!(
-                "load-smoke detected {} rejected HTML response(s). Re-run with lower concurrency or use --allow-rejected for diagnostics-only runs",
-                rejected
+                "load-smoke detected {rejected} rejected HTML response(s). Re-run with lower concurrency or use --allow-rejected for diagnostics-only runs"
             );
         }
 
@@ -1177,11 +1176,7 @@ fn run_fundpage_once(
         .context("failed to execute fundpage matrix run")?;
     let elapsed = start.elapsed().as_secs_f64();
     if !status.success() {
-        bail!(
-            "fundpage matrix run failed (network={}, parse={})",
-            net,
-            parse
-        );
+        bail!("fundpage matrix run failed (network={net}, parse={parse})");
     }
     let _ = fs::remove_file(out);
     Ok(elapsed)
@@ -1720,10 +1715,10 @@ fn run_ssh_setup(args: Vec<String>) -> Result<()> {
     run_checked(
         Command::new("ssh-copy-id")
             .arg("-i")
-            .arg(format!("{}.pub", ssh_key))
+            .arg(format!("{ssh_key}.pub"))
             .arg("-o")
             .arg("StrictHostKeyChecking=no")
-            .arg(format!("{}@{}", remote_user, remote_host)),
+            .arg(format!("{remote_user}@{remote_host}")),
         "ssh-copy-id",
     )?;
 
@@ -1733,7 +1728,7 @@ fn run_ssh_setup(args: Vec<String>) -> Result<()> {
     let cfg = ssh_dir.join("config");
     let mut content = fs::read_to_string(&cfg).unwrap_or_default();
     if !content.contains(&format!("Host {ssh_alias}")) {
-        content.push_str(&format!("\nHost {alias}\n    HostName {host}\n    User {user}\n    IdentityFile {key}\n    ServerAliveInterval 60\n", alias=ssh_alias, host=remote_host, user=remote_user, key=ssh_key));
+        content.push_str(&format!("\nHost {ssh_alias}\n    HostName {remote_host}\n    User {remote_user}\n    IdentityFile {ssh_key}\n    ServerAliveInterval 60\n"));
         fs::write(&cfg, content)?;
     }
     run_checked(
@@ -1841,11 +1836,11 @@ fn run_concurrency_sweep(workspace_root: &Path, args: Vec<String>) -> Result<()>
             "build local tefas-cli",
         )?;
     }
-    let remote_bin = format!("{}/target/perf-bin/{}/tefas", remote_repo, profile_name);
+    let remote_bin = format!("{remote_repo}/target/perf-bin/{profile_name}/tefas");
     run_checked(
         Command::new("ssh").arg(&remote_alias).arg(format!(
             "mkdir -p {}",
-            sh_quote(&format!("{}/target/perf-bin/{}", remote_repo, profile_name))
+            sh_quote(&format!("{remote_repo}/target/perf-bin/{profile_name}"))
         )),
         "prepare remote perf-bin dir",
     )?;
@@ -1853,7 +1848,7 @@ fn run_concurrency_sweep(workspace_root: &Path, args: Vec<String>) -> Result<()>
         Command::new("rsync")
             .arg("-az")
             .arg(&local_bin)
-            .arg(format!("{}:{}", remote_alias, remote_bin)),
+            .arg(format!("{remote_alias}:{remote_bin}")),
         "upload binary",
     )?;
 
@@ -1938,7 +1933,7 @@ fn run_concurrency_sweep(workspace_root: &Path, args: Vec<String>) -> Result<()>
         } else {
             (vals[vals.len() / 2 - 1] + vals[vals.len() / 2]) / 2.0
         };
-        out.push_str(&format!("{}\t{}\t{:.6}\n", w, c, m));
+        out.push_str(&format!("{w}\t{c}\t{m:.6}\n"));
     }
     fs::write(&median_file, out)?;
     println!("Saved sweep results: {}", out_file.display());
@@ -1966,7 +1961,10 @@ fn run_samply_summary(args: Vec<String>) -> Result<()> {
     }
     let path = PathBuf::from(input);
     let mut json_text = String::new();
-    if input.ends_with(".gz") {
+    if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("gz"))
+    {
         let file = fs::File::open(&path)?;
         let mut gz = GzDecoder::new(file);
         gz.read_to_string(&mut json_text)?;
@@ -2024,10 +2022,13 @@ fn run_samply_summary(args: Vec<String>) -> Result<()> {
             .unwrap_or_default();
         for (idx, si) in stack_idx.iter().enumerate() {
             let Some(si) = si.as_u64() else { continue };
-            let si = si as usize;
-            let fi = frame_col.get(si).and_then(|x| x.as_u64()).unwrap_or(0) as usize;
-            let fu = func_col.get(fi).and_then(|x| x.as_u64()).unwrap_or(0) as usize;
-            let name_idx = func_names.get(fu).and_then(|x| x.as_u64()).unwrap_or(0) as usize;
+            // An index that does not fit usize cannot be valid; it maps to
+            // usize::MAX so the following `.get` simply finds nothing.
+            let ix = |v: Option<u64>| usize::try_from(v.unwrap_or(0)).unwrap_or(usize::MAX);
+            let si = ix(Some(si));
+            let fi = ix(frame_col.get(si).and_then(serde_json::Value::as_u64));
+            let fu = ix(func_col.get(fi).and_then(serde_json::Value::as_u64));
+            let name_idx = ix(func_names.get(fu).and_then(serde_json::Value::as_u64));
             let sym = string_array
                 .get(name_idx)
                 .cloned()
@@ -2039,7 +2040,7 @@ fn run_samply_summary(args: Vec<String>) -> Result<()> {
     let total: f64 = counts.values().sum();
     let mut items: Vec<(String, f64)> = counts.into_iter().collect();
     items.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    println!("Top {} hotspots (total weight: {:.0})", top, total);
+    println!("Top {top} hotspots (total weight: {total:.0})");
     for (i, (sym, cnt)) in items.into_iter().take(top).enumerate() {
         let pct = if total > 0.0 {
             cnt * 100.0 / total

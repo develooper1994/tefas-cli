@@ -24,7 +24,7 @@ pub(crate) async fn download_to_path(
 
     let response = reqwest::get(url)
         .await
-        .with_context(|| format!("download request failed: {}", url))?;
+        .with_context(|| format!("download request failed: {url}"))?;
     if response.status() != StatusCode::OK {
         anyhow::bail!(
             "download failed with status {} for {}",
@@ -36,7 +36,7 @@ pub(crate) async fn download_to_path(
     let bytes = response
         .bytes()
         .await
-        .with_context(|| format!("failed reading response body for {}", url))?;
+        .with_context(|| format!("failed reading response body for {url}"))?;
 
     let mut file = fs::File::create(target)
         .with_context(|| format!("failed creating file {}", target.display()))?;

@@ -19,3 +19,6 @@ name = "tefas_tools"
 anyhow = { workspace = true }
 tokio = { workspace = true }
 reqwest = { workspace = true }
+
+[lints]
+workspace = true

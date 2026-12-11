@@ -20,7 +20,7 @@ fn extract_base64_field_from_object(obj: &serde_json::Map<String, Value>) -> Opt
         if let Some(Value::String(s)) = obj.get(key)
             && !s.trim().is_empty()
         {
-            return Some(s.to_string());
+            return Some(s.clone());
         }
     }
 
@@ -30,7 +30,7 @@ fn extract_base64_field_from_object(obj: &serde_json::Map<String, Value>) -> Opt
                 if let Some(Value::String(s)) = nested.get(key)
                     && !s.trim().is_empty()
                 {
-                    return Some(s.to_string());
+                    return Some(s.clone());
                 }
             }
         }

@@ -18,6 +18,32 @@ Tek sürüm numarası Rust crate'lerini (crates.io), Python paketini (PyPI:
   (`pip install --no-index --pre --find-links <release assets URL> tefas-cli`).
   PyPI upload is a separate, manual workflow (`pypi.yml`).
 - Dependabot opens one grouped PR for all three Cargo lock files.
+- CI installs Rust with `rustup` directly instead of the
+  `dtolnay/rust-toolchain` action.
+- Development moves to the `dev` branch; `main` receives releases only.
+  Dependabot PRs target `dev` (docs/RELEASING.md, "Dal modeli").
+- `tefas-ffi`: the exported functions are `unsafe extern "C"` with
+  documented safety contracts. The C ABI and header do not change; Rust code
+  that calls them directly needs an `unsafe` block.
+- A shared lint policy (`[workspace.lints]`) and new CI checks: each feature
+  on its own (cargo-hack), coverage (cargo-llvm-cov), mutation testing
+  (cargo-mutants) and minimal dependency versions. See `docs/quality.md`.
+
+### Fixed
+
+- Security: serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650,
+  RUSTSEC-2026-0659); serde 1.0.229 was yanked, now 1.0.230.
+- Dependency requirements now name the versions CI tests with. Before,
+  `chrono = "0.4"` allowed 0.4.0, which has no `clock` feature, so a fresh
+  resolution with old versions did not build.
+- MCP tools no longer wrap out-of-range integers (`min_risk: 300` became 44);
+  they return an error.
+- `snapshot verify` returns an error instead of calling `process::exit`, which
+  ended the Python interpreter when run through `tefas_cli.run_cli`.
+- FFI: a NUL byte in the output returns an error instead of panicking inside
+  `extern "C"` (which aborted the process).
+- `url_to_filename` kept an uppercase `.HTML` extension instead of adding
+  `.html` again.
 
 ## [1.0.0-rc.2] - 2026-12-06
 

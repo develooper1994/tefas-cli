@@ -6,7 +6,7 @@ fn parse_cookie_file_empty() {
     // Write a temp file that is empty
     let dir = std::env::temp_dir();
     let path = dir.join("tefas_test_cookies_empty.txt");
-    std::fs::write(&path, "").unwrap();
+    fs::write(&path, "").unwrap();
     assert_eq!(NetworkClient::parse_cookie_file(path.to_str().unwrap()), "");
 }
 
@@ -14,7 +14,7 @@ fn parse_cookie_file_empty() {
 fn parse_cookie_file_comments_only() {
     let dir = std::env::temp_dir();
     let path = dir.join("tefas_test_cookies_comments.txt");
-    std::fs::write(&path, "# Netscape HTTP Cookie File\n# comment\n").unwrap();
+    fs::write(&path, "# Netscape HTTP Cookie File\n# comment\n").unwrap();
     assert_eq!(NetworkClient::parse_cookie_file(path.to_str().unwrap()), "");
 }
 
@@ -22,7 +22,7 @@ fn parse_cookie_file_comments_only() {
 fn parse_cookie_file_simple_kv() {
     let dir = std::env::temp_dir();
     let path = dir.join("tefas_test_cookies_kv.txt");
-    std::fs::write(&path, "SESSION=abc123\nFOO=bar\n").unwrap();
+    fs::write(&path, "SESSION=abc123\nFOO=bar\n").unwrap();
     assert_eq!(
         NetworkClient::parse_cookie_file(path.to_str().unwrap()),
         "SESSION=abc123; FOO=bar"
@@ -34,7 +34,7 @@ fn parse_cookie_file_netscape_format() {
     let dir = std::env::temp_dir();
     let path = dir.join("tefas_test_cookies_netscape.txt");
     // Netscape format: domain, flag, path, secure, expiry, name, value
-    std::fs::write(
+    fs::write(
         &path,
         ".tefas.gov.tr\tTRUE\t/\tFALSE\t1999999999\tSESSION\tXYZ\n",
     )
@@ -235,10 +235,10 @@ fn headers_contain_required_headers() {
     // Browser-specific headers (Sec-CH-UA, Sec-Fetch-*, Upgrade-Insecure-Requests) are
     // intentionally absent — they would be inconsistent with a non-browser UA and
     // could trigger the F5/TSPD WAF JS challenge.
-    assert!(headers.contains_key(reqwest::header::USER_AGENT));
-    assert!(headers.contains_key(reqwest::header::ACCEPT));
-    assert!(headers.contains_key(reqwest::header::ACCEPT_LANGUAGE));
-    assert!(headers.contains_key(reqwest::header::ACCEPT_ENCODING));
+    assert!(headers.contains_key(USER_AGENT));
+    assert!(headers.contains_key(ACCEPT));
+    assert!(headers.contains_key(ACCEPT_LANGUAGE));
+    assert!(headers.contains_key(ACCEPT_ENCODING));
     assert!(
         !headers.contains_key(HeaderName::from_static("sec-ch-ua")),
         "sec-ch-ua must not be present with a non-browser UA"
@@ -271,11 +271,7 @@ fn headers_order() {
 fn headers_accept_encoding_value() {
     let client = make_client_for_header_test();
     let headers = client.headers().unwrap();
-    let enc = headers
-        .get(reqwest::header::ACCEPT_ENCODING)
-        .unwrap()
-        .to_str()
-        .unwrap();
+    let enc = headers.get(ACCEPT_ENCODING).unwrap().to_str().unwrap();
     assert!(enc.contains("gzip"));
     assert!(enc.contains("br"));
 }
@@ -310,7 +306,7 @@ fn request_profile_navigation_vs_api_fields() {
 
     let mut nav_headers = client.headers().unwrap();
     nav_headers.insert(
-        reqwest::header::ACCEPT,
+        ACCEPT,
         HeaderValue::from_static(NetworkClient::NAVIGATION_ACCEPT),
     );
     nav_headers.insert(
@@ -327,19 +323,12 @@ fn request_profile_navigation_vs_api_fields() {
     );
     assert!(nav_headers.contains_key("sec-fetch-user"));
     assert_eq!(
-        nav_headers
-            .get(reqwest::header::ACCEPT)
-            .unwrap()
-            .to_str()
-            .unwrap(),
+        nav_headers.get(ACCEPT).unwrap().to_str().unwrap(),
         NetworkClient::NAVIGATION_ACCEPT
     );
 
     let mut api_headers = client.headers().unwrap();
-    api_headers.insert(
-        reqwest::header::ACCEPT,
-        HeaderValue::from_static(NetworkClient::API_ACCEPT),
-    );
+    api_headers.insert(ACCEPT, HeaderValue::from_static(NetworkClient::API_ACCEPT));
     api_headers.insert(
         HeaderName::from_static("sec-fetch-mode"),
         HeaderValue::from_static("cors"),
@@ -351,11 +340,7 @@ fn request_profile_navigation_vs_api_fields() {
     api_headers.remove(HeaderName::from_static("sec-fetch-user"));
     assert!(!api_headers.contains_key("sec-fetch-user"));
     assert_eq!(
-        api_headers
-            .get(reqwest::header::ACCEPT)
-            .unwrap()
-            .to_str()
-            .unwrap(),
+        api_headers.get(ACCEPT).unwrap().to_str().unwrap(),
         NetworkClient::API_ACCEPT
     );
 }
@@ -383,7 +368,7 @@ fn looks_like_waf_challenge_ignores_bot_script_on_real_pages() {
 fn proxy_field_in_appconfig() {
     let proxy = "http://127.0.0.1:8080".to_string();
     let cfg = AppConfig {
-        proxy: Some(proxy.clone()),
+        proxy: Some(proxy),
         ..AppConfig::with_defaults()
     };
     assert_eq!(cfg.proxy.as_deref(), Some("http://127.0.0.1:8080"));

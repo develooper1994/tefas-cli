@@ -12,6 +12,7 @@ Tüm teknik belgeler bu dizin altındadır.
 | [migration-map.md](migration-map.md) | Legacy shell akışları → yeni CLI flag eşlemesi |
 | [parser-hotspot-plan.md](parser-hotspot-plan.md) | Parser regex/string hotspot'ları için ölçüm odaklı optimizasyon planı |
 | [parser-rsc-legacy-refactor.md](parser-rsc-legacy-refactor.md) | Fund page parser içinde RSC ve legacy akışlarını ayıran refactor taslağı |
+| [quality.md](quality.md) | Lint politikası, cargo-hack, kapsam, mutasyon testi, sanitizer ve fuzz araçları |
 
 ---
 

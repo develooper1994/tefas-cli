@@ -347,19 +347,19 @@ fn spawn_fundpage_fetch_task(
                 .acquire_owned()
                 .await
                 .map_err(|e| anyhow::anyhow!("semaphore closed: {e}"))?;
-            let url = format!("{}/tr/fon-detayli-analiz/{}", base, code);
+            let url = format!("{base}/tr/fon-detayli-analiz/{code}");
             if !quiet {
-                eprintln!("Fetching fund {}...", code);
+                eprintln!("Fetching fund {code}...");
             }
             let html = client.fetch_text(&url).await?;
             if let Some(dest) = job.html_save_dest {
                 if let Some(p) = dest.parent()
                     && let Err(e) = std::fs::create_dir_all(p)
                 {
-                    eprintln!("Failed to create HTML output directory for {}: {}", code, e);
+                    eprintln!("Failed to create HTML output directory for {code}: {e}");
                 }
                 if let Err(e) = std::fs::write(&dest, &html) {
-                    eprintln!("Failed to write HTML output for {}: {}", code, e);
+                    eprintln!("Failed to write HTML output for {code}: {e}");
                 }
             }
             Ok(html)
@@ -400,7 +400,7 @@ fn spawn_fetch_task(
     let client = client.clone();
     set.spawn(async move {
         if !quiet {
-            eprintln!("Fetching {}...", url);
+            eprintln!("Fetching {url}...");
         }
         let result = client.fetch_text(&url).await.map_err(anyhow::Error::from);
         (idx, url, result)

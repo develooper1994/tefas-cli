@@ -26,3 +26,6 @@ required-features = ["fuzzing"]
 name = "fuzz_extract_hidden_fields"
 path = "src/bin/fuzz_extract_hidden_fields.rs"
 required-features = ["fuzzing"]
+
+[lints]
+workspace = true

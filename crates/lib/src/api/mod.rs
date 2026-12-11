@@ -584,7 +584,7 @@ mod fund_summary {
         pub fn human_line(&self) -> String {
             let name = self.fund_name.as_deref().unwrap_or("");
             let code = self.fund_code.as_deref().unwrap_or("");
-            format!("{} ({})", name, code)
+            format!("{name} ({code})")
         }
     }
 
@@ -841,7 +841,7 @@ mod dates {
     /// Year and zero-padded month of the previous calendar month.
     pub fn previous_month() -> (String, String) {
         let (y, m) = months_ago_numeric(1);
-        (y.to_string(), format!("{:02}", m))
+        (y.to_string(), format!("{m:02}"))
     }
 
     pub fn months_ago_numeric(n: u32) -> (i32, u32) {
@@ -849,7 +849,9 @@ mod dates {
     }
 
     pub(crate) fn months_ago_of(day: NaiveDate, n: u32) -> (i32, u32) {
-        let total = day.year() * 12 + day.month0() as i32 - n as i32;
+        // month0() is 0..=11; an absurd `n` saturates instead of wrapping.
+        let month0 = i32::try_from(day.month0()).unwrap_or(0);
+        let total = (day.year() * 12 + month0).saturating_sub(i32::try_from(n).unwrap_or(i32::MAX));
         (total.div_euclid(12), total.rem_euclid(12) as u32 + 1)
     }
 }

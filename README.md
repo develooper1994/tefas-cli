@@ -374,7 +374,8 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [docs/README.md](docs/README.md) | Dokümantasyon dizini |
 | [docs/architecture.md](docs/architecture.md) | Crate bağımlılık grafiği, tasarım kararları |
 | [docs/IDEAS.md](docs/IDEAS.md) | Fikirler ve yol haritası (uyarılar, analiz, MCP, arşiv, TUI) |
-| [docs/RELEASING.md](docs/RELEASING.md) | Sürümleme (SemVer, `vX.Y.Z` etiketi) ve crates.io yayın süreci |
+| [docs/RELEASING.md](docs/RELEASING.md) | Dal modeli (`dev` / `main`), sürümleme (SemVer, `vX.Y.Z` etiketi) ve yayın süreci |
+| [docs/quality.md](docs/quality.md) | Kod kalitesi araçları: lint politikası, kapsam, mutasyon testi, sanitizer'lar |
 | [CHANGELOG.md](CHANGELOG.md) | Sürüm notları |
 | [docs/operations/quickstart.md](docs/operations/quickstart.md) | Hızlı kullanım örnekleri |
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |
@@ -485,6 +486,10 @@ Tüm Rust crate'leri, Python paketi ve tarayıcı eklentisi tek bir SemVer
 sürümü taşır; her sürüm `main` üzerinde `vX.Y.Z` etiketiyle yayımlanır.
 Sürümü artırmak için `cargo xtask version set X.Y.Z`, ayrıntılar için
 [docs/RELEASING.md](docs/RELEASING.md).
+
+Geliştirme `dev` dalında yapılır: yeni iş için `dev`'den dal açın ve PR'ı
+`dev`'e gönderin. `main` yalnızca yayınları alır
+([dal modeli](docs/RELEASING.md#dal-modeli)).
 
 ## Lisans
 
