@@ -12,7 +12,7 @@ CI'da nerede çalıştıklarını ve yerelde nasıl çalıştırılacaklarını 
 | `cargo test` | Davranış hataları | `ci.yml` → test (Linux/macOS/Windows) | `cargo test --workspace` |
 | `cargo-hack` | Tek başına derlenmeyen feature'lar | `ci.yml` → features | `cargo hack check --each-feature --no-dev-deps -p tefas -p tefas-cli` |
 | `cargo-llvm-cov` | Test edilmeyen kod (kapsam) | `ci.yml` → coverage | `cargo llvm-cov --workspace --html` |
-| `cargo-mutants` | Hiçbir testin yakalamadığı değişiklikler | `quality.yml` (PR'da sadece değişen satırlar, haftalık tam) | `cargo mutants -p tefas --file crates/lib/src/http/retry.rs` |
+| `cargo-mutants` | Testlerin yakalamadığı değişiklikler | `quality.yml` (PR'da sadece değişen satırlar, haftalık tam) | `cargo mutants -p tefas --file crates/lib/src/http/retry.rs` |
 | `-Z direct-minimal-versions` | `Cargo.toml`'daki fazla gevşek alt sürüm sınırları | `quality.yml` → minimal-versions (haftalık) | aşağıya bakın |
 | `cargo-semver-checks` | Sürüm numarasıyla uyuşmayan API kırılması | `ci.yml` → semver | `cargo semver-checks -p tefas` |
 | Miri | Tanımsız davranış (UB) | `sanitizers.yml` | `MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly miri test -p tefas --no-default-features --lib -- parser:: api::` |

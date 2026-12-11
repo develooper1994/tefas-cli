@@ -19,6 +19,32 @@
   (`Added` / `Changed` / `Fixed` / `Removed`). GitHub release notları bu
   dosyanın ilgili bölümünden üretilir.
 
+## Dal modeli
+
+| Dal | Ne içerir | Nasıl değişir |
+|-----|-----------|---------------|
+| `dev` | Geliştirme hattı; bir sonraki sürüme girecek her şey | Özellik dallarından PR ile |
+| `main` | Yalnızca yayımlanmış ya da yayımlanmaya hazır kod | Yayın zamanı `dev` → `main` PR'ı ile |
+| `feat/...`, `fix/...` | Tek bir değişiklik | `dev`'den açılır, PR ile `dev`'e döner |
+
+- Yeni iş `dev`'den dal açılarak yapılır ve PR `dev`'e açılır:
+
+  ```bash
+  git switch dev && git pull --ff-only
+  ```
+
+  ```bash
+  git switch -c feat/kisa-aciklama
+  ```
+
+- Dependabot PR'ları da `dev`'e gelir.
+- `main`'e doğrudan commit atılmaz; `main`'e giden tek yol `dev` → `main`
+  yayın PR'ıdır. Acil bir düzeltme `main`'den açılan `fix/...` dalıyla
+  yapılabilir; yayından sonra `main`, `dev`'e geri birleştirilir.
+- CI (`ci.yml`, `sanitizers.yml`, `security.yml`) hem `dev` hem `main`'e
+  push'ta ve her PR'da çalışır. Zamanlanmış işler GitHub'ın varsayılan dalında
+  (`main`) çalışır.
+
 Sürümün tekrarlandığı yerler (Python crate'i, tarayıcı manifest'i, iç
 bağımlılık sürümleri, üç `Cargo.lock`) elle değiştirilmez:
 
@@ -35,14 +61,15 @@ Python sürümü PEP 440'a maturin tarafından çevrilir (`0.3.0-rc.1` →
 
 ## Yayın adımları
 
-1. Bir dalda sürümü artırın ve CHANGELOG'u gözden geçirin:
+1. `dev` üzerinde (bir dal ve PR ile) sürümü artırın ve CHANGELOG'u gözden geçirin:
 
    ```bash
    cargo xtask version set 0.3.0
    ```
 
-2. PR açın; CI'daki **Version consistency** işi ve `release.yml`'nin derleme
-   kontrolü yeşil olmalı. PR'ı `main`'e birleştirin.
+2. `dev` → `main` PR'ı açın; CI'daki **Version consistency** işi ve
+   `release.yml`'nin derleme kontrolü yeşil olmalı. PR'ı `main`'e birleştirin
+   (squash değil, merge commit: `dev` ile `main`'in geçmişi ayrışmasın).
 3. `main`'in son hâline etiket atıp gönderin:
 
    ```bash
