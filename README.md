@@ -7,10 +7,13 @@
 <p align="center">
   <a href="https://github.com/develooper1994/tefas-cli/actions/workflows/ci.yml"><img src="https://github.com/develooper1994/tefas-cli/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI durumu"></a>
   <a href="https://github.com/develooper1994/tefas-cli/actions/workflows/security.yml"><img src="https://github.com/develooper1994/tefas-cli/actions/workflows/security.yml/badge.svg?branch=main" alt="Güvenlik denetimi durumu"></a>
+  <a href="https://github.com/develooper1994/tefas-cli/actions/workflows/release.yml"><img src="https://github.com/develooper1994/tefas-cli/actions/workflows/release.yml/badge.svg" alt="Yayın iş akışı durumu"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/develooper1994/tefas-cli/releases"><img alt="GitHub sürümü" src="https://img.shields.io/github/v/release/develooper1994/tefas-cli?include_prereleases&amp;sort=semver&amp;label=s%C3%BCr%C3%BCm"></a>
+  <a href="https://crates.io/crates/tefas"><img alt="crates.io: tefas" src="https://img.shields.io/crates/v/tefas?label=crates.io"></a>
+  <a href="https://docs.rs/tefas"><img alt="docs.rs: tefas" src="https://img.shields.io/docsrs/tefas?label=docs.rs"></a>
   <a href="LICENSE-MIT"><img alt="Lisans: MIT veya Apache-2.0" src="https://img.shields.io/badge/lisans-MIT%20veya%20Apache--2.0-blue"></a>
   <a href="#kurulum"><img alt="Paketler: Linux, Windows ve macOS" src="https://img.shields.io/badge/platformlar-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey"></a>
 </p>
