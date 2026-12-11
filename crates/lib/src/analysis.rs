@@ -186,6 +186,16 @@ pub fn rows(v: &Value) -> Vec<Value> {
     v.as_array().cloned().unwrap_or_default()
 }
 
+/// TEFAS risk level (1..=7) from its JSON number; anything else is `None`.
+fn risk_level(x: f64) -> Option<u8> {
+    (1.0..=7.0).contains(&x).then(|| {
+        // In range 1..=7 by the check above, so the cast is exact after rounding.
+        #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let r = x.round() as u8;
+        r
+    })
+}
+
 /// Number from a JSON number or a Turkish/English numeric string
 /// (`"1,50"`, `"%2.1"`, `"1.234,5"`). `"-"` and empty give `None`.
 pub fn num(v: &Value) -> Option<f64> {
@@ -442,11 +452,14 @@ pub fn parse_natural(text: &str) -> ScreenQuery {
                 .any(|w| clause.contains(w))
         };
         if is_risk {
-            if let Some(n) = first_int(clause).filter(|n| (1..=7).contains(n)) {
+            if let Some(n) = first_int(clause)
+                .and_then(|n| u8::try_from(n).ok())
+                .filter(|n| (1..=7).contains(n))
+            {
                 if below {
-                    q.max_risk = Some(n as u8);
+                    q.max_risk = Some(n);
                 } else {
-                    q.min_risk = Some(n as u8);
+                    q.min_risk = Some(n);
                 }
             }
             continue;
@@ -600,7 +613,7 @@ pub fn join_table(returns: &[Value], fees: &HashMap<String, Value>) -> Vec<FundR
                 category: s(r, "fonTurAciklama"),
                 founder: fee_row.map(|f| s(f, "kurucuKod")).filter(|x| !x.is_empty()),
                 tefas: r.get("tefasDurum").and_then(Value::as_bool),
-                risk: r.get("riskDegeri").and_then(num).map(|x| x as u8),
+                risk: r.get("riskDegeri").and_then(num).and_then(risk_level),
                 returns: Period::ALL
                     .iter()
                     .filter_map(|p| Some((*p, num(r.get(p.field())?)?)))

@@ -2,7 +2,7 @@ use crate::command::{have_cmd, run_command};
 use crate::download::{build_download_temp_path, download_to_path, install_binary_like};
 use anyhow::Context;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Default)]
 pub struct InstallOptions {
@@ -98,7 +98,10 @@ pub async fn install_with_fallback(opts: InstallOptions) -> anyhow::Result<()> {
         let src_dir = opts.work_dir.join("source");
         run_command(&format!("rm -rf '{}'", src_dir.display()), opts.dry_run)?;
 
-        if url.ends_with(".git") || url.contains("github.com") {
+        let git_url = Path::new(url)
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("git"));
+        if git_url || url.contains("github.com") {
             run_command(
                 &format!("git clone '{}' '{}'", url, src_dir.display()),
                 opts.dry_run,

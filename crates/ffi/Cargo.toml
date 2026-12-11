@@ -19,3 +19,6 @@ crate-type = ["cdylib", "rlib"]
 anyhow = { workspace = true }
 serde_json = { workspace = true }
 tefas = { workspace = true, features = ["hyper-backend", "wreq-backend"] }
+
+[lints]
+workspace = true

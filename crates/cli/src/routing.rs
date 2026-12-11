@@ -90,7 +90,7 @@ pub(crate) fn resolve_fundpage_outputs(
                 .iter()
                 .map(|c| {
                     let uc = c.to_uppercase();
-                    let path = PathBuf::from(format!("{}.json", uc));
+                    let path = PathBuf::from(format!("{uc}.json"));
                     (uc, path)
                 })
                 .collect();
@@ -105,10 +105,7 @@ pub(crate) fn resolve_fundpage_outputs(
                 .collect(),
         )),
         n => Err(anyhow::anyhow!(
-            "--output: {} path(s) given but {} code(s) specified; expected 0, 1, or {} path(s)",
-            n,
-            code_count,
-            code_count
+            "--output: {n} path(s) given but {code_count} code(s) specified; expected 0, 1, or {code_count} path(s)"
         )),
     }
 }
@@ -167,11 +164,14 @@ pub(crate) fn url_to_filename(url: &str, index: usize) -> String {
         .collect();
     let clean = clean.trim_matches('_').to_string();
     if clean.is_empty() {
-        format!("fetched_{}.html", index)
-    } else if clean.ends_with(".html") || clean.ends_with(".htm") {
+        format!("fetched_{index}.html")
+    } else if Path::new(&clean)
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"))
+    {
         clean
     } else {
-        format!("{}.html", clean)
+        format!("{clean}.html")
     }
 }
 
@@ -254,8 +254,7 @@ pub(crate) fn resolve_parse_input_path(input: &str) -> anyhow::Result<PathBuf> {
     }
 
     anyhow::bail!(
-        "Input file not found: {}. Provide a direct path or a fixture file name like AC5.html.",
-        input
+        "Input file not found: {input}. Provide a direct path or a fixture file name like AC5.html."
     );
 }
 

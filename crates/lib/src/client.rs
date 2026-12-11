@@ -62,7 +62,7 @@ impl TefasClient {
     /// Create a high-level TEFAS client from application config.
     pub fn new(cfg: AppConfig) -> crate::Result<Self> {
         let client = NetworkClient::new(&cfg)?;
-        let base_url = cfg.normalized_base_url().to_string();
+        let base_url = cfg.normalized_base_url();
         Ok(Self {
             cfg,
             base_url,
@@ -346,7 +346,7 @@ impl TefasClient {
         if endpoint.starts_with("http") {
             endpoint.to_string()
         } else {
-            format!("{}{}", base_url, endpoint)
+            format!("{base_url}{endpoint}")
         }
     }
 

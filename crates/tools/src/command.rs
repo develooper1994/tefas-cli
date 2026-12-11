@@ -16,7 +16,7 @@ pub(crate) fn have_cmd(cmd: &str) -> bool {
 
 pub(crate) fn run_command(cmd_str: &str, dry_run: bool) -> anyhow::Result<()> {
     if dry_run {
-        println!("[dry-run] {}", cmd_str);
+        println!("[dry-run] {cmd_str}");
         return Ok(());
     }
     #[cfg(target_os = "windows")]
@@ -31,9 +31,9 @@ pub(crate) fn run_command(cmd_str: &str, dry_run: bool) -> anyhow::Result<()> {
         .arg("-c")
         .arg(cmd_str)
         .status()
-        .with_context(|| format!("failed to execute command: {}", cmd_str))?;
+        .with_context(|| format!("failed to execute command: {cmd_str}"))?;
     if !status.success() {
-        anyhow::bail!("command failed: {}", cmd_str);
+        anyhow::bail!("command failed: {cmd_str}");
     }
     Ok(())
 }

@@ -137,7 +137,7 @@ impl Archive {
                         date,
                         r.get("fiyat").and_then(num).filter(|p| *p > 0.0),
                         r.get("tedPaySayisi").and_then(num),
-                        r.get("kisiSayisi").and_then(num).map(|x| x as i64),
+                        r.get("kisiSayisi").and_then(num).map(crate::parser::trunc_i64),
                         r.get("portfoyBuyukluk").and_then(num),
                     ])?;
                     fund.execute(params![code, title, fund_type, date])?;
