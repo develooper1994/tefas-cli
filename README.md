@@ -375,6 +375,7 @@ tefas-cli (python, PyO3)  ──►  tefas-cli
 | [docs/architecture.md](docs/architecture.md) | Crate bağımlılık grafiği, tasarım kararları |
 | [docs/IDEAS.md](docs/IDEAS.md) | Fikirler ve yol haritası (uyarılar, analiz, MCP, arşiv, TUI) |
 | [docs/RELEASING.md](docs/RELEASING.md) | Sürümleme (SemVer, `vX.Y.Z` etiketi) ve crates.io yayın süreci |
+| [docs/quality.md](docs/quality.md) | Kod kalitesi araçları: lint politikası, kapsam, mutasyon testi, sanitizer'lar |
 | [CHANGELOG.md](CHANGELOG.md) | Sürüm notları |
 | [docs/operations/quickstart.md](docs/operations/quickstart.md) | Hızlı kullanım örnekleri |
 | [docs/operations/reference.md](docs/operations/reference.md) | Tüm flag ve davranış referansı |

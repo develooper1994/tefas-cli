@@ -86,37 +86,37 @@ keywords = ["tefas", "takasbank", "finance", "cli", "fund"]
 categories = ["command-line-utilities", "web-programming::http-client"]
 
 [workspace.dependencies]
-aho-corasick = "1.1"
-anyhow = "1"
-thiserror = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
-chrono = { version = "0.4" }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-wreq = { version = "0.16", features = ["cookies", "gzip", "brotli", "form", "tokio-rt"] }
-http = "1"
-url = "2"
-hyper-tls = "0.6"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "process"] }
-clap = { version = "4", features = ["derive", "env"] }
-clap_complete = "4"
-base64 = "0.23"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-hyper = { version = "1", features = ["client", "http1", "http2"] }
-hyper-util = { version = "0.1", features = ["client", "client-legacy", "tokio", "http1", "http2"] }
-hyper-rustls = { version = "0.27", features = ["http1", "http2", "ring", "native-tokio"] }
-http-body-util = "0.1"
-bytes = "1"
-rustls = { version = "0.23", features = ["ring"] }
-once_cell = "1.21"
-regex = "1.7"
-tracing = "0.1"
-dirs = "7"
-criterion = { version = "0.8", features = ["html_reports"] }
-flate2 = "1"
-libfuzzer-sys = "0.4"
-axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
-rusqlite = { version = "0.43", features = ["bundled"] }
+aho-corasick = "1.1.5"
+anyhow = "1.0.105"
+thiserror = "2.0.21"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+chrono = { version = "0.4.45" }
+reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls"] }
+wreq = { version = "0.16.5", features = ["cookies", "gzip", "brotli", "form", "tokio-rt"] }
+http = "1.6.0"
+url = "2.5.9"
+hyper-tls = "0.6.0"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "process"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clap_complete = "4.6.12"
+base64 = "0.23.1"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+hyper = { version = "1.13.0", features = ["client", "http1", "http2"] }
+hyper-util = { version = "0.1.21", features = ["client", "client-legacy", "tokio", "http1", "http2"] }
+hyper-rustls = { version = "0.27.10", features = ["http1", "http2", "ring", "native-tokio"] }
+http-body-util = "0.1.5"
+bytes = "1.12.2"
+rustls = { version = "0.23.48", features = ["ring"] }
+once_cell = "1.21.4"
+regex = "1.13.2"
+tracing = "0.1.44"
+dirs = "7.0.0"
+criterion = { version = "0.8.2", features = ["html_reports"] }
+flate2 = "1.1.11"
+libfuzzer-sys = "0.4.13"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 
 tefas = { version = "1.0.0-rc.2", path = "crates/lib", default-features = false }
 tefas-tools = { version = "1.0.0-rc.2", path = "crates/tools" }
